@@ -1,0 +1,1208 @@
+{% extends "base.html" %}
+
+{% block title %}Chatbot - စပါးရောဂါအကူ{% endblock %}
+
+{% block content %}
+<style>
+    /* ===== CHATGPT STYLE LAYOUT ===== */
+    .chatgpt-wrapper {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 0;
+        min-height: 85vh;
+        background: #f7f7f8;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.08);
+        margin: 10px 0;
+    }
+
+    @media (max-width: 768px) {
+        .chatgpt-wrapper {
+            grid-template-columns: 1fr;
+            min-height: auto;
+            border-radius: 12px;
+        }
+    }
+
+    /* ============================================================
+       SIDEBAR (LEFT)
+       ============================================================ */
+    .chat-sidebar {
+        background: #f7f7f8;
+        border-right: 1px solid #e5e5e5;
+        display: flex;
+        flex-direction: column;
+        padding: 16px 12px;
+        height: 85vh;
+        overflow: hidden;
+    }
+
+    @media (max-width: 768px) {
+        .chat-sidebar {
+            height: auto;
+            max-height: 300px;
+            border-right: none;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 12px;
+        }
+    }
+
+    .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #e5e5e5;
+        margin-bottom: 12px;
+    }
+
+    .sidebar-brand .logo-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, #1b5e20, #2e7d32);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2em;
+    }
+
+    .sidebar-brand .brand-text {
+        font-weight: 700;
+        font-size: 0.95em;
+        color: #0f172a;
+    }
+
+    .sidebar-brand .brand-text small {
+        display: block;
+        font-weight: 400;
+        font-size: 0.65em;
+        color: #64748b;
+    }
+
+    /* New Chat Button */
+    .btn-new-chat {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        background: white;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s;
+        font-weight: 500;
+        font-size: 0.85em;
+        color: #0f172a;
+        width: 100%;
+        margin-bottom: 14px;
+        font-family: inherit;
+    }
+
+    .btn-new-chat:hover {
+        background: #f0f0f0;
+        border-color: #2e7d32;
+    }
+
+    .btn-new-chat .plus-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        background: #2e7d32;
+        color: white;
+        border-radius: 50%;
+        font-size: 0.9em;
+        font-weight: 700;
+        transition: 0.2s;
+        flex-shrink: 0;
+    }
+
+    .btn-new-chat:hover .plus-icon {
+        transform: rotate(90deg);
+        background: #1b5e20;
+    }
+
+    .btn-new-chat .new-chat-text {
+        flex: 1;
+    }
+
+    /* Search */
+    .sidebar-search {
+        position: relative;
+        margin-bottom: 12px;
+    }
+
+    .sidebar-search input {
+        width: 100%;
+        padding: 8px 14px 8px 36px;
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        font-size: 0.8em;
+        outline: none;
+        transition: 0.2s;
+        background: white;
+        font-family: inherit;
+    }
+
+    .sidebar-search input:focus {
+        border-color: #2e7d32;
+        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+    }
+
+    .sidebar-search .search-icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 0.8em;
+    }
+
+    /* History List */
+    .history-list {
+        flex: 1;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+
+    .history-list::-webkit-scrollbar {
+        width: 3px;
+    }
+
+    .history-list::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 10px;
+    }
+
+    .history-item {
+        padding: 8px 12px;
+        border-radius: 8px;
+        margin-bottom: 2px;
+        cursor: pointer;
+        transition: 0.15s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.82em;
+        color: #1e293b;
+        position: relative;
+        border: 1px solid transparent;
+    }
+
+    .history-item:hover {
+        background: #e8f0e8;
+    }
+
+    .history-item.active {
+        background: #e8f5e9;
+        border-color: #a5d6a7;
+    }
+
+    .history-item .h-icon {
+        color: #94a3b8;
+        font-size: 0.8em;
+        flex-shrink: 0;
+    }
+
+    .history-item .h-text {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .history-item .h-date {
+        font-size: 0.6em;
+        color: #94a3b8;
+        flex-shrink: 0;
+    }
+
+    .history-item .h-count {
+        font-size: 0.55em;
+        color: #94a3b8;
+        background: #e8f0e8;
+        padding: 1px 8px;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+
+    .history-item .h-delete {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        font-size: 0.7em;
+        padding: 4px 6px;
+        border-radius: 4px;
+        transition: 0.2s;
+        opacity: 0.5;
+    }
+
+    .history-item:hover .h-delete {
+        opacity: 1;
+    }
+
+    .history-item .h-delete:hover {
+        color: #dc2626;
+        background: #fee2e2;
+        opacity: 1;
+    }
+
+    .history-empty {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 0.8em;
+        padding: 30px 10px;
+        line-height: 1.8;
+    }
+
+    .history-empty i {
+        font-size: 1.8em;
+        display: block;
+        margin-bottom: 8px;
+        color: #d1d5db;
+    }
+
+    /* Sidebar Login Message for Guests */
+    .sidebar-login-msg {
+        text-align: center;
+        padding: 30px 10px;
+        color: #64748b;
+        font-size: 0.82em;
+        line-height: 1.8;
+    }
+
+    .sidebar-login-msg i {
+        font-size: 1.8em;
+        display: block;
+        margin-bottom: 10px;
+        color: #cbd5e1;
+    }
+
+    .sidebar-login-msg a {
+        color: #2e7d32;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .sidebar-login-msg a:hover {
+        text-decoration: underline;
+    }
+
+    .sidebar-footer {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid #e5e5e5;
+        text-align: center;
+        font-size: 0.6em;
+        color: #94a3b8;
+        letter-spacing: 0.5px;
+    }
+
+    .sidebar-footer i {
+        margin-right: 4px;
+        color: #2e7d32;
+    }
+
+    /* ============================================================
+       MAIN CHAT AREA (RIGHT)
+       ============================================================ */
+    .chat-main {
+        display: flex;
+        flex-direction: column;
+        height: 85vh;
+        background: white;
+    }
+
+    @media (max-width: 768px) {
+        .chat-main {
+            height: 65vh;
+            min-height: 400px;
+        }
+    }
+
+    /* Chat Header */
+    .chat-main-header {
+        padding: 16px 24px;
+        border-bottom: 1px solid #e5e5e5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+        background: white;
+    }
+
+    .chat-main-header .left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .chat-main-header .title {
+        font-weight: 600;
+        font-size: 0.95em;
+        color: #0f172a;
+    }
+
+    .chat-main-header .status {
+        font-size: 0.65em;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .chat-main-header .status .dot {
+        width: 8px;
+        height: 8px;
+        background: #4caf50;
+        border-radius: 50%;
+        display: inline-block;
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+
+    .chat-main-header .user-badge {
+        font-size: 0.75em;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .chat-main-header .user-badge i {
+        color: #2e7d32;
+    }
+
+    /* Chat Messages */
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px 32px;
+        background: #fafafa;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+        background: #c8e6c9;
+        border-radius: 10px;
+    }
+
+    .message {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 24px;
+        animation: fadeInMsg 0.3s ease;
+    }
+
+    @keyframes fadeInMsg {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user {
+        flex-direction: row-reverse;
+    }
+
+    .message .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1em;
+        flex-shrink: 0;
+    }
+
+    .message.bot .avatar { background: #e8f5e9; }
+    .message.user .avatar { background: #e3f2fd; }
+
+    .message .content-wrapper {
+        max-width: 85%;
+    }
+
+    .message .content {
+        padding: 12px 18px;
+        border-radius: 16px;
+        line-height: 1.7;
+        white-space: pre-line;
+        word-break: break-word;
+        font-size: 0.92em;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .message.bot .content {
+        background: white;
+        border: 1px solid #e8e8e8;
+        border-top-left-radius: 4px;
+    }
+
+    .message.user .content {
+        background: #2e7d32;
+        color: white;
+        border-top-right-radius: 4px;
+    }
+
+    .message .time {
+        font-size: 0.6em;
+        color: #94a3b8;
+        margin-top: 4px;
+        padding: 0 4px;
+    }
+
+    .message.user .time { text-align: right; }
+
+    /* Typing Indicator */
+    .typing {
+        display: none;
+        gap: 14px;
+        margin-bottom: 24px;
+        align-items: center;
+    }
+
+    .typing.active { display: flex; }
+
+    .typing .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #e8f5e9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1em;
+        flex-shrink: 0;
+    }
+
+    .typing .dots {
+        display: flex;
+        gap: 4px;
+        padding: 12px 18px;
+        background: white;
+        border: 1px solid #e8e8e8;
+        border-radius: 16px;
+        border-top-left-radius: 4px;
+    }
+
+    .typing .dots span {
+        width: 8px;
+        height: 8px;
+        background: #bbb;
+        border-radius: 50%;
+        animation: bounce 1.4s infinite;
+    }
+
+    .typing .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+        0%, 60%, 100% { transform: translateY(0); }
+        30% { transform: translateY(-8px); }
+    }
+
+    /* ===== CHAT INPUT ===== */
+    .chat-input-container {
+        padding: 12px 24px 20px;
+        background: white;
+        border-top: 1px solid #e5e5e5;
+        flex-shrink: 0;
+    }
+
+    .chat-input-wrapper {
+        display: flex;
+        gap: 10px;
+        background: #f7f7f8;
+        border-radius: 14px;
+        padding: 4px 4px 4px 18px;
+        border: 1px solid #e5e5e5;
+        transition: 0.2s;
+        align-items: center;
+    }
+
+    .chat-input-wrapper:focus-within {
+        border-color: #2e7d32;
+        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.08);
+    }
+
+    .chat-input-wrapper input {
+        flex: 1;
+        padding: 12px 0;
+        border: none;
+        background: transparent;
+        font-size: 0.92em;
+        outline: none;
+        font-family: inherit;
+        color: #0f172a;
+    }
+
+    .chat-input-wrapper input::placeholder { color: #94a3b8; }
+
+    .chat-input-wrapper input:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .chat-input-wrapper .send-btn {
+        padding: 10px 16px;
+        background: #2e7d32;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: 600;
+        transition: 0.2s;
+        font-family: inherit;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .chat-input-wrapper .send-btn:hover {
+        background: #1b5e20;
+        transform: scale(1.05);
+    }
+
+    .chat-input-wrapper .send-btn:disabled {
+        background: #9e9e9e;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .chat-input-wrapper .send-btn i { font-size: 1.1em; }
+
+    /* Suggestions */
+    .suggestions-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+        padding: 0 4px;
+    }
+
+    .suggestions-bar .chip {
+        padding: 4px 14px;
+        background: #f0f7f0;
+        color: #1b5e20;
+        border-radius: 16px;
+        cursor: pointer;
+        font-size: 0.72em;
+        border: 1px solid #d4e8d4;
+        transition: 0.2s;
+        font-family: inherit;
+        white-space: nowrap;
+    }
+
+    .suggestions-bar .chip:hover {
+        background: #1b5e20;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    /* ===== CONFIRM POPUP ===== */
+    .confirm-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+        animation: fadeIn 0.2s ease;
+    }
+
+    .confirm-overlay.active { display: flex; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .confirm-box {
+        background: white;
+        border-radius: 20px;
+        padding: 32px 28px 24px;
+        max-width: 420px;
+        width: 90%;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.3s ease;
+        text-align: center;
+    }
+
+    @keyframes slideUp {
+        from { transform: translateY(30px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    .confirm-box .icon {
+        font-size: 3em;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    .confirm-box .title {
+        font-size: 1.2em;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 8px;
+    }
+
+    .confirm-box .message {
+        color: #64748b;
+        font-size: 0.92em;
+        line-height: 1.7;
+        margin-bottom: 24px;
+    }
+
+    .confirm-box .buttons {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+    }
+
+    .confirm-box .btn {
+        padding: 10px 28px;
+        border-radius: 12px;
+        border: none;
+        font-size: 0.85em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        font-family: inherit;
+    }
+
+    .confirm-box .btn-cancel {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .confirm-box .btn-cancel:hover { background: #e2e8f0; }
+
+    .confirm-box .btn-danger {
+        background: #dc2626;
+        color: white;
+    }
+
+    .confirm-box .btn-danger:hover {
+        background: #b91c1c;
+        transform: scale(1.02);
+    }
+
+    @media (max-width: 768px) {
+        .chat-messages { padding: 16px; }
+        .chat-input-container { padding: 10px 16px 16px; }
+        .chat-input-wrapper { padding: 2px 2px 2px 14px; }
+        .chat-input-wrapper input { padding: 10px 0; font-size: 0.88em; }
+        .chat-input-wrapper .send-btn { width: 40px; height: 40px; font-size: 0.8em; padding: 8px 12px; }
+        .message .content-wrapper { max-width: 92%; }
+        .message .content { font-size: 0.88em; padding: 10px 14px; }
+        .chat-main-header { padding: 12px 16px; }
+        .chat-main-header .title { font-size: 0.85em; }
+        .suggestions-bar .chip { font-size: 0.65em; padding: 3px 10px; }
+        .history-item { font-size: 0.75em; padding: 6px 10px; }
+        .confirm-box { padding: 24px 20px; }
+    }
+
+    @media (max-width: 480px) {
+        .chat-messages { padding: 12px; }
+        .message .content { font-size: 0.82em; padding: 8px 12px; }
+        .chat-input-wrapper input { font-size: 0.82em; }
+        .chat-input-wrapper .send-btn { width: 36px; height: 36px; font-size: 0.75em; padding: 6px 10px; }
+        .chat-main { height: 60vh; min-height: 350px; }
+        .chat-sidebar { max-height: 250px; }
+        .confirm-box .buttons { flex-direction: column; }
+    }
+</style>
+
+<div class="chatgpt-wrapper">
+
+    <!-- ===== SIDEBAR ===== -->
+    <div class="chat-sidebar" id="chatSidebar">
+        <div class="sidebar-brand">
+            <div class="logo-icon">
+                <i class="fas fa-seedling"></i>
+            </div>
+            <div class="brand-text">
+                စပါးရောဂါ AI
+                <small>Rice Assistant</small>
+            </div>
+        </div>
+
+        <button class="btn-new-chat" onclick="newChat()">
+            <span class="new-chat-text"><i class="fas fa-plus" style="margin-right:8px;color:#2e7d32;"></i> New chat</span>
+            <span class="plus-icon">+</span>
+        </button>
+
+        <div class="sidebar-search">
+            <span class="search-icon"><i class="fas fa-search"></i></span>
+            <input type="text" id="historySearch" placeholder="Search chats..." oninput="filterHistory()">
+        </div>
+
+        <!-- History List Area -->
+        <div class="history-list" id="historyList">
+            <!-- JavaScript will render this based on Login Status -->
+        </div>
+
+        <div class="sidebar-footer">
+            <i class="fas fa-code-branch"></i> System version 1.0
+        </div>
+    </div>
+
+    <!-- ===== MAIN CHAT ===== -->
+    <div class="chat-main">
+
+        <div class="chat-main-header">
+            <div class="left">
+                <span class="title">🌾 AI Rice Farming Assistant</span>
+                <span class="status">
+                    <span class="dot"></span>
+                    {% if session.user_id %} {{ session.username }} {% else %} Guest {% endif %}
+                </span>
+            </div>
+            <div class="user-badge">
+                <i class="fas fa-user-circle"></i>
+                {% if session.user_id %}
+                {{ session.username }}
+                {% else %}
+                <a href="/login" style="color:#2e7d32;font-weight:500;text-decoration:none;">Sign in</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot" id="welcomeMessage">
+                <div class="avatar">🌾</div>
+                <div class="content-wrapper">
+                    <div class="content">
+                        <b>မင်္ဂလာပါ</b> ❤️
+
+                        ကျွန်တော်က <b>Rice Farming AI Assistant</b> ဖြစ်ပါတယ်။
+                        စပါးစိုက်ပျိုးရေး၊ ရောဂါ၊ ပိုးမွှားများ၊ မြေဩဇာ၊ ရေစီမံခန့်ခွဲမှုနှင့် IPM အကြောင်းကို
+                        မေးမြန်းနိုင်ပါတယ်။
+
+                        📌 <b>မေးမြန်းနိုင်သောအကြောင်းအရာများ:</b>
+                        • ရောဂါလက္ခဏာများ 🦠
+                        • ကုသနည်းများ 💊
+                        • ကာကွယ်နည်းများ 🛡️
+                        • စိုက်ပျိုးနည်းများ 🌾
+
+                        {% if not session.user_id %}
+                        ℹ️ <b>ဧည့်သည်</b> အဖြစ် မေးမြန်းနိုင်ပါသည်။
+                        မေးမြန်းထားသော မှတ်တမ်းများကို ပြန်လည်ကြည့်ရှုရန် <a href="/login"
+                            style="color:#2e7d32;font-weight:600;text-decoration:underline;">ဝင်ရောက်</a>ပါ။
+                        {% else %}
+                        ✅ သင်၏ မေးမြန်းမှုများကို မှတ်တမ်းတင်ပေးထားပါမည်။
+                        {% endif %}
+                    </div>
+                    <div class="time">Now</div>
+                </div>
+            </div>
+
+            <div class="typing" id="typingIndicator">
+                <div class="avatar">🌾</div>
+                <div class="dots">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-input-container">
+            <div class="chat-input-wrapper">
+                <input type="text" id="userInput"
+                    placeholder="Ask about rice diseases, pests, fertilizer, irrigation, or cultivation..."
+                    onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="send-btn" onclick="sendMessage()" id="sendBtn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+
+            <div class="suggestions-bar">
+                <span class="chip" onclick="sendMessage('ရွက်ညိုပြောက်ရောဂါ လက္ခဏာ')">🦠 ရွက်ညိုပြောက်</span>
+                <span class="chip" onclick="sendMessage('ပင်စည်ပုပ်ရောဂါ ကုသနည်း')">💊 ပင်စည်ပုပ်</span>
+                <span class="chip" onclick="sendMessage('စိုက်ပျိုးနည်း')">🌾 စိုက်ပျိုးနည်း</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== CONFIRM POPUP ===== -->
+<div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+        <span class="icon">🗑️</span>
+        <div class="title">Delete Chat Session</div>
+        <div class="message" id="confirmMessage">Are you sure you want to delete this entire chat session?</div>
+        <div class="buttons">
+            <button class="btn btn-cancel" onclick="closeConfirm()">Cancel</button>
+            <button class="btn btn-danger" id="confirmDeleteBtn" onclick="confirmDelete()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Elements
+    const chatMessages = document.getElementById('chatMessages');
+    const userInput = document.getElementById('userInput');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const sendBtn = document.getElementById('sendBtn');
+    const historyList = document.getElementById('historyList');
+    const historySearch = document.getElementById('historySearch');
+    const welcomeMessage = document.getElementById('welcomeMessage');
+    const confirmOverlay = document.getElementById('confirmOverlay');
+    const confirmMessage = document.getElementById('confirmMessage');
+
+    // Login State Verification
+    let isLoggedIn = {{ 'true' if session.user_id else 'false' }};
+    let userId = "{{ session.user_id if session.user_id else '' }}";
+    
+    let allHistory = [];
+    let isProcessing = false;
+    let currentSessionId = null;
+    let pendingDeleteSessionId = null;
+
+    // Unique LocalStorage Key Per Logged-in User
+    function getStorageKey() {
+        return isLoggedIn ? `rice_chat_sessions_${userId}` : null;
+    }
+
+    function getStoredSessions() {
+        if (!isLoggedIn) return {};
+        try {
+            return JSON.parse(localStorage.getItem(getStorageKey()) || '{}');
+        } catch(e) {
+            return {};
+        }
+    }
+
+    function saveStoredSessions(sessions) {
+        if (!isLoggedIn) return;
+        localStorage.setItem(getStorageKey(), JSON.stringify(sessions));
+    }
+
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function addMessage(text, isUser = false) {
+        if (welcomeMessage && isUser) {
+            welcomeMessage.style.display = 'none';
+        }
+
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+
+        const now = new Date();
+        const time = now.toLocaleTimeString('my-MM', { hour: '2-digit', minute: '2-digit' });
+
+        messageDiv.innerHTML = `
+            <div class="avatar">${isUser ? '👨‍🌾' : '🌾'}</div>
+            <div class="content-wrapper">
+                <div class="content">${escapeHtml(text)}</div>
+                <div class="time">${time}</div>
+            </div>
+        `;
+
+        chatMessages.insertBefore(messageDiv, typingIndicator);
+        scrollToBottom();
+    }
+
+    function showTyping() {
+        typingIndicator.classList.add('active');
+        scrollToBottom();
+    }
+
+    function hideTyping() {
+        typingIndicator.classList.remove('active');
+    }
+
+    function setLoading(loading) {
+        isProcessing = loading;
+        userInput.disabled = loading;
+        sendBtn.disabled = loading;
+    }
+
+    function newChat() {
+        const messages = chatMessages.querySelectorAll('.message');
+        messages.forEach(msg => msg.remove());
+
+        if (welcomeMessage) {
+            welcomeMessage.style.display = 'flex';
+        }
+
+        userInput.value = '';
+        userInput.focus();
+
+        currentSessionId = 'session_' + Date.now();
+        document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
+    }
+
+    // Modal Control
+    function showConfirm(sessionId, message) {
+        pendingDeleteSessionId = sessionId;
+        confirmMessage.textContent = message || 'Are you sure you want to delete this chat?';
+        confirmOverlay.classList.add('active');
+    }
+
+    function closeConfirm() {
+        confirmOverlay.classList.remove('active');
+        pendingDeleteSessionId = null;
+    }
+
+    function confirmDelete() {
+        if (pendingDeleteSessionId) {
+            deleteSessionConfirmed(pendingDeleteSessionId);
+        }
+        closeConfirm();
+    }
+
+    confirmOverlay.addEventListener('click', function(e) {
+        if (e.target === this) closeConfirm();
+    });
+
+    // Send Chat
+    async function sendMessage(messageText = null) {
+        const message = messageText || userInput.value.trim();
+
+        if (!message || isProcessing) return;
+
+        if (!messageText) userInput.value = '';
+
+        if (!currentSessionId) {
+            currentSessionId = 'session_' + Date.now();
+        }
+
+        addMessage(message, true);
+        showTyping();
+        setLoading(true);
+
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    message: message,
+                    session_id: currentSessionId
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Server error ${response.status}`);
+            }
+
+            const data = await response.json();
+            const botReply = data.response || 'No response from server';
+
+            hideTyping();
+
+            setTimeout(() => {
+                addMessage(botReply);
+                setLoading(false);
+
+                // LOGIN ဝင်ထားမှသာ HISTORY တှေကို သိမ်းဆည်းမည်
+                if (isLoggedIn) {
+                    let sessions = getStoredSessions();
+                    if (!sessions[currentSessionId]) {
+                        sessions[currentSessionId] = {
+                            session_id: currentSessionId,
+                            first_message: message,
+                            created_at: new Date().toISOString(),
+                            messages: []
+                        };
+                    }
+                    sessions[currentSessionId].messages.push({
+                        message: message,
+                        response: botReply,
+                        created_at: new Date().toISOString()
+                    });
+
+                    saveStoredSessions(sessions);
+                    loadHistory();
+                }
+
+                userInput.focus();
+            }, 300);
+
+        } catch (error) {
+            console.error('❌ Chat error:', error);
+            hideTyping();
+            setLoading(false);
+            addMessage('⚠️ ချိတ်ဆက်မှု ပြဿနာရှိနေပါတယ်။ ထပ်မံကြိုးစားပါ။');
+            userInput.focus();
+        }
+    }
+
+    // Load History Control Logic
+    async function loadHistory() {
+        // Guest User ဖြစ်ပါက History ကို လုံးဝ မပြပါ
+        if (!isLoggedIn) {
+            historyList.innerHTML = `
+                <div class="sidebar-login-msg">
+                    <i class="fas fa-user-lock"></i>
+                    မေးမြန်းထားသော History များကို ပြန်လည်ကြည့်ရှုရန် <br>
+                    <a href="/login">Login ဝင်ရောက်ပါ</a>
+                </div>
+            `;
+            return;
+        }
+
+        // Login User ဖြစ်ပါက History ပြသမည်
+        const sessionsObj = getStoredSessions();
+        const sessionsArr = Object.values(sessionsObj).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        
+        allHistory = sessionsArr;
+        renderHistory(allHistory);
+    }
+
+    function renderHistory(items) {
+        if (!items || items.length === 0) {
+            historyList.innerHTML = `
+                <div class="history-empty">
+                    <i class="fas fa-comment-dots"></i>
+                    No chat history yet
+                </div>
+            `;
+            return;
+        }
+
+        let html = '';
+        for (const item of items) {
+            const sessionId = item.session_id;
+            const createdDate = item.created_at;
+            const date = createdDate ? new Date(createdDate) : new Date();
+            const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+            const displayText = item.first_message && item.first_message.length > 25
+                ? item.first_message.substring(0, 25) + '...'
+                : item.first_message || 'Chat session';
+
+            const messageCount = item.messages ? item.messages.length : 1;
+            const isActive = currentSessionId === sessionId ? 'active' : '';
+
+            html += `
+                <div class="history-item ${isActive}" data-session="${sessionId}" onclick="loadChatSession('${sessionId}')">
+                    <span class="h-icon"><i class="fas fa-comment"></i></span>
+                    <span class="h-text">${escapeHtml(displayText)}</span>
+                    <span class="h-date">${dateStr}</span>
+                    <span class="h-count">${messageCount}</span>
+                    <button class="h-delete" onclick="event.stopPropagation(); deleteSession('${sessionId}')" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        historyList.innerHTML = html;
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function filterHistory() {
+        if (!isLoggedIn) return;
+        const query = historySearch.value.trim().toLowerCase();
+        if (!query) {
+            renderHistory(allHistory);
+            return;
+        }
+
+        const filtered = allHistory.filter(item =>
+            (item.first_message && item.first_message.toLowerCase().includes(query))
+        );
+        renderHistory(filtered);
+    }
+
+    function loadChatSession(sessionId) {
+        if (!isLoggedIn) return;
+
+        const sessions = getStoredSessions();
+        const sessionData = sessions[sessionId];
+
+        if (sessionData && sessionData.messages) {
+            const messages = chatMessages.querySelectorAll('.message');
+            messages.forEach(msg => msg.remove());
+
+            if (welcomeMessage) {
+                welcomeMessage.style.display = 'none';
+            }
+
+            for (const msg of sessionData.messages) {
+                const userDiv = document.createElement('div');
+                userDiv.className = 'message user';
+                userDiv.innerHTML = `
+                    <div class="avatar">👨‍🌾</div>
+                    <div class="content-wrapper">
+                        <div class="content">${escapeHtml(msg.message)}</div>
+                        <div class="time">${new Date(msg.created_at).toLocaleTimeString('my-MM', { hour: '2-digit', minute: '2-digit' })}</div>
+                    </div>
+                `;
+                chatMessages.insertBefore(userDiv, typingIndicator);
+
+                const botDiv = document.createElement('div');
+                botDiv.className = 'message bot';
+                botDiv.innerHTML = `
+                    <div class="avatar">🌾</div>
+                    <div class="content-wrapper">
+                        <div class="content">${escapeHtml(msg.response)}</div>
+                        <div class="time">${new Date(msg.created_at).toLocaleTimeString('my-MM', { hour: '2-digit', minute: '2-digit' })}</div>
+                    </div>
+                `;
+                chatMessages.insertBefore(botDiv, typingIndicator);
+            }
+
+            scrollToBottom();
+            currentSessionId = sessionId;
+
+            document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
+            const activeEl = document.querySelector(`.history-item[data-session="${sessionId}"]`);
+            if (activeEl) activeEl.classList.add('active');
+        }
+    }
+
+    function deleteSession(sessionId) {
+        showConfirm(sessionId, 'Are you sure you want to delete this chat session?');
+    }
+
+    function deleteSessionConfirmed(sessionId) {
+        let sessions = getStoredSessions();
+        delete sessions[sessionId];
+        saveStoredSessions(sessions);
+
+        loadHistory();
+
+        if (currentSessionId === sessionId) {
+            newChat();
+        }
+    }
+
+    // Init
+    scrollToBottom();
+    userInput.focus();
+    loadHistory();
+</script>
+{% endblock %}

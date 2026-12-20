@@ -1,0 +1,2458 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Farming Calendar - စပါးစိုက်ပျိုးရေး AI{% endblock %}
+
+{% block content %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+    /* Ensure the font is applied to everything */
+    body,
+    input,
+    select,
+    textarea,
+    button,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    span,
+    div,
+    a {
+        font-family: 'Noto Sans Myanmar', sans-serif !important;
+    }
+
+    .calendar-wrapper {
+        padding: 30px 0;
+    }
+
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .calendar-header h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #0f3b0f;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .calendar-header h1 i {
+        color: #10b981;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-add-event {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+    }
+
+    .btn-add-event:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-add-event:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+    }
+
+    .btn-generate-timeline {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+    }
+
+    .btn-generate-timeline:hover {
+        background: #2563eb;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-download-pdf {
+        background: #dc2626;
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+    }
+
+    .btn-download-pdf:hover {
+        background: #b91c1c;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3);
+    }
+
+    /* ===== RICE INFO BANNER ===== */
+    .rice-info-banner {
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        border: 2px solid #86efac;
+        border-radius: 16px;
+        padding: 14px 20px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .rice-info-banner i {
+        font-size: 1.8rem;
+        color: #16a34a;
+    }
+
+    .rice-info-banner .info-text {
+        flex: 1;
+    }
+
+    .rice-info-banner .info-text strong {
+        color: #16a34a;
+        display: block;
+        font-size: 1rem;
+    }
+
+    .rice-info-banner .info-text p {
+        color: #4b5563;
+        font-size: 0.85rem;
+        margin: 2px 0 0;
+    }
+
+    .rice-info-banner .info-badge {
+        background: #16a34a;
+        color: white;
+        padding: 3px 14px;
+        border-radius: 30px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    /* ===== TIMELINE TABS ===== */
+    .timeline-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .timeline-tab {
+        padding: 6px 16px;
+        border-radius: 30px;
+        border: 2px solid #e5e7eb;
+        background: white;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #64748b;
+    }
+
+    .timeline-tab:hover {
+        border-color: #10b981;
+        color: #0f172a;
+        transform: translateY(-2px);
+    }
+
+    .timeline-tab.active {
+        border-color: #10b981;
+        background: #10b981;
+        color: white;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .timeline-tab .tab-badge {
+        background: #e5e7eb;
+        color: #64748b;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6rem;
+        font-weight: 700;
+    }
+
+    .timeline-tab.active .tab-badge {
+        background: rgba(255, 255, 255, 0.25);
+        color: white;
+    }
+
+    .timeline-tab .tab-delete {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        font-size: 0.8rem;
+        padding: 0 4px;
+        transition: 0.2s;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .timeline-tab .tab-delete:hover {
+        color: #dc2626;
+        background: #fee2e2;
+    }
+
+    .btn-add-timeline {
+        padding: 6px 16px;
+        border-radius: 30px;
+        border: 2px dashed #94a3b8;
+        background: transparent;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn-add-timeline:hover {
+        border-color: #10b981;
+        color: #10b981;
+        background: rgba(16, 185, 129, 0.05);
+    }
+
+    /* ===== TIMELINE CONTAINER ===== */
+    .timeline-container {
+        position: relative;
+        padding: 20px 0;
+    }
+
+    .timeline-container::before {
+        content: '';
+        position: absolute;
+        left: 28px;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(to bottom, #10b981, #34d399, #6ee7b7);
+        border-radius: 4px;
+    }
+
+    .timeline-item {
+        display: flex;
+        gap: 24px;
+        margin-bottom: 24px;
+        position: relative;
+        padding-left: 16px;
+        animation: slideIn 0.5s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .timeline-item .timeline-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        flex-shrink: 0;
+        z-index: 1;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .timeline-item .timeline-icon.planting {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+
+    .timeline-item .timeline-icon.water {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    .timeline-item .timeline-icon.fertilizer {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    .timeline-item .timeline-icon.pest {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .timeline-item .timeline-icon.harvest {
+        background: #f3e8ff;
+        color: #7c3aed;
+    }
+
+    .timeline-item .timeline-icon.general {
+        background: #e0e7ff;
+        color: #4f46e5;
+    }
+
+    .timeline-item .timeline-content {
+        flex: 1;
+        background: white;
+        padding: 16px 20px;
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e8f0e8;
+        transition: all 0.3s ease;
+    }
+
+    .timeline-item .timeline-content:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        border-color: #10b981;
+    }
+
+    .timeline-item .timeline-date {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #10b981;
+        margin-bottom: 2px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .timeline-item .timeline-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 4px;
+    }
+
+    .timeline-item .timeline-description {
+        font-size: 0.9rem;
+        color: #64748b;
+        line-height: 1.6;
+        margin: 0 0 8px;
+    }
+
+    .timeline-item .timeline-meta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 0.75rem;
+        color: #94a3b8;
+    }
+
+    .timeline-item .timeline-meta span {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .timeline-item .timeline-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    .timeline-item .timeline-actions button {
+        padding: 3px 12px;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        font-size: 0.7rem;
+        cursor: pointer;
+        transition: 0.2s;
+        color: #64748b;
+    }
+
+    .timeline-item .timeline-actions button:hover {
+        background: #f1f5f9;
+    }
+
+    .timeline-item .timeline-actions .btn-delete {
+        color: #dc2626;
+        border-color: #fee2e2;
+    }
+
+    .timeline-item .timeline-actions .btn-delete:hover {
+        background: #fee2e2;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+    }
+
+    .empty-state i {
+        font-size: 3.5rem;
+        color: #d1d5db;
+        margin-bottom: 12px;
+    }
+
+    .empty-state h3 {
+        font-size: 1.3rem;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .empty-state p {
+        color: #64748b;
+        max-width: 400px;
+        margin: 0 auto 16px;
+        font-size: 0.9rem;
+    }
+
+    /* ===== DISCLAIMER ===== */
+    .disclaimer-box {
+        background: #fffbeb;
+        border: 1px solid #fcd34d;
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-top: 25px;
+    }
+
+    .disclaimer-box .disclaimer-title {
+        font-weight: 700;
+        color: #b45309;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+    }
+
+    .disclaimer-box .disclaimer-title i {
+        font-size: 1.1rem;
+    }
+
+    .disclaimer-box p {
+        color: #78350f;
+        font-size: 0.85rem;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .disclaimer-box .edit-hint {
+        margin-top: 6px;
+        padding: 6px 12px;
+        background: white;
+        border-radius: 8px;
+        border: 1px dashed #fcd34d;
+        font-size: 0.8rem;
+        color: #92400e;
+    }
+
+    .disclaimer-box .edit-hint i {
+        color: #d97706;
+    }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        max-width: 550px;
+        width: 100%;
+        padding: 30px 35px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        animation: slideUp 0.3s ease;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-content .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+
+    .modal-content .modal-header h2 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .modal-content .modal-header .close-modal {
+        background: none;
+        border: none;
+        font-size: 1.6rem;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: 0.2s;
+        padding: 0 8px;
+    }
+
+    .modal-content .modal-header .close-modal:hover {
+        color: #0f172a;
+        transform: rotate(90deg);
+    }
+
+    .modal-content .form-group {
+        margin-bottom: 14px;
+    }
+
+    .modal-content .form-group label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #0f172a;
+        margin-bottom: 4px;
+    }
+
+    .modal-content .form-group label i {
+        margin-right: 6px;
+    }
+
+    .modal-content .form-group input,
+    .modal-content .form-group select,
+    .modal-content .form-group textarea {
+        width: 100%;
+        padding: 8px 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        transition: 0.3s;
+        font-family: inherit;
+    }
+
+    .modal-content .form-group input:focus,
+    .modal-content .form-group select:focus,
+    .modal-content .form-group textarea:focus {
+        border-color: #10b981;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    .modal-content .form-group input:disabled {
+        background: #f1f5f9;
+        color: #475569;
+        cursor: not-allowed;
+    }
+
+    .modal-content .form-group textarea {
+        min-height: 60px;
+        resize: vertical;
+    }
+
+    .modal-content .form-group .helper-text {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        margin-top: 3px;
+        display: block;
+    }
+
+    .modal-content .btn-submit {
+        width: 100%;
+        padding: 10px;
+        background: #10b981;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .modal-content .btn-submit:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+    }
+
+    /* ===== TIMELINE INFO CARD ===== */
+    .timeline-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        background: #f8fafc;
+        border-radius: 12px;
+        margin-bottom: 16px;
+        border: 1px solid #e5e7eb;
+        flex-wrap: wrap;
+    }
+
+    .timeline-info .info-label {
+        font-size: 0.8rem;
+        color: #64748b;
+    }
+
+    .timeline-info .info-value {
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 0.9rem;
+    }
+
+    .timeline-info .info-divider {
+        width: 1px;
+        height: 24px;
+        background: #e5e7eb;
+    }
+
+    /* ===== WEATHER & ADVISORY SECTION ===== */
+    .weather-advisory-section {
+        background: white;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 25px;
+        border: 1px solid #e8f0e8;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .weather-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .weather-header h3 {
+        font-size: 1.1rem;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .weather-header h3 i {
+        color: #f59e0b;
+    }
+
+    .weather-location {
+        font-size: 0.9rem;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: #f1f5f9;
+        padding: 4px 14px;
+        border-radius: 30px;
+    }
+
+    .weather-location i {
+        color: #10b981;
+    }
+
+    .weather-location strong {
+        color: #0f172a;
+        font-weight: 700;
+    }
+
+    .current-weather {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        border-radius: 12px;
+        padding: 16px 20px;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .weather-main {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .weather-temp {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .weather-condition {
+        font-size: 1rem;
+        color: #475569;
+        font-weight: 500;
+    }
+
+    .weather-details {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .weather-detail {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.9rem;
+        color: #475569;
+    }
+
+    .weather-detail i {
+        color: #10b981;
+        width: 18px;
+    }
+
+    .weather-detail .label {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        font-weight: 500;
+    }
+
+    /* ===== FORECAST SECTION ===== */
+    .forecast-section {
+        margin-top: 16px;
+    }
+
+    .forecast-section h4 {
+        font-size: 0.95rem;
+        color: #0f172a;
+        margin: 0 0 12px 0;
+    }
+
+    .forecast-section h4 i {
+        color: #3b82f6;
+    }
+
+    .forecast-grid {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 8px 0;
+        flex-wrap: wrap;
+    }
+
+    .forecast-item {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 12px 16px;
+        min-width: 100px;
+        text-align: center;
+        border: 1px solid #e5e7eb;
+        flex: 1;
+        min-width: 90px;
+        transition: all 0.2s ease;
+    }
+
+    .forecast-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .forecast-item .day {
+        font-weight: 600;
+        font-size: 0.8rem;
+        color: #64748b;
+    }
+
+    .forecast-item .temp {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .forecast-item .condition {
+        font-size: 0.75rem;
+        color: #475569;
+    }
+
+    .forecast-item .rain {
+        font-size: 0.7rem;
+        color: #3b82f6;
+    }
+
+    .forecast-item.today {
+        background: #dcfce7;
+        border-color: #86efac;
+    }
+
+    .forecast-loading {
+        padding: 10px;
+        color: #94a3b8;
+        text-align: center;
+        width: 100%;
+    }
+
+    /* ===== ADVISORIES ===== */
+    .advisories-section {
+        margin-top: 16px;
+    }
+
+    .advisories-section h4 {
+        font-size: 0.95rem;
+        color: #0f172a;
+        margin: 0 0 12px 0;
+    }
+
+    .advisories-section h4 i {
+        color: #f59e0b;
+    }
+
+    .advisory-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        border-left: 4px solid #10b981;
+        background: #f8fafc;
+    }
+
+    .advisory-item .advisory-icon {
+        font-size: 1.2rem;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .advisory-item .advisory-content {
+        flex: 1;
+    }
+
+    .advisory-item .advisory-title {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #0f172a;
+    }
+
+    .advisory-item .advisory-text {
+        font-size: 0.85rem;
+        color: #475569;
+        margin: 2px 0 0;
+        line-height: 1.5;
+    }
+
+    .advisory-item .advisory-reason {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-top: 4px;
+        padding: 4px 10px;
+        background: #f3f4f6;
+        border-radius: 6px;
+        display: inline-block;
+    }
+
+    .advisory-item .advisory-reason i {
+        color: #f59e0b;
+        margin-right: 4px;
+    }
+
+    .advisory-item .advisory-date {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        margin-top: 2px;
+    }
+
+    .advisory-item.severity-success {
+        border-left-color: #10b981;
+        background: #f0fdf4;
+    }
+
+    .advisory-item.severity-info {
+        border-left-color: #3b82f6;
+        background: #eff6ff;
+    }
+
+    .advisory-item.severity-warning {
+        border-left-color: #f59e0b;
+        background: #fffbeb;
+    }
+
+    .advisory-item.severity-danger {
+        border-left-color: #dc2626;
+        background: #fef2f2;
+    }
+
+    .advisory-empty {
+        text-align: center;
+        padding: 20px;
+        color: #94a3b8;
+        font-size: 0.9rem;
+    }
+
+    /* ===== MODERN POPUP SYSTEM ===== */
+    .custom-popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(8px);
+        z-index: 99999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        animation: overlayFadeIn 0.3s ease;
+    }
+
+    .custom-popup-overlay.active {
+        display: flex;
+    }
+
+    @keyframes overlayFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .custom-popup {
+        background: white;
+        border-radius: 24px;
+        max-width: 480px;
+        width: 100%;
+        padding: 32px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+        animation: popupSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    @keyframes popupSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .custom-popup .popup-icon {
+        text-align: center;
+        font-size: 3.5rem;
+        margin-bottom: 12px;
+    }
+
+    .custom-popup .popup-icon .icon-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        font-size: 2.5rem;
+    }
+
+    .custom-popup .popup-icon .icon-circle.success {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+
+    .custom-popup .popup-icon .icon-circle.error {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .custom-popup .popup-icon .icon-circle.warning {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    .custom-popup .popup-icon .icon-circle.info {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    .custom-popup .popup-title {
+        text-align: center;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 8px;
+    }
+
+    .custom-popup .popup-message {
+        text-align: center;
+        color: #64748b;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 24px;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .custom-popup .popup-message strong {
+        color: #0f172a;
+    }
+
+    .custom-popup .popup-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .custom-popup .popup-actions button {
+        padding: 10px 28px;
+        border: none;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 100px;
+    }
+
+    .custom-popup .popup-actions .btn-secondary {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .custom-popup .popup-actions .btn-secondary:hover {
+        background: #e2e8f0;
+    }
+
+    .custom-popup .popup-actions .btn-primary {
+        background: #10b981;
+        color: white;
+    }
+
+    .custom-popup .popup-actions .btn-primary:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+    }
+
+    .custom-popup .popup-actions .btn-danger {
+        background: #dc2626;
+        color: white;
+    }
+
+    .custom-popup .popup-actions .btn-danger:hover {
+        background: #b91c1c;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3);
+    }
+
+    .custom-popup .popup-actions .btn-success {
+        background: #16a34a;
+        color: white;
+    }
+
+    .custom-popup .popup-actions .btn-success:hover {
+        background: #15803d;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(22, 163, 74, 0.3);
+    }
+
+    /* ===== NAVBAR FIX: KEEP LOGO + NAV LINKS ON ONE ROW ===== */
+    @media (min-width: 769px) {
+        .navbar .nav-container {
+            flex-wrap: nowrap !important;
+        }
+
+        .navbar .nav-links {
+            flex-wrap: nowrap !important;
+            white-space: nowrap;
+        }
+
+        /* Keep Font Awesome icons using their own icon font. */
+        .navbar i.fa,
+        .navbar i.fas,
+        .navbar i.far,
+        .navbar i.fab,
+        .navbar i.fa-solid,
+        .navbar i.fa-regular,
+        .navbar i.fa-brands {
+            font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+        }
+
+        .navbar i.fas,
+        .navbar i.fa-solid {
+            font-weight: 900 !important;
+        }
+
+        .navbar i.far,
+        .navbar i.fa-regular {
+            font-weight: 400 !important;
+        }
+
+        .navbar .nav-left,
+        .navbar .nav-links,
+        .navbar .nav-links > li {
+            flex-shrink: 0;
+        }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+        .calendar-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .calendar-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .header-actions {
+            flex-direction: column;
+        }
+
+        .btn-add-event,
+        .btn-generate-timeline,
+        .btn-download-pdf {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .timeline-container::before {
+            left: 18px;
+        }
+
+        .timeline-item {
+            padding-left: 8px;
+            gap: 12px;
+        }
+
+        .timeline-item .timeline-icon {
+            width: 44px;
+            height: 44px;
+            font-size: 1.2rem;
+        }
+
+        .timeline-item .timeline-content {
+            padding: 12px 14px;
+        }
+
+        .modal-content {
+            padding: 20px;
+        }
+
+        .rice-info-banner {
+            padding: 10px 14px;
+        }
+
+        .rice-info-banner i {
+            font-size: 1.3rem;
+        }
+
+        .timeline-tabs {
+            gap: 5px;
+        }
+
+        .timeline-tab {
+            padding: 5px 12px;
+            font-size: 0.75rem;
+        }
+
+        .timeline-info {
+            gap: 6px;
+        }
+
+        .timeline-info .info-divider {
+            display: none;
+        }
+
+        .current-weather {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .weather-main {
+            justify-content: center;
+        }
+
+        .weather-details {
+            justify-content: center;
+        }
+
+        .forecast-grid {
+            flex-wrap: nowrap;
+        }
+
+        .forecast-item {
+            min-width: 80px;
+            padding: 10px 12px;
+        }
+
+        .custom-popup {
+            padding: 24px 20px;
+        }
+
+        .custom-popup .popup-actions {
+            flex-direction: column;
+        }
+
+        .custom-popup .popup-actions button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="calendar-wrapper">
+    <div class="calendar-header">
+        <h1>
+            <i class="fas fa-calendar-alt"></i>
+            Smart Farming Calendar
+        </h1>
+        <div class="header-actions">
+            <button class="btn-download-pdf" onclick="downloadCalendarPDF()">
+                <i class="fas fa-file-pdf"></i> PDF ဒေါင်းလုဒ်
+            </button>
+            <button class="btn-generate-timeline" onclick="openGenerateTimeline()">
+                <i class="fas fa-magic"></i> Timeline ထုတ်ရန်
+            </button>
+            <button class="btn-add-event" id="addEventBtn" onclick="openAddEvent()" disabled>
+                <i class="fas fa-plus"></i> အချိန်ဇယားထည့်
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== RICE INFO BANNER ===== -->
+    <div class="rice-info-banner">
+        <i class="fas fa-seedling"></i>
+        <div class="info-text">
+            <strong>🌾 စပါးစိုက်ပျိုးရေးအချိန်ဇယား — မအူပင်</strong>
+            <p>ဤအချိန်ဇယားသည် မအူပင်မြို့နယ်တွင် တွင်ကျယ်စွာ အသုံးပြုနေသော စပါးမျိုးအလိုက် စိုက်ပျိုးချိန်ကွာခြားမှုများကို အခြေခံ၍
+                တွက်ချက်ပေးထားပါသည်။</p>
+        </div>
+        <span class="info-badge"> မအူပင်</span>
+    </div>
+
+    <!-- ===== WEATHER & SMART ADVISORY SECTION ===== -->
+    <div class="weather-advisory-section">
+        <div class="weather-header">
+            <h3><i class="fas fa-cloud-sun"></i> ရာသီဥတုနှင့် အကြံပြုချက်များ </h3>
+            <div class="weather-location">
+                <i class="fas fa-map-marker-alt"></i>
+                <strong>မအူပင် (Maubin)</strong>
+            </div>
+        </div>
+
+        <!-- 5-Day Weather Forecast -->
+        <div class="forecast-section">
+            <h4><i class="fas fa-calendar-week"></i> ၅ ရက်ကြို ရာသီဥတုခန့်မှန်းချက် (မအူပင်)</h4>
+            <div class="forecast-grid" id="forecastGrid">
+                <div class="forecast-loading">⏳ ရာသီဥတုခန့်မှန်းချက် ဖတ်ရှုနေပါသည်...</div>
+            </div>
+        </div>
+
+        <!-- Smart Advisories (Only for current timeline) -->
+        <div class="advisories-section" id="advisoriesSection">
+            <h4><i class="fas fa-lightbulb"></i> အကြံပြုချက်များ <span id="advisoryTimelineName" style="font-size:0.8rem;color:#94a3b8;font-weight:400;">(လက်ရှိ Timeline)</span></h4>
+            <div id="advisoriesList">
+                <div class="advisory-empty">⏳ အကြံပြုချက်များ ဖတ်ရှုနေပါသည်...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TIMELINE TABS ===== -->
+    <div class="timeline-tabs" id="timelineTabs">
+        <!-- Tabs will be generated by JavaScript -->
+    </div>
+
+    <!-- Timeline Info -->
+    <div class="timeline-info" id="timelineInfo">
+        <span class="info-label">📌 လက်ရှိ Timeline:</span>
+        <span class="info-value" id="currentTimelineName">-</span>
+        <span class="info-divider"></span>
+        <span class="info-label">📅 စိုက်ပျိုးသည့်ရက်:</span>
+        <span class="info-value" id="plantingDateInfo">-</span>
+        <span class="info-divider"></span>
+        <span class="info-label">📊 အချိန်ဇယားအရေအတွက်:</span>
+        <span class="info-value" id="eventCountInfo">0</span>
+    </div>
+
+    <!-- Timeline Container -->
+    <div class="timeline-container" id="timelineContainer">
+        <!-- Timeline items will be displayed here -->
+    </div>
+
+    <!-- ===== DISCLAIMER ===== -->
+    <div class="disclaimer-box">
+        <div class="disclaimer-title">
+            <i class="fas fa-info-circle"></i> အသုံးပြုသူမှတ်ချက်
+        </div>
+        <p>
+            ဤအချိန်ဇယားသည် <strong>မအူပင်မြို့နယ်</strong>ရှိ စပါးစိုက်ပျိုးရေးအတွက်
+            <strong>ရာသီဥတုနှင့် စပါးမျိုးကွဲ</strong>ပေါ်မူတည်၍ တွက်ချက်ထားခြင်းဖြစ်ပါသည်။
+        </p>
+        <div class="edit-hint">
+            <i class="fas fa-pencil-alt"></i>
+            <strong>မိမိ၏ စပါးမျိုး၊ စိုက်ပျိုးသည့်ရက်နှင့် စိုက်ပျိုးနည်းလမ်းအလိုက် အချိန်ဇယားကို ပြင်ဆင်နိုင်ပါသည်။</strong>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="eventModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">📅 အချိန်ဇယားထည့်ရန်</h2>
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+        </div>
+        <form id="eventForm">
+            <input type="hidden" id="eventId" value="">
+
+            <div class="form-group">
+                <label for="eventDate"><i class="far fa-calendar-alt"></i> ရက်စွဲ</label>
+                <input type="date" id="eventDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="eventType"><i class="fas fa-tag"></i> အမျိုးအစား</label>
+                <select id="eventType" required>
+                    <option value="planting">🌱 စိုက်ပျိုးခြင်း</option>
+                    <option value="water">💧 ရေသွင်းခြင်း</option>
+                    <option value="fertilizer">🧪 မြေဩဇာကျွေးခြင်း</option>
+                    <option value="pest">🐛 ပိုးမွှားစောင့်ကြည့်ခြင်း</option>
+                    <option value="harvest">🌾 ရိတ်သိမ်းခြင်း</option>
+                    <option value="general">📌 အထွေထွေ</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="eventTitle"><i class="fas fa-heading"></i> ခေါင်းစဉ်</label>
+                <input type="text" id="eventTitle" placeholder="ခေါင်းစဉ် ထည့်ပါ" required>
+            </div>
+
+            <div class="form-group">
+                <label for="eventDescription"><i class="fas fa-align-left"></i> အသေးစိတ်</label>
+                <textarea id="eventDescription" placeholder="အသေးစိတ် ဖော်ပြပါ"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="cropType"><i class="fas fa-seedling"></i> သီးနှံအမျိုးအစား</label>
+                <input type="text" id="cropType" value="စပါး" disabled>
+                <span class="helper-text">စပါးတစ်မျိုးတည်းအတွက်သာ ရည်ရွယ်ပါသည်။</span>
+            </div>
+
+            <button type="submit" class="btn-submit">💾 သိမ်းမည်</button>
+        </form>
+    </div>
+</div>
+
+<!-- ===== GENERATE TIMELINE MODAL ===== -->
+<div class="modal-overlay" id="generateModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>✨ Timeline ထုတ်ရန်</h2>
+            <button class="close-modal" onclick="closeGenerateModal()">&times;</button>
+        </div>
+        <form id="generateForm">
+            <!-- Planting Date -->
+            <div class="form-group">
+                <label for="plantingDate"><i class="fas fa-calendar-plus"></i> စိုက်ပျိုးသည့်ရက်စွဲ</label>
+                <input type="date" id="plantingDate" required onchange="autoDetectRiceType()">
+                <span class="helper-text">စပါးစိုက်ပျိုးသည့်ရက်ကို ရွေးပါ</span>
+            </div>
+
+            <!-- Auto-detected Rice Type (Read-only) -->
+            <div class="form-group">
+                <label for="autoRiceType"><i class="fas fa-robot"></i> စပါးအမျိုးအစား</label>
+                <input type="text" id="autoRiceType" value="--" disabled style="background:#f1f5f9; color:#475569; font-weight:600;">
+                <span class="helper-text">ရွေးချယ်ထားသောရက်အပေါ်မူတည်၍ အလိုအလျောက်ပြောင်းလဲမည်</span>
+            </div>
+
+            <!-- Rice Variety Selection -->
+            <div class="form-group">
+                <label for="riceVariety"><i class="fas fa-seedling"></i> စပါးမျိုးကွဲ</label>
+                <select id="riceVariety" required>
+                    <option value="">-- ဦးစွာ ရက်စွဲရွေးပါ --</option>
+                </select>
+                <span class="helper-text">သတ်မှတ်ထားသော စပါးမျိုးကွဲများမှ ရွေးချယ်ပါ</span>
+            </div>
+
+            <!-- Planting Method -->
+            <div class="form-group">
+                <label for="plantingMethod"><i class="fas fa-tractor"></i> စိုက်ပျိုးနည်းလမ်း</label>
+                <select id="plantingMethod" required>
+                    <option value="">-- စိုက်ပျိုးနည်းရွေးပါ --</option>
+                    <option value="nursery">🌱 ပျိုးထောင်စိုက်ပျိုးနည်း</option>
+                    <option value="broadcast">🌾 စပါးကြဲပက်စိုက်ပျိုးနည်း</option>
+                    <option value="seeder">🚜 Seeder ဖြင့်စပါးမျိုးစေ့ချစိုက်ပျိုးနည်း</option>
+                </select>
+                <span class="helper-text">အသုံးပြုမည့် စိုက်ပျိုးနည်းလမ်းကို ရွေးပါ</span>
+            </div>
+
+            <!-- Timeline Name (NO DEFAULT) -->
+            <div class="form-group">
+                <label for="timelineName"><i class="fas fa-pencil-alt"></i> Timeline အမည်</label>
+                <input type="text" id="timelineName" placeholder="ဥပမာ - ၂၀၂၆ မိုးစပါး (မအူပင်)" required>
+                <span class="helper-text">ဤ Timeline ကို ခွဲခြားသိရှိနိုင်ရန် အမည်ပေးပါ</span>
+            </div>
+
+            <button type="button" class="btn-submit" onclick="generateTimeline()">🚀 Timeline ထုတ်မည်</button>
+        </form>
+    </div>
+</div>
+
+<!-- ===== MODERN POPUP SYSTEM ===== -->
+<div class="custom-popup-overlay" id="customPopup">
+    <div class="custom-popup">
+        <div class="popup-icon">
+            <div class="icon-circle" id="popupIcon">
+                <i class="fas fa-info-circle"></i>
+            </div>
+        </div>
+        <div class="popup-title" id="popupTitle">ခေါင်းစဉ်</div>
+        <div class="popup-message" id="popupMessage">အကြောင်းအရာ</div>
+        <div class="popup-actions" id="popupActions">
+            <button class="btn-secondary" onclick="closePopup()">ပိတ်ရန်</button>
+            <button class="btn-primary" id="popupConfirmBtn" onclick="confirmPopup()">အိုကေပါ</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== MODERN POPUP SYSTEM =====
+    var popupCallback = null;
+
+    function showPopup(options) {
+        var overlay = document.getElementById('customPopup');
+        var icon = document.getElementById('popupIcon');
+        var title = document.getElementById('popupTitle');
+        var message = document.getElementById('popupMessage');
+        var actions = document.getElementById('popupActions');
+        var confirmBtn = document.getElementById('popupConfirmBtn');
+
+        if (!overlay || !icon || !title || !message || !actions) return;
+
+        var iconType = options.icon || 'info';
+        var iconClass = {
+            'success': 'success',
+            'error': 'error',
+            'warning': 'warning',
+            'info': 'info'
+        }[iconType] || 'info';
+
+        icon.className = 'icon-circle ' + iconClass;
+        var iconHtml = {
+            'success': '<i class="fas fa-check-circle"></i>',
+            'error': '<i class="fas fa-times-circle"></i>',
+            'warning': '<i class="fas fa-exclamation-triangle"></i>',
+            'info': '<i class="fas fa-info-circle"></i>'
+        }[iconType] || '<i class="fas fa-info-circle"></i>';
+        icon.innerHTML = iconHtml;
+
+        title.textContent = options.title || 'သတိပေးချက်';
+        message.innerHTML = options.message || '';
+
+        var buttons = options.buttons || [
+            { text: 'ပိတ်ရန်', type: 'secondary', action: 'close' },
+            { text: 'အိုကေပါ', type: 'primary', action: 'confirm' }
+        ];
+
+        actions.innerHTML = '';
+        var hasConfirm = false;
+
+        for (var i = 0; i < buttons.length; i++) {
+            var btn = buttons[i];
+            var btnEl = document.createElement('button');
+            btnEl.textContent = btn.text;
+
+            var btnClass = 'btn-' + (btn.type || 'secondary');
+            btnEl.className = btnClass;
+
+            if (btn.action === 'confirm') {
+                hasConfirm = true;
+                btnEl.onclick = function() {
+                    if (popupCallback) {
+                        popupCallback(true);
+                        popupCallback = null;
+                    }
+                    closePopup();
+                };
+            } else {
+                btnEl.onclick = function() {
+                    if (popupCallback) {
+                        popupCallback(false);
+                        popupCallback = null;
+                    }
+                    closePopup();
+                };
+            }
+
+            actions.appendChild(btnEl);
+        }
+
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
+
+        if (options.callback) {
+            popupCallback = options.callback;
+        } else if (hasConfirm) {
+            popupCallback = function(confirmed) {
+                if (confirmed) {}
+            };
+        }
+    }
+
+    function closePopup() {
+        var overlay = document.getElementById('customPopup');
+        if (overlay) {
+            overlay.classList.remove('active');
+        }
+        document.body.style.overflow = '';
+        popupCallback = null;
+    }
+
+    function confirmPopup() {
+        if (popupCallback) {
+            popupCallback(true);
+            popupCallback = null;
+        }
+        closePopup();
+    }
+
+    function showAlert(message, title, icon) {
+        showPopup({
+            title: title || 'သတိပေးချက်',
+            message: message,
+            icon: icon || 'warning',
+            buttons: [
+                { text: 'အိုကေပါ', type: 'primary', action: 'confirm' }
+            ]
+        });
+    }
+
+    function showConfirm(message, title, callback) {
+        showPopup({
+            title: title || 'အတည်ပြုရန်',
+            message: message,
+            icon: 'warning',
+            buttons: [
+                { text: 'မလုပ်တော့ပါ', type: 'secondary', action: 'close' },
+                { text: 'အတည်ပြုမည်', type: 'danger', action: 'confirm' }
+            ],
+            callback: callback
+        });
+    }
+
+    function showSuccess(message, title) {
+        showPopup({
+            title: title || 'အောင်မြင်ပါသည်!',
+            message: message,
+            icon: 'success',
+            buttons: [
+                { text: 'အိုကေပါ', type: 'success', action: 'confirm' }
+            ]
+        });
+    }
+
+    function showError(message, title) {
+        showPopup({
+            title: title || 'အမှားတစ်ခုဖြစ်ပွားခဲ့သည်',
+            message: message,
+            icon: 'error',
+            buttons: [
+                { text: 'ပိတ်ရန်', type: 'secondary', action: 'close' }
+            ]
+        });
+    }
+
+    // ===== STATE =====
+    var currentTimelineId = null;
+    var timelineGroups = {};
+    var allEvents = [];
+    var currentLocation = 'Maubin';
+
+    // ===== RICE SEASONS CONFIGURATION =====
+    var RICE_SEASONS = {
+        'monsoon': {
+            name: 'မိုးစပါး',
+            icon: '🌧️',
+            months: [4, 5, 6, 7],
+            varieties: [
+                'ဆင်းသုခ',
+                'GW-11',
+                'သီးထပ်ရင်',
+                'ရက်(၉၀)',
+                'ဆဖိုးသာ',
+                'ဆွာနား',
+                'ပေါ်ဆန်းရင်',
+                'ကရင်မ',
+                'ပေါ်ဆန်းမွှေး',
+                'ငစိန်အထွက်ကောင်း',
+                'နှံကား',
+                'မနောသုခ',
+                'ကောက်ညင်းနက်',
+                'ကောက်ညင်းဖြူ'
+            ]
+        },
+        'summer': {
+            name: 'နွေစပါး',
+            icon: '☀️',
+            months: [10, 11, 0],
+            varieties: [
+                'သီးထပ်ရင်',
+                'GW-11',
+                'ဆင်းသုခ',
+                'ရက်(၉၀)',
+                'ဆဖိုးသာ',
+                'ပေါ်ဆန်း'
+            ]
+        }
+    };
+
+    var PLANTING_METHODS = {
+        'nursery': { name: 'ပျိုးထောင်စိုက်ပျိုးနည်း', icon: '🌱', days_offset: 5 },
+        'broadcast': { name: 'စပါးကြဲပက်စိုက်ပျိုးနည်း', icon: '🌾', days_offset: 0 },
+        'seeder': { name: 'Seeder ဖြင့်စပါးမျိုးစေ့ချစိုက်ပျိုးနည်း', icon: '🚜', days_offset: 0 }
+    };
+
+    var VARIETY_DAYS = {
+        'monsoon': {
+            'ဆင်းသုခ': {'water1': 10, 'fertilizer1': 25, 'pest1': 40, 'fertilizer2': 83, 'water2': 48, 'pest2': 98, 'harvest': 140},
+            'GW-11': {'water1': 9, 'fertilizer1': 20, 'pest1': 30, 'fertilizer2': 50, 'water2': 38, 'pest2': 75, 'harvest': 110},
+            'သီးထပ်ရင်': {'water1': 9, 'fertilizer1': 20, 'pest1': 30, 'fertilizer2': 50, 'water2': 38, 'pest2': 75, 'harvest': 110},
+            'ရက်(၉၀)': {'water1': 10, 'fertilizer1': 20, 'pest1': 25, 'fertilizer2': 38, 'water2': 47, 'pest2': 54, 'harvest': 92},
+            'ဆဖိုးသာ': {'water1': 9, 'fertilizer1': 20, 'pest1': 30, 'fertilizer2': 50, 'water2': 38, 'pest2': 75, 'harvest': 110},
+            'ဆွာနား': {'water1': 8, 'fertilizer1': 17, 'pest1': 24, 'fertilizer2': 33, 'water2': 43, 'pest2': 52, 'harvest': 95},
+            'ပေါ်ဆန်းရင်': {'water1': 10, 'fertilizer1': 25, 'pest1': 40, 'fertilizer2': 83, 'water2': 48, 'pest2': 98, 'harvest': 140},
+            'ကရင်မ': {'water1': 10, 'fertilizer1': 25, 'pest1': 40, 'fertilizer2': 83, 'water2': 48, 'pest2': 98, 'harvest': 140},
+            'ပေါ်ဆန်းမွှေး': {'water1': 10, 'fertilizer1': 25, 'pest1': 40, 'fertilizer2': 83, 'water2': 48, 'pest2': 98, 'harvest': 140},
+            'ငစိန်အထွက်ကောင်း': {'water1': 9, 'fertilizer1': 20, 'pest1': 30, 'fertilizer2': 50, 'water2': 38, 'pest2': 75, 'harvest': 110},
+            'နှံကား': {'water1': 9, 'fertilizer1': 20, 'pest1': 30, 'fertilizer2': 50, 'water2': 38, 'pest2': 75, 'harvest': 110},
+            'မနောသုခ': {'water1': 7, 'fertilizer1': 20, 'pest1': 37, 'fertilizer2': 70, 'water2': 38, 'pest2': 85, 'harvest': 130},
+            'ကောက်ညင်းနက်': {'water1': 7, 'fertilizer1': 20, 'pest1': 37, 'fertilizer2': 70, 'water2': 38, 'pest2': 85, 'harvest': 130},
+            'ကောက်ညင်းဖြူ': {'water1': 7, 'fertilizer1': 20, 'pest1': 37, 'fertilizer2': 70, 'water2': 38, 'pest2': 85, 'harvest': 130}
+        },
+        'summer': {
+            'သီးထပ်ရင်': {'water1': 9, 'fertilizer1': 20, 'pest1': 30, 'fertilizer2': 50, 'water2': 38, 'pest2': 75, 'harvest': 110},
+            'GW-11': {'water1': 9, 'fertilizer1': 20, 'pest1': 30, 'fertilizer2': 50, 'water2': 38, 'pest2': 75, 'harvest': 110},
+            'ဆင်းသုခ': {'water1': 10, 'fertilizer1': 25, 'pest1': 40, 'fertilizer2': 83, 'water2': 48, 'pest2': 98, 'harvest': 140},
+            'ရက်(၉၀)': {'water1': 10, 'fertilizer1': 20, 'pest1': 25, 'fertilizer2': 38, 'water2': 47, 'pest2': 54, 'harvest': 92},
+            'ပေါ်ဆန်းရင်': {'water1': 10, 'fertilizer1': 25, 'pest1': 40, 'fertilizer2': 83, 'water2': 48, 'pest2': 98, 'harvest': 140},
+            'ဆဖိုးသာ': {'water1': 9, 'fertilizer1': 20, 'pest1': 30, 'fertilizer2': 50, 'water2': 38, 'pest2': 75, 'harvest': 110},
+            'ပေါ်ဆန်း': {'water1': 10, 'fertilizer1': 25, 'pest1': 40, 'fertilizer2': 83, 'water2': 48, 'pest2': 98, 'harvest': 140}
+        }
+    };
+
+
+    // ===== FUNCTIONS =====
+    function autoDetectRiceType() {
+        var dateInput = document.getElementById('plantingDate');
+        var autoTypeInput = document.getElementById('autoRiceType');
+        var varietySelect = document.getElementById('riceVariety');
+
+        if (!dateInput || !autoTypeInput || !varietySelect) return;
+
+        if (!dateInput.value) {
+            autoTypeInput.value = '--';
+            varietySelect.innerHTML = '<option value="">-- ဦးစွာ ရက်စွဲရွေးပါ --</option>';
+            return;
+        }
+
+        var selectedDate = new Date(dateInput.value + 'T00:00:00');
+        var month = selectedDate.getMonth();
+
+        var detectedSeason = null;
+
+        if (month >= 4 && month <= 7) {
+            detectedSeason = 'monsoon';
+        } else if (month === 10 || month === 11 || month === 0) {
+            detectedSeason = 'summer';
+        }
+
+        if (detectedSeason) {
+            var season = RICE_SEASONS[detectedSeason];
+            autoTypeInput.value = season.icon + ' ' + season.name;
+            autoTypeInput.style.color = '#16a34a';
+
+            var options = '<option value="">-- စပါးမျိုးကွဲရွေးပါ --</option>';
+            for (var i = 0; i < season.varieties.length; i++) {
+                options += '<option value="' + season.varieties[i] + '">' + season.varieties[i] + '</option>';
+            }
+            varietySelect.innerHTML = options;
+        } else {
+            var dateStr = dateInput.value;
+            var alertMsg = '⚠️ ဤရက်အတွက် စပါးအမျိုးအစား သတ်မှတ်ထားခြင်းမရှိပါ။\n\n' +
+                'ရွေးချယ်ထားသောရက် (' + dateStr + ') သည် မိုးစပါး သို့မဟုတ် နွေစပါးအတွက် သတ်မှတ်ထားသော စိုက်ပျိုးကာလအတွင်း မပါဝင်ပါ။\n\n' +
+                '🌧️ မိုးစပါး — မေမှ သြဂုတ်အထိ (မအူပင်)\n' +
+                '☀️ နွေစပါး — နိုဝင်ဘာမှ ဇန်နဝါရီအထိ (မအူပင်)\n\n' +
+                '💡 အကြံပြုချက် — သတ်မှတ်ထားသော စိုက်ပျိုးကာလအတွင်းမှ ရက်တစ်ရက်ကို ရွေးချယ်ပေးပါ။';
+
+            showAlert(alertMsg, 'ရက်မှားယွင်းနေပါသည်', 'error');
+
+            autoTypeInput.value = '❌ ရက်မှားယွင်းနေပါသည်';
+            autoTypeInput.style.color = '#dc2626';
+            varietySelect.innerHTML = '<option value="">-- ရက်စွဲမှန်ကန်မှရွေးပါ --</option>';
+            dateInput.value = '';
+        }
+    }
+
+    function loadEvents(selectTimelineId) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/farming-events', true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                allEvents = JSON.parse(xhr.responseText);
+                groupEventsByTimeline();
+                if (selectTimelineId && timelineGroups[selectTimelineId]) {
+                    currentTimelineId = selectTimelineId;
+                }
+                renderTabs();
+                renderTimeline(currentTimelineId);
+                updateTimelineInfo();
+                updateAddEventButton();
+                loadAdvisoriesForCurrentTimeline();
+                saveStateToLocalStorage();
+            }
+        };
+        xhr.send();
+    }
+
+    function saveStateToLocalStorage() {
+        try {
+            localStorage.setItem('farming_currentTimelineId', currentTimelineId);
+            localStorage.setItem('farming_allEvents', JSON.stringify(allEvents));
+            localStorage.setItem('farming_timelineGroups', JSON.stringify(timelineGroups));
+        } catch (e) {}
+    }
+
+    function loadStateFromLocalStorage() {
+        try {
+            var savedTimelineId = localStorage.getItem('farming_currentTimelineId');
+            var savedEvents = localStorage.getItem('farming_allEvents');
+            var savedGroups = localStorage.getItem('farming_timelineGroups');
+
+            if (savedEvents) {
+                allEvents = JSON.parse(savedEvents);
+            }
+            if (savedGroups) {
+                timelineGroups = JSON.parse(savedGroups);
+            }
+            if (savedTimelineId && timelineGroups[savedTimelineId]) {
+                currentTimelineId = savedTimelineId;
+            }
+
+            if (Object.keys(timelineGroups).length > 0) {
+                renderTabs();
+                renderTimeline(currentTimelineId);
+                updateTimelineInfo();
+                updateAddEventButton();
+                loadAdvisoriesForCurrentTimeline();
+                return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    function generateTimeline() {
+        var plantingDate = document.getElementById('plantingDate').value;
+        var riceVariety = document.getElementById('riceVariety').value;
+        var plantingMethod = document.getElementById('plantingMethod').value;
+        var timelineName = document.getElementById('timelineName').value.trim();
+
+        if (!plantingDate) {
+            showAlert('ကျေးဇူးပြု၍ စိုက်ပျိုးသည့်ရက်စွဲကို ရွေးပါ။', 'လိုအပ်ချက်', 'warning');
+            return;
+        }
+
+        if (!riceVariety) {
+            showAlert('ကျေးဇူးပြု၍ စပါးမျိုးကွဲကို ရွေးပါ။', 'လိုအပ်ချက်', 'warning');
+            return;
+        }
+
+        if (!plantingMethod) {
+            showAlert('ကျေးဇူးပြု၍ စိုက်ပျိုးနည်းလမ်းကို ရွေးပါ။', 'လိုအပ်ချက်', 'warning');
+            return;
+        }
+
+        if (!timelineName) {
+            showAlert('ကျေးဇူးပြု၍ Timeline အမည်ကို ထည့်ပါ။', 'လိုအပ်ချက်', 'warning');
+            return;
+        }
+
+        var selectedDate = new Date(plantingDate + 'T00:00:00');
+        var month = selectedDate.getMonth();
+        var season = null;
+
+        if (month >= 4 && month <= 7) {
+            season = 'monsoon';
+        } else if (month === 10 || month === 11 || month === 0) {
+            season = 'summer';
+        }
+
+        if (!season) {
+            showAlert('ဤရက်အတွက် စပါးအမျိုးအစား သတ်မှတ်ထားခြင်းမရှိပါ။ ကျေးဇူးပြု၍ မှန်ကန်သောရက်ကို ရွေးပါ။', 'ရက်မှားယွင်းနေပါသည်', 'error');
+            return;
+        }
+
+        var submitBtn = document.querySelector('#generateForm .btn-submit');
+        if (!submitBtn) return;
+
+        var originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '⏳ ထုတ်ယူနေပါသည်...';
+        submitBtn.disabled = true;
+
+        var data = {
+            planting_date: plantingDate,
+            rice_variety: riceVariety,
+            season: season,
+            planting_method: plantingMethod,
+            timeline_name: timelineName,
+            crop_type: 'စပါး',
+            location: 'မအူပင်'
+        };
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/farming-events/generate-timeline', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onload = function () {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+
+            if (xhr.status === 200) {
+                var result = JSON.parse(xhr.responseText);
+                if (result.success) {
+                    closeGenerateModal();
+                    document.getElementById('generateForm').reset();
+                    var autoTypeInput = document.getElementById('autoRiceType');
+                    if (autoTypeInput) autoTypeInput.value = '--';
+                    var varietySelect = document.getElementById('riceVariety');
+                    if (varietySelect) varietySelect.innerHTML = '<option value="">-- ဦးစွာ ရက်စွဲရွေးပါ --</option>';
+                    var timelineNameInput = document.getElementById('timelineName');
+                    if (timelineNameInput) timelineNameInput.value = '';
+                    showSuccess('Timeline ကို အောင်မြင်စွာ ထုတ်ယူပြီးပါပြီ။', 'အောင်မြင်ပါသည်!');
+                    loadEvents(result.timeline_id);
+                } else {
+                    showAlert(result.error || 'Timeline ထုတ်ယူရာတွင် အဆင်မပြေပါ။', 'အမှားတစ်ခုဖြစ်ပွားခဲ့သည်', 'error');
+                }
+            } else {
+                showAlert('Timeline ထုတ်ယူရာတွင် အဆင်မပြေပါ။ ထပ်မံကြိုးစားပါ။', 'အမှားတစ်ခုဖြစ်ပွားခဲ့သည်', 'error');
+            }
+        };
+        xhr.onerror = function () {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            showAlert('ဆာဗာသို့ ချိတ်ဆက်ရာတွင် အဆင်မပြေပါ။', 'အမှားတစ်ခုဖြစ်ပွားခဲ့သည်', 'error');
+        };
+        xhr.send(JSON.stringify(data));
+    }
+
+    function groupEventsByTimeline() {
+        timelineGroups = {};
+        for (var i = 0; i < allEvents.length; i++) {
+            var event = allEvents[i];
+            var groupKey = event.timeline_id || 'default';
+            if (!timelineGroups[groupKey]) {
+                timelineGroups[groupKey] = [];
+            }
+            timelineGroups[groupKey].push(event);
+        }
+        for (var key in timelineGroups) {
+            timelineGroups[key].sort(function (a, b) {
+                return a.date.localeCompare(b.date);
+            });
+        }
+        var groupKeys = Object.keys(timelineGroups);
+        if (groupKeys.length > 0) {
+            if (!currentTimelineId || !timelineGroups[currentTimelineId]) {
+                currentTimelineId = groupKeys[0];
+            }
+        } else {
+            currentTimelineId = null;
+        }
+    }
+
+    function renderTabs() {
+        var tabsContainer = document.getElementById('timelineTabs');
+        if (!tabsContainer) return;
+
+        var groupKeys = Object.keys(timelineGroups);
+        var html = '';
+
+        if (groupKeys.length === 0) {
+            html = '<div style="padding:10px 0;color:#94a3b8;font-size:0.9rem;">အချိန်ဇယား မရှိသေးပါ။ Timeline အသစ်ထုတ်ရန် "Timeline ထုတ်ရန်" ကိုနှိပ်ပါ။</div>';
+            tabsContainer.innerHTML = html;
+            return;
+        }
+
+        groupKeys.sort(function (a, b) {
+            var eventsA = timelineGroups[a] || [];
+            var eventsB = timelineGroups[b] || [];
+            var dateA = eventsA.length > 0 ? eventsA[0].date : '';
+            var dateB = eventsB.length > 0 ? eventsB[0].date : '';
+            return dateA.localeCompare(dateB);
+        });
+
+        for (var i = 0; i < groupKeys.length; i++) {
+            var id = groupKeys[i];
+            var events = timelineGroups[id] || [];
+            var plantingDate = '';
+            var displayName = '';
+
+            for (var j = 0; j < events.length; j++) {
+                if (events[j].type === 'planting') plantingDate = events[j].date;
+                if (events[j].title && events[j].title.includes('စိုက်ပျိုး')) displayName = events[j].title.replace('🌱 ', '').substring(0, 25);
+            }
+
+            if (!displayName) displayName = plantingDate ? 'စိုက်ပျိုးရက် ' + plantingDate : 'Timeline ' + (i + 1);
+
+            var isActive = (id === currentTimelineId) ? 'active' : '';
+            var count = events.length;
+
+            html += '<div class="timeline-tab ' + isActive + '" onclick="switchTimeline(\'' + id + '\')" data-timeline="' + id + '">';
+            html += '<span><i class="fas fa-seedling"></i> ' + displayName + '</span>';
+            html += '<span class="tab-badge">' + count + '</span>';
+            if (id !== 'default' && groupKeys.length > 1) {
+                html += '<button class="tab-delete" onclick="event.stopPropagation(); deleteTimeline(\'' + id + '\')" title="ဖျက်ရန်">&times;</button>';
+            }
+            html += '</div>';
+        }
+
+        html += '<button class="btn-add-timeline" onclick="openGenerateTimeline()">';
+        html += '<i class="fas fa-plus"></i> အသစ်';
+        html += '</button>';
+
+        tabsContainer.innerHTML = html;
+    }
+
+    function switchTimeline(timelineId) {
+        if (timelineId === currentTimelineId) return;
+        currentTimelineId = timelineId;
+        var tabs = document.querySelectorAll('.timeline-tab');
+        for (var i = 0; i < tabs.length; i++) {
+            tabs[i].classList.remove('active');
+            if (tabs[i].getAttribute('data-timeline') === timelineId) tabs[i].classList.add('active');
+        }
+        renderTimeline(timelineId);
+        updateTimelineInfo();
+        updateAddEventButton();
+        loadAdvisoriesForCurrentTimeline();
+        saveStateToLocalStorage();
+    }
+
+    function updateTimelineInfo() {
+        var events = timelineGroups[currentTimelineId] || [];
+        var nameEl = document.getElementById('currentTimelineName');
+        var dateEl = document.getElementById('plantingDateInfo');
+        var countEl = document.getElementById('eventCountInfo');
+        if (!nameEl || !dateEl || !countEl) return;
+
+        var displayName = currentTimelineId;
+        var plantingDate = '-';
+        for (var i = 0; i < events.length; i++) {
+            if (events[i].type === 'planting') plantingDate = events[i].date;
+            if (events[i].title && events[i].title.includes('စိုက်ပျိုး')) displayName = events[i].title.replace('🌱 ', '');
+        }
+        nameEl.textContent = displayName !== 'default' ? displayName : 'စပါးစိုက်ပျိုးရေး';
+        dateEl.textContent = plantingDate;
+        countEl.textContent = events.length;
+        var advisoryNameEl = document.getElementById('advisoryTimelineName');
+        if (advisoryNameEl) advisoryNameEl.textContent = displayName !== 'default' ? displayName : 'စပါးစိုက်ပျိုးရေး';
+    }
+
+    function updateAddEventButton() {
+        var btn = document.getElementById('addEventBtn');
+        if (!btn) return;
+        var hasTimeline = Object.keys(timelineGroups).length > 0;
+        if (hasTimeline) {
+            btn.disabled = false;
+            btn.title = 'အချိန်ဇယားထည့်ရန်';
+        } else {
+            btn.disabled = true;
+            btn.title = 'ကျေးဇူးပြု၍ Timeline ဦးစွာထုတ်ပါ';
+        }
+    }
+
+    function renderTimeline(timelineId) {
+        var container = document.getElementById('timelineContainer');
+        if (!container) return;
+        var events = timelineGroups[timelineId] || [];
+
+        if (events.length === 0) {
+            container.innerHTML = `<div class="empty-state"><i class="fas fa-calendar-plus"></i><h3>ဤ Timeline တွင် အချိန်ဇယား မရှိသေးပါ</h3><p>အချိန်ဇယားအသစ်ထည့်ရန် "အချိန်ဇယားထည့်" ခလုတ်ကိုနှိပ်ပါ။</p></div>`;
+            return;
+        }
+
+        var html = '';
+        var iconMap = { 'planting': '🌱', 'water': '💧', 'fertilizer': '🧪', 'pest': '🐛', 'harvest': '🌾', 'general': '📌' };
+
+        for (var i = 0; i < events.length; i++) {
+            var event = events[i];
+            var iconClass = event.type || 'general';
+            var icon = iconMap[iconClass] || '📌';
+            html += '<div class="timeline-item" id="event-' + event.id + '">';
+            html += '<div class="timeline-icon ' + iconClass + '">' + icon + '</div>';
+            html += '<div class="timeline-content">';
+            html += '<div class="timeline-date"><i class="far fa-calendar-alt"></i> ' + event.date + '</div>';
+            html += '<h3 class="timeline-title">' + (event.title || '') + '</h3>';
+            if (event.description) html += '<p class="timeline-description">' + event.description + '</p>';
+            html += '<div class="timeline-meta">';
+            if (event.crop_type) html += '<span><i class="fas fa-seedling"></i> ' + event.crop_type + '</span>';
+            html += '</div>';
+            html += '<div class="timeline-actions">';
+            html += '<button onclick="editEvent(' + event.id + ')"><i class="fas fa-edit"></i> ပြင်ရန်</button>';
+            html += '<button class="btn-delete" onclick="deleteEvent(' + event.id + ')"><i class="fas fa-trash"></i> ဖျက်ရန်</button>';
+            html += '</div></div></div>';
+        }
+        container.innerHTML = html;
+    }
+
+    function deleteTimeline(timelineId) {
+        var events = timelineGroups[timelineId] || [];
+        var count = events.length;
+
+        showConfirm('ဤ Timeline နှင့် ၎င်းအတွင်းရှိ အချိန်ဇယား <strong>' + count + ' ခု</strong> ကို ဖျက်မှာသေချာပါသလား?<br><br>ဤလုပ်ဆောင်ချက်ကို ပြန်လည်ဖျက်သိမ်း၍ မရနိုင်ပါ။', 'Timeline ဖျက်ရန် အတည်ပြုပါ', function(confirmed) {
+            if (!confirmed) return;
+            var events = timelineGroups[timelineId] || [];
+            var deleteCount = 0;
+            var totalEvents = events.length;
+
+            if (totalEvents === 0) {
+                delete timelineGroups[timelineId];
+                renderTabs();
+                var keys = Object.keys(timelineGroups);
+                if (keys.length > 0) switchTimeline(keys[0]);
+                else {
+                    currentTimelineId = null;
+                    var container = document.getElementById('timelineContainer');
+                    if (container) container.innerHTML = `<div class="empty-state"><i class="fas fa-calendar-plus"></i><h3>အချိန်ဇယား မရှိသေးပါ</h3><p>Timeline အသစ်ထုတ်ရန် "Timeline ထုတ်ရန်" ကိုနှိပ်ပါ။</p></div>`;
+                    renderTabs();
+                    updateTimelineInfo();
+                    updateAddEventButton();
+                    loadAdvisoriesForCurrentTimeline();
+                    saveStateToLocalStorage();
+                }
+                showSuccess('Timeline ကို အောင်မြင်စွာ ဖျက်ပြီးပါပြီ။', 'အောင်မြင်ပါသည်!');
+                return;
+            }
+
+            for (var i = 0; i < events.length; i++) {
+                var xhr = new XMLHttpRequest();
+                xhr.open('DELETE', '/api/farming-events/' + events[i].id, false);
+                xhr.send();
+                if (xhr.status === 200) deleteCount++;
+            }
+
+            if (deleteCount === totalEvents) {
+                delete timelineGroups[timelineId];
+                renderTabs();
+                var keys = Object.keys(timelineGroups);
+                if (keys.length > 0) switchTimeline(keys[0]);
+                else {
+                    currentTimelineId = null;
+                    var container = document.getElementById('timelineContainer');
+                    if (container) container.innerHTML = `<div class="empty-state"><i class="fas fa-calendar-plus"></i><h3>အချိန်ဇယား မရှိသေးပါ</h3><p>Timeline အသစ်ထုတ်ရန် "Timeline ထုတ်ရန်" ကိုနှိပ်ပါ။</p></div>`;
+                    renderTabs();
+                    updateTimelineInfo();
+                    updateAddEventButton();
+                    loadAdvisoriesForCurrentTimeline();
+                    saveStateToLocalStorage();
+                }
+                showSuccess('Timeline ကို အောင်မြင်စွာ ဖျက်ပြီးပါပြီ။', 'အောင်မြင်ပါသည်!');
+            } else {
+                showAlert('အချို့အချိန်ဇယားများ ဖျက်ရာတွင် အဆင်မပြေပါ။', 'အမှားတစ်ခုဖြစ်ပွားခဲ့သည်', 'error');
+            }
+        });
+    }
+
+    function openAddEvent() {
+        if (Object.keys(timelineGroups).length === 0) {
+            showAlert('ကျေးဇူးပြု၍ Timeline ဦးစွာထုတ်ပါ။', 'လိုအပ်ချက်', 'warning');
+            return;
+        }
+        var titleEl = document.getElementById('modalTitle');
+        if (titleEl) titleEl.textContent = '📅 အချိန်ဇယားထည့်ရန်';
+        var idEl = document.getElementById('eventId');
+        if (idEl) idEl.value = '';
+        var form = document.getElementById('eventForm');
+        if (form) form.reset();
+        var cropEl = document.getElementById('cropType');
+        if (cropEl) cropEl.value = 'စပါး';
+        var modal = document.getElementById('eventModal');
+        if (modal) modal.classList.add('active');
+    }
+
+    function closeModal() {
+        var modal = document.getElementById('eventModal');
+        if (modal) modal.classList.remove('active');
+    }
+
+    function openGenerateTimeline() {
+        var modal = document.getElementById('generateModal');
+        if (modal) modal.classList.add('active');
+        var dateInput = document.getElementById('plantingDate');
+        if (dateInput) dateInput.value = '';
+        var autoType = document.getElementById('autoRiceType');
+        if (autoType) { autoType.value = '--'; autoType.style.color = '#475569'; }
+        var varietySelect = document.getElementById('riceVariety');
+        if (varietySelect) varietySelect.innerHTML = '<option value="">-- ဦးစွာ ရက်စွဲရွေးပါ --</option>';
+        var methodSelect = document.getElementById('plantingMethod');
+        if (methodSelect) methodSelect.value = '';
+        var nameInput = document.getElementById('timelineName');
+        if (nameInput) nameInput.value = '';
+    }
+
+    function closeGenerateModal() {
+        var modal = document.getElementById('generateModal');
+        if (modal) modal.classList.remove('active');
+    }
+
+    function editEvent(eventId) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/farming-events', true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                var events = JSON.parse(xhr.responseText);
+                var event = null;
+                for (var i = 0; i < events.length; i++) if (events[i].id === eventId) { event = events[i]; break; }
+                if (event) {
+                    var titleEl = document.getElementById('modalTitle');
+                    if (titleEl) titleEl.textContent = '✏️ အချိန်ဇယားပြင်ရန်';
+                    var idEl = document.getElementById('eventId');
+                    if (idEl) idEl.value = event.id;
+                    var dateEl = document.getElementById('eventDate');
+                    if (dateEl) dateEl.value = event.date;
+                    var typeEl = document.getElementById('eventType');
+                    if (typeEl) typeEl.value = event.type;
+                    var titleInput = document.getElementById('eventTitle');
+                    if (titleInput) titleInput.value = event.title;
+                    var descEl = document.getElementById('eventDescription');
+                    if (descEl) descEl.value = event.description || '';
+                    var cropEl = document.getElementById('cropType');
+                    if (cropEl) cropEl.value = 'စပါး';
+                    var modal = document.getElementById('eventModal');
+                    if (modal) modal.classList.add('active');
+                }
+            }
+        };
+        xhr.send();
+    }
+
+    function deleteEvent(eventId) {
+        showConfirm('ဒီအချိန်ဇယားကို ဖျက်မှာသေချာပါသလား?<br><br>ဤလုပ်ဆောင်ချက်ကို ပြန်လည်ဖျက်သိမ်း၍ မရနိုင်ပါ။', 'အချိန်ဇယားဖျက်ရန် အတည်ပြုပါ', function(confirmed) {
+            if (!confirmed) return;
+            var xhr = new XMLHttpRequest();
+            xhr.open('DELETE', '/api/farming-events/' + eventId, true);
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    var data = JSON.parse(xhr.responseText);
+                    if (data.success) {
+                        for (var i = 0; i < allEvents.length; i++) if (allEvents[i].id === eventId) { allEvents.splice(i, 1); break; }
+                        groupEventsByTimeline();
+                        renderTabs();
+                        renderTimeline(currentTimelineId);
+                        updateTimelineInfo();
+                        updateAddEventButton();
+                        loadAdvisoriesForCurrentTimeline();
+                        saveStateToLocalStorage();
+                        showSuccess('အချိန်ဇယားကို အောင်မြင်စွာ ဖျက်ပြီးပါပြီ။', 'အောင်မြင်ပါသည်!');
+                    }
+                }
+            };
+            xhr.send();
+        });
+    }
+
+    function loadAdvisoriesForCurrentTimeline() {
+        var container = document.getElementById('advisoriesList');
+        if (!container) return;
+        container.innerHTML = '<div class="advisory-empty">⏳ အကြံပြုချက်များ ဖတ်ရှုနေပါသည်...</div>';
+        if (!currentTimelineId || Object.keys(timelineGroups).length === 0) {
+            container.innerHTML = '<div class="advisory-empty">📋 Timeline မရှိသေးပါ။ Timeline ထုတ်ပြီးမှ အကြံပြုချက်များ ရရှိမည်။</div>';
+            return;
+        }
+        var events = timelineGroups[currentTimelineId] || [];
+        if (events.length === 0) {
+            container.innerHTML = '<div class="advisory-empty">📋 လက်ရှိ Timeline တွင် အချိန်ဇယားမရှိသေးပါ။</div>';
+            return;
+        }
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/advisories?location=Maubin&timeline_id=' + encodeURIComponent(currentTimelineId), true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                try {
+                    var advisories = JSON.parse(xhr.responseText);
+                    var filteredAdvisories = advisories.filter(function(adv) { return adv.timeline_id === currentTimelineId; });
+                    if (filteredAdvisories.length > 0) renderAdvisories(filteredAdvisories);
+                    else container.innerHTML = '<div class="advisory-empty">📋 လက်ရှိ Timeline အတွက် အကြံပြုချက်များ မရှိသေးပါ။</div>';
+                } catch (e) {
+                    console.error('Parse error:', e);
+                    container.innerHTML = '<div class="advisory-empty">အကြံပြုချက်များ ရယူရာတွင် အဆင်မပြေပါ။</div>';
+                }
+            } else container.innerHTML = '<div class="advisory-empty">အကြံပြုချက်များ ရယူရာတွင် အဆင်မပြေပါ။</div>';
+        };
+        xhr.onerror = function () { container.innerHTML = '<div class="advisory-empty">ဆာဗာသို့ ချိတ်ဆက်ရာတွင် အဆင်မပြေပါ။</div>'; };
+        xhr.send();
+    }
+
+    function renderAdvisories(advisories) {
+        var container = document.getElementById('advisoriesList');
+        if (!container) return;
+        if (!advisories || advisories.length === 0) { container.innerHTML = '<div class="advisory-empty">📋 လက်ရှိ Timeline အတွက် အကြံပြုချက်များ မရှိသေးပါ။</div>'; return; }
+
+        var html = '';
+        var severityIcons = { 'success': '✅', 'info': 'ℹ️', 'warning': '⚠️', 'danger': '🔴' };
+        for (var i = 0; i < advisories.length; i++) {
+            var adv = advisories[i];
+            var severity = adv.severity || 'info';
+            var icon = severityIcons[severity] || '📌';
+            var adviceText = adv.advice ? adv.advice.join(' ') : '';
+            var reasonText = adv.reason || adv.reasoning || '';
+            html += `<div class="advisory-item severity-${severity}"><div class="advisory-icon">${icon}</div><div class="advisory-content"><div class="advisory-title">${adv.event_title || 'အကြံပြုချက်'}</div><div class="advisory-text">${adviceText}</div>${reasonText ? `<div class="advisory-reason"><i class="fas fa-info-circle"></i> ${reasonText}</div>` : ''}<div class="advisory-date">📅 ${adv.date || ''}</div></div></div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function loadWeatherAndAdvisories() {
+        loadCurrentWeather();
+        loadForecast();
+        loadAdvisoriesForCurrentTimeline();
+    }
+
+    function loadCurrentWeather() {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/weather/current?location=Maubin', true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                try {
+                    var data = JSON.parse(xhr.responseText);
+                    if (data.error) return;
+                    var tempEl = document.getElementById('weatherTemp');
+                    var condEl = document.getElementById('weatherCondition');
+                    var humidEl = document.getElementById('weatherHumidity');
+                    var windEl = document.getElementById('weatherWind');
+                    var rainEl = document.getElementById('weatherRainfall');
+                    if (tempEl) tempEl.textContent = Math.round(data.temperature) + '°C';
+                    if (condEl) condEl.textContent = data.weather_condition || '--';
+                    if (humidEl) humidEl.textContent = data.humidity + '%';
+                    if (windEl) windEl.textContent = data.wind_speed + ' km/h';
+                    if (rainEl) rainEl.textContent = data.rainfall + ' mm';
+                } catch (e) {}
+            }
+        };
+        xhr.onerror = function () {};
+        xhr.send();
+    }
+
+    function loadForecast() {
+        var container = document.getElementById('forecastGrid');
+        if (!container) return;
+        container.innerHTML = '<div class="forecast-loading">⏳ ရာသီဥတုခန့်မှန်းချက် ဖတ်ရှုနေပါသည်...</div>';
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/weather/forecast?location=Maubin&days=5', true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                try {
+                    var forecast = JSON.parse(xhr.responseText);
+                    renderForecast(forecast);
+                } catch (e) { container.innerHTML = '<div class="forecast-loading">ရာသီဥတုခန့်မှန်းချက် ရယူရာတွင် အဆင်မပြေပါ။</div>'; }
+            } else container.innerHTML = '<div class="forecast-loading">ရာသီဥတုခန့်မှန်းချက် ရယူရာတွင် အဆင်မပြေပါ။</div>';
+        };
+        xhr.onerror = function () { container.innerHTML = '<div class="forecast-loading">ဆာဗာသို့ ချိတ်ဆက်ရာတွင် အဆင်မပြေပါ။</div>'; };
+        xhr.send();
+    }
+
+    function renderForecast(forecast) {
+        var container = document.getElementById('forecastGrid');
+        if (!container) return;
+        if (!forecast || forecast.length === 0) { container.innerHTML = '<div class="forecast-loading">ရာသီဥတုခန့်မှန်းချက် မရှိပါ။</div>'; return; }
+
+        var html = '';
+        var days = ['တနင်္ဂနွေ', 'တနင်္လာ', 'အင်္ဂါ', 'ဗုဒ္ဓဟူး', 'ကြာသပတေး', 'သောကြာ', 'စနေ'];
+        var today = new Date();
+        var todayStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+
+        for (var i = 0; i < forecast.length; i++) {
+            var item = forecast[i];
+            var dateObj = new Date(item.date + 'T00:00:00');
+            var dayName = days[dateObj.getDay()];
+            var isToday = (item.date === todayStr);
+            var temp = item.temperature || '--';
+            var condition = item.weather_condition || '--';
+            var rainfall = item.rainfall || 0;
+            var emoji = '☀️';
+            var condLower = (condition || '').toLowerCase();
+            if (condLower.includes('rain') || condLower.includes('မိုး')) emoji = '🌧️';
+            else if (condLower.includes('cloud') || condLower.includes('တိမ်')) emoji = '⛅';
+            else if (condLower.includes('sun') || condLower.includes('နေ')) emoji = '☀️';
+            else if (condLower.includes('mist') || condLower.includes('မြူ')) emoji = '🌫️';
+
+            html += `<div class="forecast-item ${isToday ? 'today' : ''}"><div class="day">${isToday ? '📌 ယနေ့' : dayName}</div><div style="font-size: 1.5rem; margin: 4px 0;">${emoji}</div><div class="temp">${Math.round(temp)}°C</div><div class="condition">${condition}</div><div class="rain">💧 ${rainfall} mm</div></div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function downloadCalendarPDF() {
+        var btn = document.querySelector('.btn-download-pdf');
+        if (!btn) return;
+        var originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ထုတ်ယူနေပါသည်...';
+        btn.disabled = true;
+        var timelineName = "";
+        var firstEventTitle = document.querySelector('.timeline-title');
+        if (firstEventTitle && firstEventTitle.innerText.includes('စိုက်ပျိုး')) timelineName = firstEventTitle.innerText.replace('🌱', '').trim();
+        else timelineName = 'မိုးစပါး စိုက်ပျိုးခြင်း (မအူပင်)';
+        var eventsData = [];
+        var timelineItems = document.querySelectorAll('.timeline-container .timeline-item, .timeline-item');
+        timelineItems.forEach(function(item) {
+            var dateEl = item.querySelector('.timeline-date');
+            var titleEl = item.querySelector('.timeline-title');
+            var descEl = item.querySelector('.timeline-description');
+            var metaEl = item.querySelector('.timeline-meta');
+            if (titleEl) eventsData.push({ date: dateEl ? dateEl.innerText.replace('📅', '').trim() : '', title: titleEl ? titleEl.innerText.trim() : '', description: descEl ? descEl.innerText.trim() : '', crop_type: metaEl ? metaEl.innerText.replace('🌱', '').trim() : 'စပါး' });
+        });
+        var payload = { timeline_name: timelineName, planting_date: "2026-06-10", total_events: eventsData.length || "8", events: eventsData };
+        fetch('/api/farming-calendar/print-pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then(function(response) { if (!response.ok) throw new Error('Server returned ' + response.status); return response.blob(); })
+        .then(function(blob) { btn.innerHTML = originalText; btn.disabled = false; var link = document.createElement('a'); link.href = window.URL.createObjectURL(blob); link.download = 'farming_calendar_maubin_' + new Date().toISOString().slice(0, 10) + '.pdf'; document.body.appendChild(link); link.click(); document.body.removeChild(link); window.URL.revokeObjectURL(link.href); })
+        .catch(function(error) { btn.innerHTML = originalText; btn.disabled = false; console.error('PDF Download Error:', error); showAlert('PDF ဒေါင်းလုဒ်လုပ်ရာတွင် အဆင်မပြေပါ။', 'အမှားတစ်ခုဖြစ်ပွားခဲ့သည်', 'error'); });
+    }
+
+    // ===== CLICK OUTSIDE POPUP =====
+    document.addEventListener('click', function(event) {
+        var popup = document.getElementById('customPopup');
+        if (popup && popup.classList.contains('active')) {
+            if (event.target === popup) closePopup();
+        }
+    });
+
+    // ===== ESC KEY TO CLOSE POPUP =====
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            var popup = document.getElementById('customPopup');
+            if (popup && popup.classList.contains('active')) closePopup();
+        }
+    });
+
+    // ===== DOM CONTENT LOADED (အဓိက Error ဖြေရှင်းချက်) =====
+    document.addEventListener('DOMContentLoaded', function () {
+        var generateForm = document.getElementById('generateForm');
+        if (generateForm) {
+            generateForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                generateTimeline();
+            });
+        }
+
+        var plantingDateInput = document.getElementById('plantingDate');
+        if (plantingDateInput) {
+            plantingDateInput.addEventListener('change', autoDetectRiceType);
+        }
+
+        var eventForm = document.getElementById('eventForm');
+        if (eventForm) {
+            eventForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (Object.keys(timelineGroups).length === 0) {
+                    showAlert('ကျေးဇူးပြု၍ Timeline ဦးစွာထုတ်ပါ။', 'လိုအပ်ချက်', 'warning');
+                    return;
+                }
+                var eventId = document.getElementById('eventId').value;
+                var data = {
+                    event_date: document.getElementById('eventDate').value,
+                    event_type: document.getElementById('eventType').value,
+                    title: document.getElementById('eventTitle').value,
+                    description: document.getElementById('eventDescription').value,
+                    crop_type: 'စပါး',
+                    location: 'မအူပင်',
+                    timeline_id: currentTimelineId || 'default'
+                };
+                var url = eventId ? '/api/farming-events/' + eventId : '/api/farming-events';
+                var method = eventId ? 'PUT' : 'POST';
+                var xhr = new XMLHttpRequest();
+                xhr.open(method, url, true);
+                xhr.setRequestHeader('Content-Type', 'application/json');
+                xhr.onload = function () {
+                    if (xhr.status === 200) {
+                        closeModal();
+                        loadEvents();
+                        showSuccess('အချိန်ဇယားကို အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။', 'အောင်မြင်ပါသည်!');
+                    }
+                };
+                xhr.send(JSON.stringify(data));
+            });
+        }
+
+        var hasSavedData = loadStateFromLocalStorage();
+        if (!hasSavedData) loadEvents();
+        loadWeatherAndAdvisories();
+        updateAddEventButton();
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,436 @@
+{% extends "base.html" %}
+
+{% block title %}ရောဂါရှာဖွေမှု မှတ်တမ်း{% endblock %}
+
+{% block content %}
+<style>
+    .history-wrapper {
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    .history-card {
+        background: white;
+        border-radius: 28px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+    }
+    .page-title {
+        font-size: 1.8rem;
+        color: #0f3b0f;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .page-title i {
+        color: #10b981;
+    }
+    .table-container { overflow-x: auto; }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+    }
+    th {
+        background: #f1f5f9;
+        padding: 14px 16px;
+        text-align: left;
+        font-weight: 600;
+        color: #0f172a;
+    }
+    td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #e5e7eb;
+        vertical-align: middle;
+    }
+    .result-badge {
+        background: #dcfce7;
+        color: #166534;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    /* Buttons */
+    .action-btn-group {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+    }
+    .btn-view {
+        background: #eff6ff;
+        color: #2563eb;
+        border: 1px solid #bfdbfe;
+        padding: 6px 14px;
+        border-radius: 20px;
+        text-decoration: none;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+    .btn-view:hover {
+        background: #dbeafe;
+        transform: scale(1.05);
+    }
+    .btn-delete-history {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fee2e2;
+        padding: 6px 14px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+    .btn-delete-history:hover {
+        background: #fee2e2;
+        transform: scale(1.05);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 50px 20px;
+        color: #94a3b8;
+    }
+    .empty-state i {
+        font-size: 3.5rem;
+        margin-bottom: 12px;
+    }
+
+    /* ===== MODERN POPUP STYLES ===== */
+    .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(8px);
+        z-index: 99999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .popup-overlay.active {
+        display: flex;
+    }
+    .popup-box {
+        background: white;
+        border-radius: 24px;
+        width: 100%;
+        max-width: 420px;
+        padding: 35px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+        text-align: center;
+        position: relative;
+        animation: popupSlideIn 0.3s ease;
+    }
+    @keyframes popupSlideIn {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    .popup-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        margin: 0 auto 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+    }
+    .popup-icon.warning { background: #fef3c7; color: #d97706; }
+    .popup-icon.success { background: #dcfce7; color: #16a34a; }
+    .popup-icon.error { background: #fee2e2; color: #dc2626; }
+    .popup-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 8px;
+    }
+    .popup-message {
+        font-size: 0.95rem;
+        color: #64748b;
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
+    .popup-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+    }
+    .popup-actions button {
+        padding: 10px 24px;
+        border: none;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .popup-actions .btn-cancel {
+        background: #f1f5f9;
+        color: #475569;
+    }
+    .popup-actions .btn-cancel:hover {
+        background: #e2e8f0;
+    }
+    .popup-actions .btn-confirm-delete {
+        background: #dc2626;
+        color: white;
+    }
+    .popup-actions .btn-confirm-delete:hover {
+        background: #b91c1c;
+    }
+    
+    /* Disabled button style */
+    .btn-delete-history:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+</style>
+
+<!-- ===== MODERN POPUP HTML ===== -->
+<div class="popup-overlay" id="deleteConfirmModal">
+    <div class="popup-box">
+        <div class="popup-icon warning">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="popup-title">ဖျက်ရန် အတည်ပြုချက်</div>
+        <div class="popup-message">
+            ဤမှတ်တမ်းကို ဖျက်မှာသေချာပါသလား?<br>ဤလုပ်ဆောင်ချက်ကို ပြန်လည်ဖျက်သိမ်း၍ မရနိုင်ပါ။
+        </div>
+        <div class="popup-actions">
+            <button class="btn-cancel" onclick="closeDeleteModal()">မလုပ်တော့ပါ</button>
+            <button class="btn-confirm-delete" onclick="confirmDelete()">အတည်ပြုဖျက်မည်</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== SUCCESS POPUP HTML ===== -->
+<div class="popup-overlay" id="successModal">
+    <div class="popup-box">
+        <div class="popup-icon success">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="popup-title">အောင်မြင်ပါသည်!</div>
+        <div class="popup-message">မှတ်တမ်းကို အောင်မြင်စွာ ဖျက်လိုက်ပါပြီ။</div>
+        <div class="popup-actions">
+            <button class="btn-cancel" style="background:#16a34a; color:white;" onclick="closeSuccessModal()">အိုကေ</button>
+        </div>
+    </div>
+</div>
+
+<div class="history-wrapper">
+    <div class="history-card">
+        <h1 class="page-title"><i class="fas fa-history"></i> ရောဂါရှာဖွေမှု မှတ်တမ်း</h1>
+
+        {% if history %}
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ရက်စွဲ</th>
+                        <th>ရောဂါ/ပိုး</th>
+                        <th>ယုံကြည်မှု</th>
+                        <th>ရလဒ်</th>
+                        <th style="text-align: center;">လုပ်ဆောင်ချက်</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                    {% for item in history %}
+                    <tr data-id="{{ item.id }}">
+                        <td>{{ item.created_at[:10] }}</td>
+                        <td><strong>{{ item.disease_name }}</strong></td>
+                        <td>{{ item.confidence }}%</td>
+                        <td>
+                            <span class="result-badge">
+                                {{ item.detection_result }}
+                            </span>
+                        </td>
+                        <td style="text-align: center;">
+                            <div class="action-btn-group">
+                                <!-- View Button -->
+                                <a href="/history/{{ item.id }}" class="btn-view">
+                                    <i class="fas fa-eye"></i> ကြည့်ရန်
+                                </a>
+                                <!-- Delete Button -->
+                                <button class="btn-delete-history" data-id="{{ item.id }}" onclick="openDeleteModal(this)">
+                                    <i class="fas fa-trash"></i> ဖျက်ရန်
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-calendar-times"></i>
+            <h3>ရောဂါရှာဖွေမှု မှတ်တမ်း မရှိသေးပါ။</h3>
+            <p>ရောဂါခန့်မှန်းချက်ကို စတင်ရန် <a href="/predict" style="color:#10b981; font-weight:600;">ဒီမှာနှိပ်ပါ</a>။</p>
+        </div>
+        {% endif %}
+        
+        <div style="margin-top: 30px;">
+            <a href="/profile" class="btn-back" style="padding: 12px 28px; text-decoration:none; display:inline-flex; align-items:center; gap:8px; border: 2px solid #2e7d32; color:#2e7d32; border-radius:30px; font-weight:600; background:transparent; transition:0.2s;">
+                <i class="fas fa-arrow-left"></i> နောက်သို့
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== MODERN POPUP SYSTEM =====
+    var deleteModal = document.getElementById('deleteConfirmModal');
+    var successModal = document.getElementById('successModal');
+    var deleteBtnElement = null;
+
+    function openDeleteModal(btnElement) {
+        // Store the button element
+        deleteBtnElement = btnElement;
+        
+        if (deleteModal) {
+            deleteModal.classList.add('active');
+        }
+    }
+
+    function closeDeleteModal() {
+        if (deleteModal) {
+            deleteModal.classList.remove('active');
+        }
+        // Don't clear deleteBtnElement here, we need it for the delete operation
+    }
+
+    function closeSuccessModal() {
+        if (successModal) {
+            successModal.classList.remove('active');
+        }
+        // Reload the page after success modal is closed
+        location.reload();
+    }
+
+    function confirmDelete() {
+        // Check if button exists
+        if (!deleteBtnElement) {
+            console.error('No button element found');
+            closeDeleteModal();
+            return;
+        }
+
+        // Get the ID from the button's data attribute
+        var deleteId = deleteBtnElement.getAttribute('data-id');
+        if (!deleteId) {
+            console.error('No ID found on button');
+            closeDeleteModal();
+            return;
+        }
+
+        // Save original content and disable button
+        var originalHtml = deleteBtnElement.innerHTML;
+        deleteBtnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ဖျက်နေသည်...';
+        deleteBtnElement.disabled = true;
+
+        // Send delete request
+        fetch('/api/history/delete/' + deleteId, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(function(response) {
+            return response.json();
+        })
+        .then(function(data) {
+            if (data.success) {
+                // Close delete modal
+                closeDeleteModal();
+
+                // Find and remove the row
+                var row = deleteBtnElement.closest('tr');
+                if (row) {
+                    row.style.transition = 'opacity 0.3s';
+                    row.style.opacity = '0';
+                    setTimeout(function() {
+                        row.remove();
+                        // Show success modal
+                        if (successModal) {
+                            successModal.classList.add('active');
+                        }
+                        
+                        // Check if table is empty
+                        var tbody = document.getElementById('historyTableBody');
+                        if (tbody && tbody.children.length === 0) {
+                            // If no rows left, reload to show empty state
+                            setTimeout(function() {
+                                location.reload();
+                            }, 1000);
+                        }
+                    }, 300);
+                } else {
+                    // If row not found, just show success and reload
+                    if (successModal) {
+                        successModal.classList.add('active');
+                    }
+                    setTimeout(function() {
+                        location.reload();
+                    }, 1500);
+                }
+            } else {
+                // Show error message
+                alert('ဖျက်ရာတွင် အဆင်မပြေပါ။ ထပ်မံကြိုးစားပါ။\n' + (data.error || ''));
+                // Restore button
+                if (deleteBtnElement) {
+                    deleteBtnElement.innerHTML = originalHtml;
+                    deleteBtnElement.disabled = false;
+                }
+                closeDeleteModal();
+            }
+        })
+        .catch(function(error) {
+            console.error('Delete error:', error);
+            alert('ဆာဗာသို့ ချိတ်ဆက်ရာတွင် အဆင်မပြေပါ။ ကျေးဇူးပြု၍ ထပ်မံကြိုးစားပါ။');
+            // Restore button
+            if (deleteBtnElement) {
+                deleteBtnElement.innerHTML = originalHtml;
+                deleteBtnElement.disabled = false;
+            }
+            closeDeleteModal();
+        })
+        .finally(function() {
+            // Clear the button reference after operation
+            deleteBtnElement = null;
+        });
+    }
+
+    // Close modals when clicking outside
+    document.addEventListener('click', function(event) {
+        if (deleteModal && event.target === deleteModal) {
+            closeDeleteModal();
+            deleteBtnElement = null;
+        }
+        if (successModal && event.target === successModal) {
+            closeSuccessModal();
+        }
+    });
+
+    // Close modals with Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            if (deleteModal && deleteModal.classList.contains('active')) {
+                closeDeleteModal();
+                deleteBtnElement = null;
+            }
+            if (successModal && successModal.classList.contains('active')) {
+                closeSuccessModal();
+            }
+        }
+    });
+</script>
+{% endblock %}

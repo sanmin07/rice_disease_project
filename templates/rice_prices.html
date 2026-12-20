@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ဆန်ဈေးနှုန်း</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family:
+                "Noto Sans Myanmar",
+                "Myanmar Text",
+                Arial,
+                sans-serif;
+
+            background: #f4f7f5;
+            color: #26352d;
+            line-height: 1.6;
+        }
+
+        .page-wrapper {
+            width: 100%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px 20px 60px;
+        }
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        .page-header {
+            background: linear-gradient(
+                135deg,
+                #166534,
+                #15803d
+            );
+
+            color: white;
+            border-radius: 18px;
+
+            padding: 28px 30px;
+            margin-bottom: 20px;
+
+            box-shadow:
+                0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .page-header p {
+            opacity: 0.9;
+            font-size: 15px;
+        }
+
+        /* =====================================================
+           DATE SELECTOR
+        ===================================================== */
+
+        .date-filter {
+            background: white;
+
+            border-radius: 16px;
+
+            padding: 20px;
+
+            margin-bottom: 25px;
+
+            border: 1px solid #e2e8e5;
+
+            box-shadow:
+                0 5px 18px rgba(0,0,0,0.05);
+        }
+
+        .date-filter-title {
+            font-size: 17px;
+            font-weight: 700;
+
+            color: #166534;
+
+            margin-bottom: 12px;
+        }
+
+        .date-filter-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .date-input {
+            flex: 1;
+
+            min-width: 220px;
+
+            padding: 12px 14px;
+
+            border: 1px solid #cbd5d1;
+
+            border-radius: 10px;
+
+            font-size: 15px;
+
+            font-family: inherit;
+
+            outline: none;
+        }
+
+        .date-input:focus {
+            border-color: #16a34a;
+
+            box-shadow:
+                0 0 0 3px rgba(22,163,74,0.10);
+        }
+
+        .btn {
+            border: none;
+
+            border-radius: 10px;
+
+            padding: 12px 18px;
+
+            font-family: inherit;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+        }
+
+        .btn-search {
+            background: #166534;
+            color: white;
+        }
+
+        .btn-search:hover {
+            background: #14532d;
+        }
+
+        .btn-all {
+            background: #e8f5ec;
+            color: #166534;
+        }
+
+        .btn-all:hover {
+            background: #dcfce7;
+        }
+
+        .selected-date {
+            margin-top: 10px;
+
+            color: #64748b;
+
+            font-size: 13px;
+        }
+
+        /* =====================================================
+           LOADING
+        ===================================================== */
+
+        .loading {
+            background: white;
+
+            border-radius: 15px;
+
+            padding: 35px;
+
+            text-align: center;
+
+            color: #64748b;
+
+            box-shadow:
+                0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .loading-icon {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        /* =====================================================
+           ERROR
+        ===================================================== */
+
+        .error-box {
+            display: none;
+
+            background: #fff1f2;
+
+            border: 1px solid #fecdd3;
+
+            color: #be123c;
+
+            border-radius: 15px;
+
+            padding: 20px;
+
+            margin-bottom: 25px;
+        }
+
+        .error-box strong {
+            display: block;
+
+            font-size: 17px;
+
+            margin-bottom: 5px;
+        }
+
+        /* =====================================================
+           DATE SECTION
+        ===================================================== */
+
+        .date-section {
+            margin-bottom: 30px;
+        }
+
+        .date-header {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            background: white;
+
+            border: 1px solid #dce8df;
+
+            border-left: 5px solid #16a34a;
+
+            border-radius: 14px;
+
+            padding: 18px 22px;
+
+            margin-bottom: 18px;
+
+            box-shadow:
+                0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .date-title {
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            font-size: 21px;
+
+            font-weight: 700;
+
+            color: #166534;
+        }
+
+        .market-count {
+            background: #dcfce7;
+
+            color: #166534;
+
+            padding: 6px 12px;
+
+            border-radius: 20px;
+
+            font-size: 14px;
+
+            font-weight: 600;
+        }
+
+        /* =====================================================
+           MARKET CARD
+        ===================================================== */
+
+        .market-card {
+            background: white;
+
+            border-radius: 16px;
+
+            margin-bottom: 18px;
+
+            overflow: hidden;
+
+            border: 1px solid #e2e8e5;
+
+            box-shadow:
+                0 5px 18px rgba(0,0,0,0.05);
+        }
+
+        .market-header {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            padding: 17px 20px;
+
+            background: #f8faf9;
+
+            border-bottom: 1px solid #e5ebe7;
+        }
+
+        .market-name {
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            font-size: 18px;
+
+            font-weight: 700;
+
+            color: #14532d;
+        }
+
+        .market-date {
+            font-size: 14px;
+
+            color: #64748b;
+        }
+
+        /* =====================================================
+           TABLE
+        ===================================================== */
+
+        .table-wrapper {
+            width: 100%;
+
+            overflow-x: auto;
+        }
+
+        .price-table {
+            width: 100%;
+
+            border-collapse: collapse;
+
+            min-width: 650px;
+        }
+
+        .price-table th {
+            background: #166534;
+
+            color: white;
+
+            font-weight: 600;
+
+            padding: 13px 15px;
+
+            text-align: left;
+
+            font-size: 14px;
+        }
+
+        .price-table th:first-child {
+            padding-left: 20px;
+        }
+
+        .price-table td {
+            padding: 14px 15px;
+
+            border-bottom: 1px solid #edf1ee;
+
+            font-size: 15px;
+
+            vertical-align: middle;
+        }
+
+        .price-table td:first-child {
+            padding-left: 20px;
+        }
+
+        .price-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .price-table tbody tr:hover {
+            background: #f8fcf9;
+        }
+
+        /* =====================================================
+           RICE
+        ===================================================== */
+
+        .rice-name {
+            font-weight: 600;
+
+            color: #334155;
+        }
+
+        .kg-price {
+            font-weight: 700;
+
+            color: #166534;
+
+            white-space: nowrap;
+        }
+
+        .kg-label {
+            font-size: 12px;
+
+            color: #94a3b8;
+
+            margin-left: 3px;
+        }
+
+        .bag-price {
+            font-weight: 700;
+
+            color: #0f766e;
+
+            white-space: nowrap;
+        }
+
+        .bag-label {
+            display: block;
+
+            font-size: 11px;
+
+            color: #94a3b8;
+
+            margin-top: 2px;
+        }
+
+        /* =====================================================
+           NO DATA
+        ===================================================== */
+
+        .no-data {
+            background: white;
+
+            border-radius: 15px;
+
+            padding: 40px 20px;
+
+            text-align: center;
+
+            color: #64748b;
+
+            box-shadow:
+                0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .no-data-icon {
+            font-size: 40px;
+
+            margin-bottom: 10px;
+        }
+
+        /* =====================================================
+           INFO
+        ===================================================== */
+
+        .info-box {
+            margin-top: 25px;
+
+            background: #ecfdf5;
+
+            border: 1px solid #bbf7d0;
+
+            border-radius: 14px;
+
+            padding: 16px 20px;
+
+            color: #166534;
+
+            font-size: 14px;
+        }
+
+        /* =====================================================
+           MOBILE
+        ===================================================== */
+
+        @media (max-width: 700px) {
+
+            .page-wrapper {
+                padding: 20px 12px 40px;
+            }
+
+            .page-header {
+                padding: 22px 20px;
+            }
+
+            .page-header h1 {
+                font-size: 23px;
+            }
+
+            .date-header {
+                padding: 15px;
+            }
+
+            .date-title {
+                font-size: 17px;
+            }
+
+            .market-count {
+                font-size: 12px;
+
+                padding: 5px 9px;
+            }
+
+            .market-header {
+                padding: 14px 15px;
+            }
+
+            .market-name {
+                font-size: 16px;
+            }
+
+            .market-date {
+                display: none;
+            }
+
+            .date-filter-row {
+                flex-direction: column;
+
+                align-items: stretch;
+            }
+
+            .date-input {
+                width: 100%;
+
+                min-width: 0;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+<div class="page-wrapper">
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <div class="page-header">
+
+        <h1>
+            🌾 ဆန်ဈေးနှုန်း
+        </h1>
+
+        <p>
+            ကုန်စည်ဒိုင်များ၏ ဆန်ဈေးနှုန်းများ
+        </p>
+
+    </div>
+
+
+    <!-- =====================================================
+         DATE FILTER
+    ====================================================== -->
+
+    <div class="date-filter">
+
+        <div class="date-filter-title">
+            📅 ကြည့်ရှုလိုသော ရက်စွဲရွေးပါ
+        </div>
+
+        <div class="date-filter-row">
+
+            <input
+                type="date"
+                id="dateInput"
+                class="date-input"
+            >
+
+            <button
+                type="button"
+                class="btn btn-search"
+                onclick="loadSelectedDate()"
+            >
+                🔎 ရှာမည်
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-all"
+                onclick="loadAllDates()"
+            >
+                📋 ရက်အားလုံး
+            </button>
+
+        </div>
+
+        <div
+            id="selectedDateText"
+            class="selected-date"
+        >
+            API တွင်ရှိသော နောက်ဆုံးရက်များကို ပြသနေပါသည်။
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         ERROR
+    ====================================================== -->
+
+    <div
+        id="errorBox"
+        class="error-box"
+    >
+
+        <strong>
+            ⚠️ ဈေးနှုန်းအချက်အလက် ရယူ၍မရပါ
+        </strong>
+
+        <span id="errorMessage">
+            ဈေးနှုန်း API သို့ ချိတ်ဆက်၍မရပါ။
+        </span>
+
+    </div>
+
+
+    <!-- =====================================================
+         LOADING
+    ====================================================== -->
+
+    <div
+        id="loading"
+        class="loading"
+    >
+
+        <div class="loading-icon">
+            ⏳
+        </div>
+
+        <div>
+            ဈေးနှုန်းအချက်အလက်များ ရယူနေပါသည်...
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         PRICE CONTENT
+    ====================================================== -->
+
+    <div
+        id="priceContent"
+        style="display:none;"
+    ></div>
+
+
+    <!-- =====================================================
+         NO DATA
+    ====================================================== -->
+
+    <div
+        id="noData"
+        class="no-data"
+        style="display:none;"
+    >
+
+        <div class="no-data-icon">
+            📭
+        </div>
+
+        <div id="noDataText">
+            ဈေးနှုန်းမှတ်တမ်း မရှိပါ။
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         INFO
+    ====================================================== -->
+
+    <div class="info-box">
+
+        <strong>💡 ဈေးနှုန်းတွက်ချက်မှု</strong>
+
+        <br>
+
+        API မှရရှိသော
+        <strong>1 kg</strong>
+        ဈေးနှုန်းကို အခြေခံ၍
+
+        <strong>108 lb ≈ 49 kg</strong>
+        အတွက် ဈေးနှုန်းကို တွက်ချက်ပြထားပါသည်။
+
+        <br>
+
+        <span>
+            49 kg ဈေး = 1 kg ဈေး × 49
+        </span>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* =========================================================
+       CONFIG
+    ========================================================= */
+
+    const API_URL =
+        "/api/rice-prices";
+
+    const BAG_KG =
+        49;
+
+
+    /* =========================================================
+       ELEMENTS
+    ========================================================= */
+
+    const loadingElement =
+        document.getElementById(
+            "loading"
+        );
+
+    const contentElement =
+        document.getElementById(
+            "priceContent"
+        );
+
+    const noDataElement =
+        document.getElementById(
+            "noData"
+        );
+
+    const noDataText =
+        document.getElementById(
+            "noDataText"
+        );
+
+    const errorBox =
+        document.getElementById(
+            "errorBox"
+        );
+
+    const errorMessage =
+        document.getElementById(
+            "errorMessage"
+        );
+
+    const dateInput =
+        document.getElementById(
+            "dateInput"
+        );
+
+    const selectedDateText =
+        document.getElementById(
+            "selectedDateText"
+        );
+
+
+    /* =========================================================
+       FORMAT NUMBER
+    ========================================================= */
+
+    function formatNumber(value) {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === ""
+        ) {
+            return "-";
+        }
+
+        const number =
+            Number(value);
+
+        if (
+            Number.isNaN(number)
+        ) {
+            return "-";
+        }
+
+        return new Intl.NumberFormat(
+            "en-US",
+            {
+                maximumFractionDigits: 2
+            }
+        ).format(number);
+    }
+
+
+    /* =========================================================
+       FORMAT MMK
+    ========================================================= */
+
+    function formatMMK(value) {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === ""
+        ) {
+            return "-";
+        }
+
+        const number =
+            Number(value);
+
+        if (
+            Number.isNaN(number)
+        ) {
+            return "-";
+        }
+
+        return (
+            formatNumber(
+                Math.round(number)
+            )
+            + " ကျပ်"
+        );
+    }
+
+
+    /* =========================================================
+       DATE FORMAT
+    ========================================================= */
+
+    function formatMyanmarDate(
+        dateValue
+    ) {
+
+        if (!dateValue) {
+            return "-";
+        }
+
+        const date =
+            new Date(dateValue);
+
+        if (
+            Number.isNaN(
+                date.getTime()
+            )
+        ) {
+            return dateValue;
+        }
+
+        const months = [
+            "ဇန်နဝါရီ",
+            "ဖေဖော်ဝါရီ",
+            "မတ်",
+            "ဧပြီ",
+            "မေ",
+            "ဇွန်",
+            "ဇူလိုင်",
+            "ဩဂုတ်",
+            "စက်တင်ဘာ",
+            "အောက်တိုဘာ",
+            "နိုဝင်ဘာ",
+            "ဒီဇင်ဘာ"
+        ];
+
+        return (
+            date.getDate()
+            + " "
+            + months[
+                date.getMonth()
+            ]
+            + " "
+            + date.getFullYear()
+        );
+    }
+
+
+    /* =========================================================
+       DATE KEY
+    ========================================================= */
+
+    function getDateKey(
+        dateValue
+    ) {
+
+        if (!dateValue) {
+            return "unknown";
+        }
+
+        return String(
+            dateValue
+        ).substring(
+            0,
+            10
+        );
+    }
+
+
+    /* =========================================================
+       49 KG PRICE
+    ========================================================= */
+
+    function calculateBagPrice(
+        price
+    ) {
+
+        const number =
+            Number(price);
+
+        if (
+            Number.isNaN(number)
+        ) {
+            return null;
+        }
+
+        return number * BAG_KG;
+    }
+
+
+    /* =========================================================
+       FETCH API
+    ========================================================= */
+
+    async function fetchPrices(
+        selectedDate = null
+    ) {
+
+        loadingElement.style.display =
+            "block";
+
+        contentElement.style.display =
+            "none";
+
+        noDataElement.style.display =
+            "none";
+
+        errorBox.style.display =
+            "none";
+
+
+        try {
+
+            /*
+                Selected date ရှိရင်
+                exact_date သုံးမယ်။
+
+                မရွေးထားရင်
+                API records အားလုံးထဲက
+                page 1 limit 1000 ယူမယ်။
+            */
+
+            let url =
+                API_URL
+                + "?page=1&limit=1000";
+
+
+            if (selectedDate) {
+
+                url +=
+                    "&exact_date="
+                    +
+                    encodeURIComponent(
+                        selectedDate
+                    );
+
+            }
+
+
+            console.log(
+                "Fetching:",
+                url
+            );
+
+
+            const response =
+                await fetch(
+                    url,
+                    {
+                        method: "GET",
+
+                        headers: {
+                            "Accept":
+                                "application/json"
+                        }
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "HTTP "
+                    + response.status
+                );
+
+            }
+
+
+            const result =
+                await response.json();
+
+
+            console.log(
+                "Rice Price API:",
+                result
+            );
+
+
+            if (
+                !result ||
+                result.success !== true
+            ) {
+
+                throw new Error(
+                    result?.message ||
+                    "API error"
+                );
+
+            }
+
+
+            const apiData =
+                result.data;
+
+
+            let records = [];
+
+
+            if (
+                apiData &&
+                Array.isArray(
+                    apiData.data
+                )
+            ) {
+
+                records =
+                    apiData.data;
+
+            }
+
+
+            /* =================================================
+               NO DATA
+            ================================================= */
+
+            if (
+                records.length === 0
+            ) {
+
+                loadingElement.style.display =
+                    "none";
+
+                contentElement.style.display =
+                    "none";
+
+                noDataElement.style.display =
+                    "block";
+
+
+                if (selectedDate) {
+
+                    noDataText.textContent =
+                        formatMyanmarDate(
+                            selectedDate
+                        )
+                        + " အတွက် "
+                        + "ဈေးနှုန်းမှတ်တမ်း မရှိပါ။";
+
+                }
+                else {
+
+                    noDataText.textContent =
+                        "ဈေးနှုန်းမှတ်တမ်း မရှိပါ။";
+
+                }
+
+                return;
+            }
+
+
+            /* =================================================
+               RENDER
+            ================================================= */
+
+            renderPriceData(
+                records
+            );
+
+
+        }
+        catch (error) {
+
+            console.error(
+                "Rice price error:",
+                error
+            );
+
+
+            loadingElement.style.display =
+                "none";
+
+            contentElement.style.display =
+                "none";
+
+            noDataElement.style.display =
+                "none";
+
+            errorBox.style.display =
+                "block";
+
+
+            errorMessage.textContent =
+                "ဈေးနှုန်း API သို့ "
+                + "ချိတ်ဆက်၍မရပါ။ "
+                + error.message;
+
+        }
+
+    }
+
+
+    /* =========================================================
+       LOAD SELECTED DATE
+    ========================================================= */
+
+    function loadSelectedDate() {
+
+        const selectedDate =
+            dateInput.value;
+
+
+        if (!selectedDate) {
+
+            alert(
+                "ကြည့်ရှုလိုသော ရက်စွဲကို ရွေးပါ။"
+            );
+
+            return;
+        }
+
+
+        selectedDateText.textContent =
+            "ရွေးထားသောရက် — "
+            + formatMyanmarDate(
+                selectedDate
+            );
+
+
+        fetchPrices(
+            selectedDate
+        );
+
+    }
+
+
+    /* =========================================================
+       LOAD ALL DATES
+    ========================================================= */
+
+    function loadAllDates() {
+
+        dateInput.value = "";
+
+
+        selectedDateText.textContent =
+            "API တွင်ရှိသော နောက်ဆုံးရက်များကို "
+            + "ပြသနေပါသည်။";
+
+
+        fetchPrices();
+
+    }
+
+
+    /* =========================================================
+       GROUP BY DATE + MARKET
+    ========================================================= */
+
+    function groupByDateAndMarket(
+        records
+    ) {
+
+        const grouped = {};
+
+
+        records.forEach(
+            function(record) {
+
+                if (
+                    !record ||
+                    typeof record !== "object"
+                ) {
+                    return;
+                }
+
+
+                const dateKey =
+                    getDateKey(
+                        record.date
+                    );
+
+
+                const marketName =
+                    record.market ||
+                    "မသိရှိရသော ကုန်စည်ဒိုင်";
+
+
+                if (
+                    !grouped[
+                        dateKey
+                    ]
+                ) {
+
+                    grouped[
+                        dateKey
+                    ] = {
+
+                        date:
+                            record.date,
+
+                        markets: {}
+
+                    };
+
+                }
+
+
+                if (
+                    !grouped[
+                        dateKey
+                    ].markets[
+                        marketName
+                    ]
+                ) {
+
+                    grouped[
+                        dateKey
+                    ].markets[
+                        marketName
+                    ] = [];
+
+                }
+
+
+                grouped[
+                    dateKey
+                ].markets[
+                    marketName
+                ].push(
+                    record
+                );
+
+            }
+        );
+
+
+        return grouped;
+
+    }
+
+
+    /* =========================================================
+       SORT DATES
+       Newest → Oldest
+    ========================================================= */
+
+    function sortDates(
+        dates
+    ) {
+
+        return dates.sort(
+            function(a, b) {
+
+                return (
+                    new Date(b)
+                    -
+                    new Date(a)
+                );
+
+            }
+        );
+
+    }
+
+
+    /* =========================================================
+       RENDER
+    ========================================================= */
+
+    function renderPriceData(
+        records
+    ) {
+
+        const grouped =
+            groupByDateAndMarket(
+                records
+            );
+
+
+        const dateKeys =
+            sortDates(
+                Object.keys(
+                    grouped
+                )
+            );
+
+
+        let html = "";
+
+
+        /* =====================================================
+           DATE LOOP
+        ===================================================== */
+
+        dateKeys.forEach(
+            function(dateKey) {
+
+                const dateGroup =
+                    grouped[
+                        dateKey
+                    ];
+
+
+                const marketNames =
+                    Object.keys(
+                        dateGroup.markets
+                    );
+
+
+                /* =================================================
+                   DATE HEADER
+
+                   တစ်နေ့ကို တစ်ကြိမ်ပဲ
+                ================================================= */
+
+                html += `
+
+                    <section
+                        class="date-section"
+                    >
+
+                        <div
+                            class="date-header"
+                        >
+
+                            <div
+                                class="date-title"
+                            >
+
+                                <span>
+                                    📅
+                                </span>
+
+                                <span>
+                                    ${formatMyanmarDate(
+                                        dateGroup.date
+                                    )}
+                                </span>
+
+                            </div>
+
+
+                            <div
+                                class="market-count"
+                            >
+
+                                ${marketNames.length}
+                                ကုန်စည်ဒိုင်
+
+                            </div>
+
+                        </div>
+
+                `;
+
+
+                /* =================================================
+                   MARKET LOOP
+
+                   Date တစ်ခုအောက်မှာ
+                   Market အားလုံး
+                ================================================= */
+
+                marketNames.forEach(
+                    function(marketName) {
+
+                        const marketRecords =
+                            dateGroup.markets[
+                                marketName
+                            ];
+
+
+                        html += `
+
+                            <div
+                                class="market-card"
+                            >
+
+                                <div
+                                    class="market-header"
+                                >
+
+                                    <div
+                                        class="market-name"
+                                    >
+
+                                        <span>
+                                            🏪
+                                        </span>
+
+                                        <span>
+                                            ${escapeHtml(
+                                                marketName
+                                            )}
+                                        </span>
+
+                                    </div>
+
+
+                                    <div
+                                        class="market-date"
+                                    >
+
+                                        📅
+                                        ${formatMyanmarDate(
+                                            dateGroup.date
+                                        )}
+
+                                    </div>
+
+                                </div>
+
+
+                                <div
+                                    class="table-wrapper"
+                                >
+
+                                    <table
+                                        class="price-table"
+                                    >
+
+                                        <thead>
+
+                                            <tr>
+
+                                                <th>
+                                                    ဆန်အမျိုးအစား
+                                                </th>
+
+                                                <th>
+                                                    1 kg ဈေး
+                                                </th>
+
+                                                <th>
+                                                    108 lb ≈ 49 kg
+                                                </th>
+
+                                            </tr>
+
+                                        </thead>
+
+                                        <tbody>
+
+                        `;
+
+
+                        /* =================================================
+                           RICE RECORDS
+                        ================================================= */
+
+                        marketRecords.forEach(
+                            function(record) {
+
+                                const cropName =
+                                    record.crop_name ||
+                                    "-";
+
+
+                                const price =
+                                    Number(
+                                        record.price
+                                    );
+
+
+                                const bagPrice =
+                                    calculateBagPrice(
+                                        price
+                                    );
+
+
+                                html += `
+
+                                    <tr>
+
+                                        <td>
+
+                                            <span
+                                                class="rice-name"
+                                            >
+                                                ${escapeHtml(
+                                                    cropName
+                                                )}
+                                            </span>
+
+                                        </td>
+
+
+                                        <td>
+
+                                            <span
+                                                class="kg-price"
+                                            >
+                                                ${formatMMK(
+                                                    price
+                                                )}
+                                            </span>
+
+                                            <span
+                                                class="kg-label"
+                                            >
+                                                / kg
+                                            </span>
+
+                                        </td>
+
+
+                                        <td>
+
+                                            <span
+                                                class="bag-price"
+                                            >
+                                                ${formatMMK(
+                                                    bagPrice
+                                                )}
+                                            </span>
+
+                                            <span
+                                                class="bag-label"
+                                            >
+                                                108 lb ≈ 49 kg
+                                            </span>
+
+                                        </td>
+
+                                    </tr>
+
+                                `;
+
+                            }
+                        );
+
+
+                        html += `
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            </div>
+
+                        `;
+
+                    }
+                );
+
+
+                html += `
+
+                    </section>
+
+                `;
+
+            }
+        );
+
+
+        contentElement.innerHTML =
+            html;
+
+
+        loadingElement.style.display =
+            "none";
+
+        contentElement.style.display =
+            "block";
+
+        noDataElement.style.display =
+            "none";
+
+    }
+
+
+    /* =========================================================
+       ESCAPE HTML
+    ========================================================= */
+
+    function escapeHtml(
+        value
+    ) {
+
+        return String(
+            value ?? ""
+        )
+
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+
+        .replace(
+            /</g,
+            "&lt;"
+        )
+
+        .replace(
+            />/g,
+            "&gt;"
+        )
+
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+    }
+
+
+    /* =========================================================
+       DATE INPUT CHANGE
+
+       Calendar မှ ရက်ရွေးလိုက်တာနဲ့
+       အလိုအလျောက် load
+    ========================================================= */
+
+    dateInput.addEventListener(
+        "change",
+        function() {
+
+            if (
+                this.value
+            ) {
+
+                selectedDateText.textContent =
+                    "ရွေးထားသောရက် — "
+                    + formatMyanmarDate(
+                        this.value
+                    );
+
+                fetchPrices(
+                    this.value
+                );
+
+            }
+
+        }
+    );
+
+
+    /* =========================================================
+       INITIAL LOAD
+    ========================================================= */
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function() {
+
+            /*
+                စစချင်းမှာ API records
+                အားလုံးကိုပြမယ်။
+
+                User က date ရွေးရင်
+                အဲဒီနေ့တစ်နေ့တည်းကိုပြမယ်။
+            */
+
+            fetchPrices();
+
+        }
+    );
+
+</script>
+
+</body>
+</html>

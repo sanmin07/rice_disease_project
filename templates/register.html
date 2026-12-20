@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+
+{% block title %}အကောင့်ဖွင့်ရန် - စပါးစိုက်ပျိုးရေး AI{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-container">
+        <div class="auth-left">
+            <div class="auth-icon">
+                <i class="fas fa-seedling"></i>
+            </div>
+            <h2>စပါးစိုက်ပျိုးရေး AI</h2>
+            <p>အခမဲ့အကောင့်ဖွင့်ပြီး စပါးစိုက်ပျိုးရေး အကူအညီများ ရယူပါ</p>
+            <div class="auth-features">
+                <div class="auth-feature">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Chatbot</span>
+                </div>
+                <div class="auth-feature">
+                    <i class="fas fa-microscope"></i>
+                    <span>ရောဂါရှာဖွေခြင်း</span>
+                </div>
+                <div class="auth-feature">
+                    <i class="fas fa-book"></i>
+                    <span>စိုက်ပျိုးနည်းလမ်းများ</span>
+                </div>
+            </div>
+        </div>
+        <div class="auth-right">
+            <h3>✨ အကောင့်အသစ်ဖွင့်ရန်</h3>
+            <p class="auth-subtitle">အောက်ပါအချက်များကို ဖြည့်သွင်းပါ</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}" class="auth-form" id="registerForm">
+                <div class="form-group">
+                    <label for="username"><i class="fas fa-user-circle"></i> အသုံးပြုသူအမည် <span class="required">*</span></label>
+                    <input type="text" id="username" name="username" placeholder="အသုံးပြုသူအမည် ထည့်ပါ" required>
+                    <small class="form-hint" id="usernameHint"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="email"><i class="fas fa-envelope"></i> အီးမေးလ် <span class="required">*</span></label>
+                    <input type="email" id="email" name="email" placeholder="သင့်အီးမေးလ် ထည့်ပါ" required>
+                    <small class="form-hint" id="emailHint"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> စကားဝှက် <span class="required">*</span></label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" name="password" placeholder="စကားဝှက် ထည့်ပါ (အနည်းဆုံး ၆ လုံး)" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password"><i class="fas fa-lock"></i> စကားဝှက် အတည်ပြုရန် <span class="required">*</span></label>
+                    <div class="password-wrapper">
+                        <input type="password" id="confirm_password" name="confirm_password" placeholder="စကားဝှက် ထပ်ရိုက်ပါ" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('confirm_password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <small class="form-hint" id="passwordMatchHint"></small>
+                </div>
+
+                <button type="submit" class="btn-auth">အကောင့်ဖွင့်မည် <i class="fas fa-arrow-right"></i></button>
+            </form>
+
+            <div class="auth-footer">
+                အကောင့်ရှိပြီးသားလား? <a href="{{ url_for('login') }}">ဝင်ရောက်ရန်</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .required {
+        color: #dc2626;
+        font-weight: 600;
+    }
+
+    .form-hint {
+        display: block;
+        margin-top: 4px;
+        font-size: 0.8rem;
+        min-height: 20px;
+    }
+
+    /* Reuse login.css styles */
+    .auth-wrapper {
+        min-height: calc(100vh - 80px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    }
+
+    .auth-container {
+        display: flex;
+        background: #ffffff;
+        border-radius: 24px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        max-width: 1000px;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .auth-left {
+        flex: 1;
+        padding: 50px 40px;
+        background: linear-gradient(160deg, #0a3d0a 0%, #1a6e1a 40%, #10b981 100%);
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .auth-left .auth-icon {
+        font-size: 3.5rem;
+        margin-bottom: 15px;
+    }
+
+    .auth-left h2 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin: 0 0 8px;
+    }
+
+    .auth-left p {
+        font-size: 0.95rem;
+        opacity: 0.85;
+        margin-bottom: 25px;
+        max-width: 300px;
+    }
+
+    .auth-features {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .auth-feature {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.12);
+        padding: 8px 16px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .auth-feature i {
+        font-size: 1rem;
+    }
+
+    .auth-right {
+        flex: 1;
+        padding: 50px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .auth-right h3 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin: 0 0 5px;
+        color: #0f172a;
+    }
+
+    .auth-subtitle {
+        color: #64748b;
+        margin-bottom: 25px;
+    }
+
+    .auth-form .form-group {
+        margin-bottom: 18px;
+    }
+
+    .auth-form .form-group label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #0f172a;
+        margin-bottom: 5px;
+    }
+
+    .auth-form .form-group label i {
+        color: #10b981;
+        margin-right: 6px;
+    }
+
+    .auth-form .form-group input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+    }
+
+    .auth-form .form-group input:focus {
+        border-color: #10b981;
+        outline: none;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    .password-wrapper {
+        position: relative;
+    }
+
+    .password-wrapper input {
+        padding-right: 45px !important;
+    }
+
+    .password-wrapper .toggle-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        font-size: 1.1rem;
+    }
+
+    .password-wrapper .toggle-password:hover {
+        color: #10b981;
+    }
+
+    .btn-auth {
+        width: 100%;
+        padding: 14px;
+        background: #10b981;
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .btn-auth:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 20px;
+        color: #64748b;
+        font-size: 0.9rem;
+    }
+
+    .auth-footer a {
+        color: #10b981;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .alert {
+        padding: 12px 16px;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        font-size: 0.9rem;
+    }
+
+    .alert-success {
+        background: #dcfce7;
+        color: #059669;
+        border-left: 4px solid #059669;
+    }
+
+    .alert-error {
+        background: #fee2e2;
+        color: #dc2626;
+        border-left: 4px solid #dc2626;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .auth-container {
+            flex-direction: column;
+            border-radius: 16px;
+        }
+
+        .auth-left {
+            padding: 30px 20px;
+        }
+
+        .auth-left .auth-icon {
+            font-size: 2.5rem;
+        }
+
+        .auth-left h2 {
+            font-size: 1.4rem;
+        }
+
+        .auth-right {
+            padding: 30px 20px;
+        }
+
+        .auth-right h3 {
+            font-size: 1.4rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .auth-features {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .auth-left {
+            padding: 20px 16px;
+        }
+
+        .auth-left .auth-icon {
+            font-size: 2rem;
+        }
+
+        .auth-left h2 {
+            font-size: 1.2rem;
+        }
+
+        .auth-left p {
+            font-size: 0.8rem;
+        }
+
+        .auth-right {
+            padding: 20px 16px;
+        }
+
+        .auth-right h3 {
+            font-size: 1.2rem;
+        }
+
+        .auth-form .form-group input {
+            padding: 10px 14px;
+            font-size: 0.9rem;
+        }
+
+        .btn-auth {
+            padding: 12px;
+            font-size: 0.9rem;
+        }
+
+        .auth-feature {
+            font-size: 0.7rem;
+            padding: 6px 12px;
+        }
+    }
+</style>
+
+<script>
+    function togglePassword(id) {
+        const input = document.getElementById(id);
+        const icon = input.nextElementSibling.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    // Real-time username check
+    document.getElementById('username')?.addEventListener('input', function() {
+        const username = this.value.trim();
+        const hint = document.getElementById('usernameHint');
+
+        if (username.length < 3) {
+            hint.textContent = 'အနည်းဆုံး ၃ လုံးရှိရပါမည်။';
+            hint.style.color = '#f59e0b';
+            return;
+        }
+
+        fetch('/check-username?username=' + encodeURIComponent(username))
+            .then(response => response.json())
+            .then(data => {
+                if (data.exists) {
+                    hint.textContent = '❌ ဤအသုံးပြုသူအမည်ကို အခြားသူတစ်ဦးက အသုံးပြုနေပါသည်။';
+                    hint.style.color = '#dc2626';
+                } else {
+                    hint.textContent = '✅ ဤအသုံးပြုသူအမည်ကို အသုံးပြုနိုင်ပါသည်။';
+                    hint.style.color = '#059669';
+                }
+            });
+    });
+
+    // Real-time email check
+    document.getElementById('email')?.addEventListener('input', function() {
+        const email = this.value.trim();
+        const hint = document.getElementById('emailHint');
+
+        if (!email || !email.includes('@')) {
+            hint.textContent = '';
+            return;
+        }
+
+        fetch('/check-email?email=' + encodeURIComponent(email))
+            .then(response => response.json())
+            .then(data => {
+                if (data.exists) {
+                    hint.textContent = '❌ ဤအီးမေးလ်ကို အခြားသူတစ်ဦးက အသုံးပြုနေပါသည်။';
+                    hint.style.color = '#dc2626';
+                } else {
+                    hint.textContent = '✅ ဤအီးမေးလ်ကို အသုံးပြုနိုင်ပါသည်။';
+                    hint.style.color = '#059669';
+                }
+            });
+    });
+
+    // Password match validation
+    document.getElementById('confirm_password')?.addEventListener('input', function() {
+        const password = document.getElementById('password').value;
+        const confirm = this.value;
+        const hint = document.getElementById('passwordMatchHint');
+
+        if (confirm.length === 0) {
+            hint.textContent = '';
+            return;
+        }
+        if (password === confirm) {
+            hint.textContent = '✅ စကားဝှက်များ တူညီပါသည်။';
+            hint.style.color = '#059669';
+        } else {
+            hint.textContent = '❌ စကားဝှက်များ မတူညီပါ။';
+            hint.style.color = '#dc2626';
+        }
+    });
+</script>
+{% endblock %}

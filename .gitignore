@@ -1,0 +1,8 @@
+
+.env
+__pycache__/
+*.pyc
+app.log
+instance/*.db
+static/
+

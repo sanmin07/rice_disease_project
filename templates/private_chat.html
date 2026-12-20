@@ -1,0 +1,1820 @@
+{% extends "base.html" %}
+
+{% block title %}Private Chat - ကိုယ်ပိုင်စကားပြော{% endblock %}
+
+{% block content %}
+<style>
+    .private-chat-wrapper {
+        padding: 20px 0;
+        height: calc(100vh - 180px);
+    }
+
+    .chat-container {
+        display: flex;
+        height: 100%;
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e5e7eb;
+        position: relative;
+    }
+
+    /* ===== USER LIST ===== */
+    .user-list {
+        width: 320px;
+        border-right: 1px solid #e5e7eb;
+        background: #f8fafc;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        flex-shrink: 0;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 10;
+    }
+
+    .user-list-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #e5e7eb;
+        background: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .user-list-header h3 {
+        font-size: 1rem;
+        margin: 0;
+        color: #0f172a;
+    }
+
+    .user-list-header .badge {
+        background: #10b981;
+        color: white;
+        font-size: 0.7rem;
+        padding: 2px 10px;
+        border-radius: 30px;
+    }
+
+    .user-search {
+        padding: 12px 16px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .user-search input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 2px solid #e5e7eb;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        outline: none;
+        transition: 0.3s;
+    }
+
+    .user-search input:focus {
+        border-color: #10b981;
+    }
+
+    .user-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px 0;
+    }
+
+    .user-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        cursor: pointer;
+        transition: 0.2s;
+        border-left: 3px solid transparent;
+        gap: 12px;
+    }
+
+    .user-item:hover {
+        background: #f1f5f9;
+    }
+
+    .user-item.active {
+        background: #dcfce7;
+        border-left-color: #10b981;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .user-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .user-info .name {
+        font-weight: 600;
+        color: #0f172a;
+        font-size: 0.9rem;
+    }
+
+    .user-info .last-message {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .user-badge {
+        background: #dc2626;
+        color: white;
+        font-size: 0.65rem;
+        padding: 2px 8px;
+        border-radius: 30px;
+        min-width: 20px;
+        text-align: center;
+    }
+
+    /* ===== CHAT AREA ===== */
+    .chat-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: white;
+        min-width: 0;
+        position: relative;
+    }
+
+    .chat-header {
+        padding: 14px 20px;
+        border-bottom: 1px solid #e5e7eb;
+        background: white;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .chat-header .chat-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+
+    .chat-header .chat-info {
+        flex: 1;
+    }
+
+    .chat-header .chat-name {
+        font-weight: 600;
+        color: #0f172a;
+        font-size: 1rem;
+    }
+
+    .chat-header .chat-status {
+        font-size: 0.75rem;
+        color: #94a3b8;
+    }
+
+    .chat-header.select-mode {
+        background: #dcfce7;
+        border-bottom-color: #86efac;
+    }
+
+    .chat-header.select-mode .chat-name {
+        color: #166534;
+    }
+
+    .chat-header .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+    }
+
+    .btn-cancel-select {
+        background: none;
+        border: none;
+        color: #64748b;
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        display: none;
+        align-items: center;
+        gap: 4px;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    .btn-cancel-select:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    .btn-cancel-select.active {
+        display: flex;
+    }
+
+    .header-delete-btn {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-size: 1.1rem;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .header-delete-btn:hover {
+        background: #f1f5f9;
+        color: #dc2626;
+    }
+
+    .header-delete-btn.active {
+        background: #dc2626;
+        color: white;
+    }
+
+    .header-delete-btn.active:hover {
+        background: #b91c1c;
+        transform: scale(1.05);
+    }
+
+    /* ===== MOBILE HAMBURGER MENU ===== */
+    .hamburger-btn {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: #0f172a;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+    }
+
+    .hamburger-btn:hover {
+        background: #f1f5f9;
+    }
+
+    .hamburger-btn.active {
+        color: #10b981;
+    }
+
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        background: #fafafa;
+        position: relative;
+    }
+
+    .message-item {
+        display: flex;
+        margin-bottom: 8px;
+        animation: fadeIn 0.3s ease;
+        position: relative;
+        transition: all 0.2s ease;
+        cursor: default;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 0;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .message-item.sent {
+        justify-content: flex-end;
+    }
+
+    .message-item.received {
+        justify-content: flex-start;
+    }
+
+    .message-checkbox {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        border: 2px solid #94a3b8;
+        background: white;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+        opacity: 0;
+        transform: scale(0.5);
+    }
+
+    .message-checkbox.visible {
+        display: flex;
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    .message-checkbox input[type="checkbox"] {
+        display: none;
+    }
+
+    .message-checkbox .checkmark {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: transparent;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6rem;
+        color: white;
+        font-weight: 700;
+    }
+
+    .message-checkbox.checked {
+        border-color: #2563eb;
+        background: #2563eb;
+        transform: scale(1);
+    }
+
+    .message-checkbox.checked .checkmark::after {
+        content: '✓';
+        color: white;
+        font-size: 0.6rem;
+    }
+
+    .message-checkbox:hover {
+        transform: scale(1.1);
+    }
+
+    .message-checkbox.checked:hover {
+        transform: scale(0.95);
+    }
+
+    .message-item.sent .message-checkbox {
+        order: -1;
+    }
+
+    .message-item.received .message-checkbox {
+        order: 0;
+    }
+
+    .message-bubble {
+        max-width: 70%;
+        padding: 8px 14px;
+        border-radius: 16px;
+        word-wrap: break-word;
+        position: relative;
+        transition: all 0.2s ease;
+    }
+
+    .message-item.sent .message-bubble {
+        background: #10b981;
+        color: white;
+        border-bottom-right-radius: 4px;
+    }
+
+    .message-item.received .message-bubble {
+        background: #f1f5f9;
+        color: #0f172a;
+        border-bottom-left-radius: 4px;
+    }
+
+    .message-item.selected {
+        background: #eff6ff;
+        border-radius: 8px;
+        margin: 2px 0;
+    }
+
+    .message-item.selected .message-bubble {
+        border: 2px solid #2563eb;
+        box-shadow: 0 0 20px rgba(37, 99, 235, 0.08);
+    }
+
+    .message-item.selected .message-checkbox {
+        border-color: #2563eb;
+        background: #2563eb;
+    }
+
+    .message-item.selected .message-checkbox .checkmark::after {
+        content: '✓';
+        color: white;
+    }
+
+    .message-time {
+        font-size: 0.6rem;
+        color: #94a3b8;
+        margin-top: 2px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .message-item.sent .message-time {
+        text-align: right;
+        color: rgba(255, 255, 255, 0.6);
+        justify-content: flex-end;
+    }
+
+    .message-status {
+        font-size: 0.6rem;
+        margin-left: 2px;
+        transition: all 0.3s ease;
+    }
+
+    .message-status.seen {
+        color: rgb(27, 27, 219);
+    }
+
+    .message-status.delivered {
+        color: rgba(255, 255, 255, 0.4);
+    }
+
+    .message-deleted {
+        opacity: 0.5;
+        font-style: italic;
+        font-size: 0.85rem;
+        color: #94a3b8;
+        padding: 6px 12px;
+        background: #f1f5f9;
+        border-radius: 8px;
+        display: inline-block;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px) scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .message-item.deleting {
+        animation: fadeOut 0.3s ease forwards;
+    }
+
+    @keyframes fadeOut {
+        from {
+            opacity: 1;
+            transform: scale(1);
+        }
+        to {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+    }
+
+    .chat-input-area {
+        padding: 12px 20px;
+        border-top: 1px solid #e5e7eb;
+        background: white;
+        display: flex;
+        gap: 12px;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+    }
+
+    .chat-input-area input {
+        flex: 1;
+        padding: 10px 16px;
+        border: 2px solid #e5e7eb;
+        border-radius: 30px;
+        font-size: 0.95rem;
+        outline: none;
+        transition: 0.3s;
+        min-width: 0;
+    }
+
+    .chat-input-area input:focus {
+        border-color: #10b981;
+    }
+
+    .chat-input-area input:disabled {
+        background: #f1f5f9;
+        cursor: not-allowed;
+    }
+
+    .chat-input-area button {
+        padding: 10px 24px;
+        background: #10b981;
+        color: white;
+        border: none;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        white-space: nowrap;
+    }
+
+    .chat-input-area button:hover {
+        background: #059669;
+        transform: translateY(-2px);
+    }
+
+    .chat-input-area button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .empty-chat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: #94a3b8;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .empty-chat i {
+        font-size: 3rem;
+        margin-bottom: 12px;
+        color: #d1d5db;
+    }
+
+    .empty-chat h3 {
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .select-mode-bar {
+        display: none;
+        padding: 10px 20px;
+        background: #eff6ff;
+        border-top: 2px solid #2563eb;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+        gap: 12px;
+        animation: slideDown 0.3s ease;
+    }
+
+    .select-mode-bar.active {
+        display: flex;
+    }
+
+    .select-mode-bar .info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #1e40af;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .select-mode-bar .info .count {
+        background: #2563eb;
+        color: white;
+        padding: 1px 12px;
+        border-radius: 30px;
+        font-size: 0.75rem;
+    }
+
+    .select-mode-bar .info .select-all {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+        font-size: 0.8rem;
+        color: #64748b;
+        cursor: pointer;
+        padding: 4px 10px;
+        border-radius: 8px;
+        transition: 0.2s;
+    }
+
+    .select-mode-bar .info .select-all:hover {
+        background: #dbeafe;
+    }
+
+    .select-mode-bar .info .select-all input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: #2563eb;
+        cursor: pointer;
+    }
+
+    .select-mode-bar .actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .select-mode-bar .actions button {
+        padding: 6px 18px;
+        border: none;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .select-mode-bar .btn-delete-selected {
+        background: #dc2626;
+        color: white;
+    }
+
+    .select-mode-bar .btn-delete-selected:hover {
+        background: #b91c1c;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+    }
+
+    .select-mode-bar .btn-delete-selected:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .select-mode-bar .btn-cancel-select {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .select-mode-bar .btn-cancel-select:hover {
+        background: #cbd5e1;
+    }
+
+    /* ===== MODERN POPUP ===== */
+    .custom-popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(8px);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        animation: overlayFadeIn 0.3s ease;
+    }
+
+    .custom-popup-overlay.active {
+        display: flex;
+    }
+
+    @keyframes overlayFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .custom-popup {
+        background: white;
+        border-radius: 24px;
+        max-width: 480px;
+        width: 100%;
+        padding: 32px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+        animation: popupSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    @keyframes popupSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .custom-popup .popup-icon {
+        text-align: center;
+        font-size: 3.5rem;
+        margin-bottom: 12px;
+    }
+
+    .custom-popup .popup-icon .icon-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #fee2e2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        font-size: 2.5rem;
+    }
+
+    .custom-popup .popup-title {
+        text-align: center;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 8px;
+    }
+
+    .custom-popup .popup-message {
+        text-align: center;
+        color: #64748b;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 24px;
+    }
+
+    .custom-popup .popup-message strong {
+        color: #dc2626;
+    }
+
+    .custom-popup .popup-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+    }
+
+    .custom-popup .popup-actions button {
+        padding: 10px 28px;
+        border: none;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 100px;
+    }
+
+    .custom-popup .popup-actions .btn-cancel {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .custom-popup .popup-actions .btn-cancel:hover {
+        background: #e2e8f0;
+    }
+
+    .custom-popup .popup-actions .btn-confirm {
+        background: #dc2626;
+        color: white;
+    }
+
+    .custom-popup .popup-actions .btn-confirm:hover {
+        background: #b91c1c;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3);
+    }
+
+    .custom-popup .popup-actions .btn-confirm:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .custom-popup .popup-loader {
+        display: none;
+        text-align: center;
+        padding: 10px 0;
+    }
+
+    .custom-popup .popup-loader.active {
+        display: block;
+    }
+
+    .custom-popup .popup-loader .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid #e2e8f0;
+        border-top-color: #dc2626;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+        .private-chat-wrapper {
+            height: calc(100vh - 150px);
+            padding: 10px 0;
+        }
+
+        .chat-container {
+            flex-direction: column;
+            height: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .hamburger-btn {
+            display: flex !important;
+        }
+
+        .user-list {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 85%;
+            max-width: 320px;
+            height: 100%;
+            border-right: 1px solid #e5e7eb;
+            border-radius: 0;
+            transform: translateX(-105%);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.15);
+            background: #f8fafc;
+            z-index: 20;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .user-list.open {
+            transform: translateX(0);
+        }
+
+        /* overlay when user list is open */
+        .user-list-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 15;
+            border-radius: 12px;
+            backdrop-filter: blur(2px);
+        }
+
+        .user-list-overlay.active {
+            display: block;
+        }
+
+        .chat-area {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+        }
+
+        .chat-messages {
+            padding: 12px;
+        }
+
+        .message-bubble {
+            max-width: 85%;
+        }
+
+        .chat-input-area {
+            padding: 10px 12px;
+            gap: 8px;
+        }
+
+        .chat-input-area button {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+
+        .custom-popup {
+            padding: 24px 20px;
+        }
+
+        .custom-popup .popup-actions {
+            flex-direction: column;
+        }
+
+        .custom-popup .popup-actions button {
+            width: 100%;
+        }
+
+        .select-mode-bar {
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 8px 12px;
+        }
+
+        .select-mode-bar .info {
+            font-size: 0.8rem;
+        }
+
+        .select-mode-bar .actions button {
+            font-size: 0.7rem;
+            padding: 4px 12px;
+        }
+
+        .header-delete-btn {
+            width: 32px;
+            height: 32px;
+            font-size: 1rem;
+        }
+
+        .btn-cancel-select {
+            font-size: 0.8rem;
+        }
+
+        .chat-header .chat-name {
+            font-size: 0.9rem;
+        }
+
+        .chat-header .chat-status {
+            font-size: 0.65rem;
+        }
+
+        .user-list-header h3 {
+            font-size: 0.9rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .select-mode-bar .info .select-all {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+        }
+
+        .select-mode-bar .actions button {
+            font-size: 0.65rem;
+            padding: 3px 10px;
+        }
+
+        .user-list {
+            width: 90%;
+            max-width: 300px;
+        }
+    }
+</style>
+
+<div class="private-chat-wrapper">
+    <div class="chat-container">
+        <!-- ===== USER LIST OVERLAY (mobile) ===== -->
+        <div class="user-list-overlay" id="userListOverlay" onclick="closeUserList()"></div>
+
+        <!-- ===== USER LIST ===== -->
+        <div class="user-list" id="userList">
+            <div class="user-list-header">
+                <h3><i class="fas fa-users"></i> စကားပြောသူများ</h3>
+                <span class="badge" id="totalUnread">0</span>
+            </div>
+            <div class="user-search">
+                <input type="text" id="userSearch" placeholder="🔍 အသုံးပြုသူရှာရန်..." oninput="filterUsers()">
+            </div>
+            <div class="user-scroll" id="userScroll">
+                <div style="text-align:center;padding:20px;color:#94a3b8;">
+                    <i class="fas fa-spinner fa-spin"></i> ဖတ်ရှုနေပါသည်...
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CHAT AREA ===== -->
+        <div class="chat-area" id="chatArea">
+            <!-- ===== CHAT HEADER ===== -->
+            <div class="chat-header" id="chatHeader">
+                <div class="header-left">
+                    <!-- ===== HAMBURGER BUTTON (mobile) ===== -->
+                    <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleUserList()" title="စကားပြောသူများ">
+                        <i class="fas fa-bars"></i>
+                    </button>
+
+                    <button class="btn-cancel-select" id="btnCancelSelect" onclick="exitSelectMode()">
+                        <i class="fas fa-times"></i>
+                        <span>ပယ်ဖျက်</span>
+                    </button>
+                    <div class="chat-avatar" id="chatAvatar">?</div>
+                    <div class="chat-info">
+                        <div class="chat-name" id="chatName">ရွေးချယ်ပါ</div>
+                        <div class="chat-status" id="chatStatus">ဘယ်သူနဲ့ စကားပြောချင်လဲ</div>
+                    </div>
+                </div>
+
+                <!-- ===== DELETE BUTTON ===== -->
+                <button class="header-delete-btn" id="headerDeleteBtn" onclick="enterSelectMode()" title="စာများရွေးရန်">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+
+            <!-- ===== SELECT MODE BAR (Bottom) ===== -->
+            <div class="select-mode-bar" id="selectModeBar">
+                <div class="info">
+                    <i class="fas fa-check-circle" style="color:#2563eb;"></i>
+                    <span>ရွေးထားသည်</span>
+                    <span class="count" id="selectedCount">0</span>
+                    <div class="select-all" onclick="toggleSelectAll()">
+                        <input type="checkbox" id="selectAllCheckbox">
+                        <label for="selectAllCheckbox">အားလုံး</label>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn-delete-selected" id="btnDeleteSelected" onclick="openDeletePopup()" disabled>
+                        <i class="fas fa-trash"></i> ဖျက်မည်
+                    </button>
+                    <button class="btn-cancel-select" onclick="exitSelectMode()">
+                        <i class="fas fa-times"></i> ပယ်ဖျက်
+                    </button>
+                </div>
+            </div>
+
+            <!-- ===== MESSAGES ===== -->
+            <div class="chat-messages" id="chatMessages">
+                <div class="empty-chat">
+                    <i class="fas fa-comment-dots"></i>
+                    <h3>စကားပြောရန် ရွေးပါ</h3>
+                    <p>ဘယ်ဘက်မှ အသုံးပြုသူကို ရွေးပါ</p>
+                </div>
+            </div>
+
+            <!-- ===== INPUT ===== -->
+            <div class="chat-input-area" id="chatInputArea">
+                <input type="text" id="messageInput" placeholder="စာရိုက်ပါ..." onkeypress="handleKeyPress(event)" disabled>
+                <button onclick="sendMessage()" id="sendBtn" disabled>
+                    <i class="fas fa-paper-plane"></i> ပို့မည်
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODERN DELETE POPUP ===== -->
+<div class="custom-popup-overlay" id="deletePopup">
+    <div class="custom-popup">
+        <div class="popup-icon">
+            <div class="icon-circle">
+                <i class="fas fa-trash-alt" style="color:#dc2626;"></i>
+            </div>
+        </div>
+        <div class="popup-title">စာများဖျက်ရန် သေချာပါသလား?</div>
+        <div class="popup-message" id="popupMessage">
+            သင်ရွေးချယ်ထားသော စာများကို ဖျက်ပစ်မှာဖြစ်ပါသည်။ 
+            <strong>ဤလုပ်ဆောင်ချက်ကို ပြန်လည်ဖျက်သိမ်း၍ မရနိုင်ပါ။</strong>
+            <br><br>
+            <span id="popupCount" style="font-weight:600;color:#dc2626;">စာ 0 ခု</span> ကို ဖျက်မည်။
+        </div>
+        <div class="popup-loader" id="popupLoader">
+            <div class="spinner"></div>
+            <p style="margin-top:12px;color:#64748b;">ဖျက်နေပါသည်...</p>
+        </div>
+        <div class="popup-actions" id="popupActions">
+            <button class="btn-cancel" onclick="closeDeletePopup()">မလုပ်တော့ပါ</button>
+            <button class="btn-confirm" id="confirmDeleteBtn" onclick="confirmDeleteMessages()">
+                <i class="fas fa-trash"></i> ဖျက်မည်
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== STATE =====
+    var currentRoomId = null;
+    var currentUserId = null;
+    var currentUserName = '';
+    var allUsers = [];
+    var rooms = [];
+    var messageInterval = null;
+    var lastMessageId = 0;
+    var selectMode = false;
+    var selectedMessages = {};
+    var currentMessages = [];
+
+    // ===== DOM REFS =====
+    var userScroll = document.getElementById('userScroll');
+    var chatMessages = document.getElementById('chatMessages');
+    var messageInput = document.getElementById('messageInput');
+    var sendBtn = document.getElementById('sendBtn');
+    var chatName = document.getElementById('chatName');
+    var chatStatus = document.getElementById('chatStatus');
+    var chatAvatar = document.getElementById('chatAvatar');
+    var chatHeader = document.getElementById('chatHeader');
+    var totalUnread = document.getElementById('totalUnread');
+    var selectModeBar = document.getElementById('selectModeBar');
+    var selectedCount = document.getElementById('selectedCount');
+    var btnDeleteSelected = document.getElementById('btnDeleteSelected');
+    var selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    var headerDeleteBtn = document.getElementById('headerDeleteBtn');
+    var btnCancelSelect = document.getElementById('btnCancelSelect');
+    var deletePopup = document.getElementById('deletePopup');
+    var popupCount = document.getElementById('popupCount');
+    var popupLoader = document.getElementById('popupLoader');
+    var popupActions = document.getElementById('popupActions');
+    var confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    var hamburgerBtn = document.getElementById('hamburgerBtn');
+    var userListOverlay = document.getElementById('userListOverlay');
+
+    // ===== TOGGLE USER LIST (mobile) =====
+    function toggleUserList() {
+        var userList = document.getElementById('userList');
+        userList.classList.toggle('open');
+        userListOverlay.classList.toggle('active');
+        hamburgerBtn.classList.toggle('active');
+        
+        // Change icon
+        if (userList.classList.contains('open')) {
+            hamburgerBtn.innerHTML = '<i class="fas fa-times"></i>';
+        } else {
+            hamburgerBtn.innerHTML = '<i class="fas fa-bars"></i>';
+        }
+    }
+
+    function closeUserList() {
+        var userList = document.getElementById('userList');
+        userList.classList.remove('open');
+        userListOverlay.classList.remove('active');
+        hamburgerBtn.classList.remove('active');
+        hamburgerBtn.innerHTML = '<i class="fas fa-bars"></i>';
+    }
+
+    // ===== LOAD ALL USERS =====
+    function loadAllUsers() {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/private-chat/all-users', true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                allUsers = JSON.parse(xhr.responseText);
+                loadRooms();
+            }
+        };
+        xhr.send();
+    }
+
+    // ===== LOAD ROOMS =====
+    function loadRooms() {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/private-chat/rooms', true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                rooms = JSON.parse(xhr.responseText);
+                renderUserList();
+                updateUnreadCount();
+
+                if (rooms.length > 0 && !currentRoomId) {
+                    selectRoom(rooms[0].id);
+                }
+            }
+        };
+        xhr.send();
+    }
+
+    // ===== RENDER USER LIST =====
+    function renderUserList() {
+        var html = '';
+        var chattedUsers = [];
+        var nonChattedUsers = [];
+        var chattedIds = {};
+
+        for (var i = 0; i < rooms.length; i++) {
+            for (var j = 0; j < rooms[i].participants.length; j++) {
+                chattedIds[rooms[i].participants[j].id] = true;
+            }
+        }
+
+        for (var i = 0; i < allUsers.length; i++) {
+            var user = allUsers[i];
+            if (chattedIds[user.id]) {
+                chattedUsers.push(user);
+            } else {
+                nonChattedUsers.push(user);
+            }
+        }
+
+        if (chattedUsers.length > 0) {
+            html += '<div style="padding:8px 16px 4px;font-size:0.7rem;color:#94a3b8;font-weight:600;">📌 စကားပြောဖူးသူများ</div>';
+            for (var i = 0; i < chattedUsers.length; i++) {
+                html += createUserItem(chattedUsers[i]);
+            }
+        }
+
+        if (nonChattedUsers.length > 0) {
+            html += '<div style="padding:8px 16px 4px;font-size:0.7rem;color:#94a3b8;font-weight:600;margin-top:8px;">👤 အခြားအသုံးပြုသူများ</div>';
+            for (var i = 0; i < nonChattedUsers.length; i++) {
+                html += createUserItem(nonChattedUsers[i]);
+            }
+        }
+
+        if (allUsers.length === 0) {
+            html = '<div style="text-align:center;padding:20px;color:#94a3b8;">အသုံးပြုသူ မရှိပါ</div>';
+        }
+
+        userScroll.innerHTML = html;
+    }
+
+    function createUserItem(user) {
+        var initial = (user.full_name || user.username || '?').charAt(0).toUpperCase();
+        var room = findRoomWithUser(user.id);
+        var isActive = (currentRoomId === room?.id);
+        var unreadCount = room?.unread_count || 0;
+        var lastMessage = room?.last_message || '';
+        var statusIcon = room ? '💬' : '';
+
+        return `
+            <div class="user-item ${isActive ? 'active' : ''}" 
+                 data-userid="${user.id}" 
+                 onclick="selectUser(${user.id}, '${user.full_name || user.username}')">
+                <div class="user-avatar" style="background:${getColor(user.id)}">${initial}</div>
+                <div class="user-info">
+                    <div class="name">${user.full_name || user.username}</div>
+                    <div class="last-message">${statusIcon} ${lastMessage || 'စကားပြောရန် နှိပ်ပါ'}</div>
+                </div>
+                ${unreadCount > 0 ? `<span class="user-badge">${unreadCount}</span>` : ''}
+            </div>
+        `;
+    }
+
+    function findRoomWithUser(userId) {
+        for (var i = 0; i < rooms.length; i++) {
+            for (var j = 0; j < rooms[i].participants.length; j++) {
+                if (rooms[i].participants[j].id === userId) {
+                    return rooms[i];
+                }
+            }
+        }
+        return null;
+    }
+
+    // ===== SELECT USER =====
+    function selectUser(userId, userName) {
+        // Exit select mode if active
+        if (selectMode) {
+            exitSelectMode();
+        }
+        
+        currentUserId = userId;
+        currentUserName = userName || 'အသုံးပြုသူ';
+
+        var room = findRoomWithUser(userId);
+        if (room) {
+            selectRoom(room.id);
+        } else {
+            startNewChat(userId);
+        }
+
+        // Close user list on mobile
+        closeUserList();
+    }
+
+    function selectRoom(roomId) {
+        currentRoomId = roomId;
+        lastMessageId = 0;
+        selectedMessages = {};
+        currentMessages = [];
+
+        var room = null;
+        for (var i = 0; i < rooms.length; i++) {
+            if (rooms[i].id === roomId) {
+                room = rooms[i];
+                break;
+            }
+        }
+
+        if (!room) return;
+
+        var otherUser = room.participants[0] || { full_name: 'Chat', username: 'Chat' };
+        currentUserName = otherUser.full_name || otherUser.username || 'Chat';
+        currentUserId = otherUser.id;
+
+        chatName.textContent = currentUserName;
+        chatStatus.textContent = '🟢 အွန်လိုင်း';
+        chatAvatar.textContent = currentUserName.charAt(0).toUpperCase();
+
+        var items = document.querySelectorAll('.user-item');
+        for (var i = 0; i < items.length; i++) {
+            items[i].classList.remove('active');
+            if (parseInt(items[i].dataset.userid) === currentUserId) {
+                items[i].classList.add('active');
+            }
+        }
+
+        loadMessages(roomId);
+        messageInput.disabled = false;
+        sendBtn.disabled = false;
+        messageInput.focus();
+    }
+
+    function startNewChat(userId) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/private-chat/start', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                var result = JSON.parse(xhr.responseText);
+                if (result.success) {
+                    rooms.push({
+                        id: result.room_id,
+                        participants: [result.other_user],
+                        unread_count: 0,
+                        last_message: ''
+                    });
+                    selectRoom(result.room_id);
+                    renderUserList();
+                    updateUnreadCount();
+                }
+            }
+        };
+        xhr.send(JSON.stringify({ user_id: userId }));
+    }
+
+    // ===== LOAD MESSAGES =====
+    function loadMessages(roomId) {
+        chatMessages.innerHTML = '<div style="text-align:center;padding:20px;color:#94a3b8;">⏳ စာများဖတ်နေပါသည်...</div>';
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/private-chat/room/' + roomId + '/messages', true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                currentMessages = JSON.parse(xhr.responseText);
+                renderMessages(currentMessages);
+                scrollToBottom();
+                updateUnreadCount();
+                markMessagesAsSeen(roomId);
+            }
+        };
+        xhr.send();
+    }
+
+    // ===== MARK MESSAGES AS SEEN =====
+    function markMessagesAsSeen(roomId) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/private-chat/mark-seen', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.send(JSON.stringify({ room_id: roomId }));
+    }
+
+    // ===== RENDER MESSAGES =====
+    function renderMessages(messages) {
+        var html = '';
+
+        if (messages.length === 0) {
+            html = `
+                <div class="empty-chat">
+                    <i class="fas fa-comment"></i>
+                    <h3>စကားပြောဆိုမှု မရှိသေးပါ</h3>
+                    <p>${currentUserName} ထံ စာပို့လိုက်ပါ</p>
+                </div>
+            `;
+        } else {
+            for (var i = 0; i < messages.length; i++) {
+                html += createMessageHTML(messages[i]);
+            }
+        }
+
+        chatMessages.innerHTML = html;
+        
+        if (messages.length > 0) {
+            lastMessageId = messages[messages.length - 1].id;
+        }
+    }
+
+    // ===== CREATE MESSAGE HTML =====
+    function createMessageHTML(msg) {
+        var className = msg.is_own ? 'sent' : 'received';
+        var time = msg.created_at ? msg.created_at.substring(11, 16) : '';
+        var isSelected = selectedMessages[msg.id] || false;
+        var isOwn = msg.is_own;
+        
+        if (msg.is_deleted) {
+            return `
+                <div class="message-item ${className}" data-message-id="${msg.id}">
+                    <div class="message-bubble" style="background:${msg.is_own ? '#e5e7eb' : '#f1f5f9'}; color:#94a3b8;">
+                        <span class="message-deleted">စာကို ဖျက်ပြီးပါပြီ</span>
+                        <span class="message-time">${time}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        var statusHTML = '';
+        if (isOwn) {
+            if (msg.is_read) {
+                statusHTML = '<span class="message-status seen"><span class="check-icon">✓✓</span></span>';
+            } else {
+                statusHTML = '<span class="message-status delivered"><span class="check-icon">✓</span></span>';
+            }
+        }
+
+        var checkboxHTML = '';
+        if (selectMode && isOwn) {
+            var checkedClass = isSelected ? 'checked' : '';
+            checkboxHTML = `
+                <div class="message-checkbox visible ${checkedClass}" onclick="event.stopPropagation(); toggleMessageSelection(${msg.id})">
+                    <input type="checkbox" ${isSelected ? 'checked' : ''}>
+                    <span class="checkmark"></span>
+                </div>
+            `;
+        }
+
+        var selectedClass = isSelected ? 'selected' : '';
+        var clickHandler = '';
+        if (selectMode && isOwn) {
+            clickHandler = `onclick="toggleMessageSelection(${msg.id})"`;
+        }
+
+        return `
+            <div class="message-item ${className} ${selectedClass}" data-message-id="${msg.id}" ${clickHandler}>
+                ${className === 'sent' ? checkboxHTML : ''}
+                <div class="message-bubble">
+                    ${msg.message}
+                    <span class="message-time">
+                        ${time}
+                        ${statusHTML}
+                    </span>
+                </div>
+                ${className === 'received' ? checkboxHTML : ''}
+            </div>
+        `;
+    }
+
+    // ===== SEND MESSAGE =====
+    function sendMessage() {
+        var message = messageInput.value.trim();
+        if (!message || !currentUserId) return;
+
+        sendBtn.disabled = true;
+        messageInput.disabled = true;
+
+        var data = {
+            receiver_id: currentUserId,
+            message: message
+        };
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/private-chat/send', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                var result = JSON.parse(xhr.responseText);
+                if (result.success) {
+                    var msg = result.message;
+                    msg.is_read = false;
+                    msg.is_deleted = false;
+                    msg.is_own = true;
+                    
+                    currentMessages.push(msg);
+                    renderMessages(currentMessages);
+                    scrollToBottom();
+                    messageInput.value = '';
+                    lastMessageId = msg.id;
+                    loadRooms();
+                }
+            }
+            sendBtn.disabled = false;
+            messageInput.disabled = false;
+            messageInput.focus();
+        };
+        xhr.onerror = function () {
+            sendBtn.disabled = false;
+            messageInput.disabled = false;
+            alert('စာပို့ရာတွင် အဆင်မပြေပါ။');
+        };
+        xhr.send(JSON.stringify(data));
+    }
+
+    // ===== SELECT MODE FUNCTIONS =====
+    function enterSelectMode() {
+        var ownMessages = currentMessages.filter(function(msg) { 
+            return msg.is_own && !msg.is_deleted; 
+        });
+        
+        if (ownMessages.length === 0) {
+            alert('ဖျက်ရန် စာမရှိပါ။');
+            return;
+        }
+        
+        selectMode = true;
+        selectedMessages = {};
+        
+        chatHeader.classList.add('select-mode');
+        selectModeBar.classList.add('active');
+        headerDeleteBtn.classList.add('active');
+        btnCancelSelect.classList.add('active');
+        headerDeleteBtn.innerHTML = '<i class="fas fa-times"></i>';
+        headerDeleteBtn.title = 'ပယ်ဖျက်';
+        headerDeleteBtn.onclick = exitSelectMode;
+        
+        renderMessages(currentMessages);
+        updateSelectionUI();
+    }
+
+    function exitSelectMode() {
+        selectMode = false;
+        selectedMessages = {};
+        
+        chatHeader.classList.remove('select-mode');
+        selectModeBar.classList.remove('active');
+        headerDeleteBtn.classList.remove('active');
+        btnCancelSelect.classList.remove('active');
+        headerDeleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+        headerDeleteBtn.title = 'စာများရွေးရန်';
+        headerDeleteBtn.onclick = enterSelectMode;
+        selectAllCheckbox.checked = false;
+        
+        renderMessages(currentMessages);
+        updateSelectionUI();
+    }
+
+    function toggleMessageSelection(messageId) {
+        if (!selectMode) return;
+        
+        var msg = currentMessages.find(function(m) { return m.id === messageId; });
+        if (!msg || !msg.is_own || msg.is_deleted) return;
+        
+        if (selectedMessages[messageId]) {
+            delete selectedMessages[messageId];
+        } else {
+            selectedMessages[messageId] = true;
+        }
+        
+        updateSelectionUI();
+        renderMessages(currentMessages);
+    }
+
+    function toggleSelectAll() {
+        var ownMessages = currentMessages.filter(function(msg) { 
+            return msg.is_own && !msg.is_deleted; 
+        });
+        
+        var allSelected = ownMessages.length > 0 && ownMessages.every(function(msg) { 
+            return selectedMessages[msg.id]; 
+        });
+        
+        if (allSelected) {
+            selectedMessages = {};
+        } else {
+            selectedMessages = {};
+            for (var i = 0; i < ownMessages.length; i++) {
+                selectedMessages[ownMessages[i].id] = true;
+            }
+        }
+        
+        selectAllCheckbox.checked = !allSelected;
+        updateSelectionUI();
+        renderMessages(currentMessages);
+    }
+
+    function updateSelectionUI() {
+        var count = Object.keys(selectedMessages).length;
+        selectedCount.textContent = count;
+        btnDeleteSelected.disabled = count === 0;
+        
+        var ownMessages = currentMessages.filter(function(msg) { 
+            return msg.is_own && !msg.is_deleted; 
+        });
+        var allSelected = ownMessages.length > 0 && ownMessages.every(function(msg) { 
+            return selectedMessages[msg.id]; 
+        });
+        selectAllCheckbox.checked = allSelected && ownMessages.length > 0;
+    }
+
+    // ===== DELETE POPUP FUNCTIONS =====
+    function openDeletePopup() {
+        var count = Object.keys(selectedMessages).length;
+        if (count === 0) return;
+        
+        popupCount.textContent = 'စာ ' + count + ' ခု';
+        deletePopup.classList.add('active');
+        popupLoader.classList.remove('active');
+        popupActions.style.display = 'flex';
+        confirmDeleteBtn.disabled = false;
+    }
+
+    function closeDeletePopup() {
+        deletePopup.classList.remove('active');
+    }
+
+    function confirmDeleteMessages() {
+        var messageIds = Object.keys(selectedMessages);
+        if (messageIds.length === 0) return;
+        
+        popupLoader.classList.add('active');
+        popupActions.style.display = 'none';
+        confirmDeleteBtn.disabled = true;
+        
+        var xhr = new XMLHttpRequest();
+        xhr.open('DELETE', '/api/private-chat/messages', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                var result = JSON.parse(xhr.responseText);
+                if (result.success) {
+                    var deletedIds = result.deleted_ids || [];
+                    currentMessages = currentMessages.filter(function(msg) {
+                        return deletedIds.indexOf(msg.id) === -1;
+                    });
+                    
+                    selectedMessages = {};
+                    renderMessages(currentMessages);
+                    updateSelectionUI();
+                    loadRooms();
+                    
+                    closeDeletePopup();
+                    showSuccessPopup(messageIds.length);
+                    
+                    exitSelectMode();
+                } else {
+                    alert(result.error || 'စာဖျက်ရာတွင် အဆင်မပြေပါ။');
+                    closeDeletePopup();
+                }
+            } else {
+                alert('စာဖျက်ရာတွင် အဆင်မပြေပါ။');
+                closeDeletePopup();
+            }
+        };
+        xhr.onerror = function () {
+            alert('ဆာဗာသို့ ချိတ်ဆက်ရာတွင် အဆင်မပြေပါ။');
+            closeDeletePopup();
+        };
+        xhr.send(JSON.stringify({ message_ids: messageIds }));
+    }
+
+    // ===== SUCCESS POPUP =====
+    function showSuccessPopup(count) {
+        var successPopup = document.createElement('div');
+        successPopup.className = 'custom-popup-overlay active';
+        successPopup.id = 'successPopup';
+        successPopup.innerHTML = `
+            <div class="custom-popup">
+                <div class="popup-icon">
+                    <div class="icon-circle" style="background:#dcfce7;">
+                        <i class="fas fa-check" style="color:#16a34a;"></i>
+                    </div>
+                </div>
+                <div class="popup-title">ဖျက်ပြီးပါပြီ!</div>
+                <div class="popup-message">
+                    သင်ရွေးချယ်ထားသော <strong>စာ ${count} ခု</strong> ကို အောင်မြင်စွာ ဖျက်ပြီးပါပြီ။
+                </div>
+                <div class="popup-actions">
+                    <button class="btn-confirm" onclick="document.getElementById('successPopup').remove()" style="background:#16a34a;">
+                        <i class="fas fa-check"></i> အိုကေပါ
+                    </button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(successPopup);
+        
+        setTimeout(function() {
+            var el = document.getElementById('successPopup');
+            if (el) el.remove();
+        }, 2500);
+    }
+
+    // ===== LOAD NEW MESSAGES =====
+    function loadNewMessages() {
+        if (!currentRoomId) return;
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/private-chat/room/' + currentRoomId + '/messages', true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                var messages = JSON.parse(xhr.responseText);
+                var hasNew = false;
+                var currentMaxId = lastMessageId;
+                
+                for (var i = 0; i < messages.length; i++) {
+                    if (messages[i].id > currentMaxId) {
+                        hasNew = true;
+                        if (messages[i].id > lastMessageId) {
+                            lastMessageId = messages[i].id;
+                        }
+                    }
+                }
+                
+                if (hasNew) {
+                    currentMessages = messages;
+                    renderMessages(messages);
+                    scrollToBottom();
+                    loadRooms();
+                    markMessagesAsSeen(currentRoomId);
+                }
+            }
+        };
+        xhr.send();
+    }
+
+    // ===== HELPER FUNCTIONS =====
+    function handleKeyPress(event) {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            sendMessage();
+        }
+    }
+
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function filterUsers() {
+        var search = document.getElementById('userSearch').value.toLowerCase();
+        var items = document.querySelectorAll('.user-item');
+        for (var i = 0; i < items.length; i++) {
+            var name = items[i].querySelector('.name').textContent.toLowerCase();
+            items[i].style.display = name.includes(search) ? 'flex' : 'none';
+        }
+    }
+
+    function updateUnreadCount() {
+        var total = 0;
+        for (var i = 0; i < rooms.length; i++) {
+            total += rooms[i].unread_count || 0;
+        }
+        totalUnread.textContent = total;
+    }
+
+    function getColor(id) {
+        var colors = ['#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#ef4444', '#06b6d4'];
+        return colors[id % colors.length];
+    }
+
+    // ===== AUTO REFRESH =====
+    function startAutoRefresh() {
+        if (messageInterval) clearInterval(messageInterval);
+        messageInterval = setInterval(function () {
+            if (currentRoomId) {
+                loadNewMessages();
+            }
+        }, 3000);
+    }
+
+    // ===== CLICK OUTSIDE POPUP =====
+    document.addEventListener('click', function(event) {
+        var popup = document.getElementById('deletePopup');
+        if (popup && popup.classList.contains('active')) {
+            if (event.target === popup) {
+                closeDeletePopup();
+            }
+        }
+    });
+
+    // ===== KEYBOARD SHORTCUT: ESC =====
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && selectMode) {
+            exitSelectMode();
+        }
+        if (event.key === 'Escape') {
+            var popup = document.getElementById('deletePopup');
+            if (popup && popup.classList.contains('active')) {
+                closeDeletePopup();
+            }
+            // Close user list if open
+            if (document.getElementById('userList').classList.contains('open')) {
+                closeUserList();
+            }
+        }
+    });
+
+    // ===== CLEANUP =====
+    window.addEventListener('beforeunload', function () {
+        if (messageInterval) {
+            clearInterval(messageInterval);
+        }
+    });
+
+    // ===== INIT =====
+    document.addEventListener('DOMContentLoaded', function () {
+        loadAllUsers();
+        startAutoRefresh();
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,227 @@
+[
+  {
+    "id": 1,
+    "timestamp": "2026-08-07 22:47:03",
+    "input": {
+      "leaf_color": "အစိမ်းရင့်",
+      "spot_shape": "အဝိုင်း",
+      "spot_color": "အဖြူဝါ",
+      "leaf_drying": "တစ်ရွက်လုံးခြောက်",
+      "stem_condition": "ပုပ်",
+      "panicle_condition": "ကောင်း",
+      "growth_stage": "အနှံထွက်ချိန်",
+      "weather_condition": "ရေဝပ်",
+      "symptom_description": "အရွက်ထိပ်မှ စ၍ ခြောက်လာသည်"
+    },
+    "prediction": "ဖက်ရွက်ပြောက်ရောဂါ",
+    "cause": "Xanthomonas oryzae ဘက်တီးရီးယားကြောင့် ဖြစ်ပွားသည်",
+    "management": "ဘက်တီးရီးယားသတ်ဆေး (Copper oxychloride) ပက်ဖျန်းပါ။ ရေမဝပ်အောင် စီမံပါ။ ခံနိုင်ရည်ရှိသောမျိုးများ စိုက်ပျိုးပါ။"
+  },
+  {
+    "id": 2,
+    "timestamp": "2026-08-07 22:52:42",
+    "input": {
+      "leaf_color": "မီးခိုး",
+      "spot_shape": "ဗိုင်းလိပ်တန်းပုံ",
+      "spot_color": "မီးခိုး",
+      "leaf_drying": "တစ်ရွက်လုံးခြောက်",
+      "stem_condition": "ညိုမဲ",
+      "panicle_condition": "မဖြစ်ထွန်း",
+      "growth_stage": "အနှံထွက်ချိန်",
+      "weather_condition": "နှင်းကျ",
+      "symptom_description": "အပင်ရုတ်တရက် ညှိုးကျလာသည်"
+    },
+    "prediction": "ရွက်ခြောက်ရောဂါ",
+    "cause": "Pyricularia grisea မှိုကြောင့် ဖြစ်ပွားသည်",
+    "management": "မှိုသတ်ဆေး (Tricyclazole သို့မဟုတ် Isoprothiolane) ပက်ဖျန်းပါ။ ရောဂါကျပင် အကြွင်းအကျန်များ ဖယ်ရှားပါ။ ခံနိုင်ရည်ရှိသောမျိုးများ စိုက်ပျိုးပါ။"
+  },
+  {
+    "id": 3,
+    "timestamp": "2026-08-09 01:47:49",
+    "input": {
+      "leaf_color": "အဝါ",
+      "spot_shape": "မရှိ",
+      "spot_color": "မရှိ",
+      "leaf_drying": "တစ်ပင်လုံးခြောက်",
+      "stem_condition": "ပုပ်",
+      "panicle_condition": "လုံးဝခြောက်",
+      "growth_stage": "ပွားများချိန်",
+      "weather_condition": "စွတ်စို",
+      "symptom_description": "အနှံများ မဖြစ်ထွန်းဘဲ ခြောက်သွားသည်"
+    },
+    "prediction": "စပါးကြက်သွန်မြိတ်ပိုး",
+    "cause": "စပါးကြက်သွန်မြိတ်ပိုး (Rice Gall Midge) ဖျက်ပိုးကြောင့်ဖြစ်ပွားသည်",
+    "management": "Acephate/Cartap hydrochloride/Dimethoate ပိုးသတ်ဆေးပက်ဖျန်းပါ။ တစ်ကွင်းတစ်စပ်တည်း အပြီးစိုက်ပါ။ ပေါင်းမြက်ရှင်းလင်းပါ။"
+  },
+  {
+    "id": "27e1aece",
+    "timestamp": "2026-08-11 11:57:47",
+    "input": {
+      "leaf_color": "အစိမ်းရင့်",
+      "spot_shape": "လွန်းပုံ",
+      "spot_color": "အနက်",
+      "leaf_drying": "မီးလောင်သကဲ့သို့",
+      "stem_condition": "ရောင်ရမ်း",
+      "panicle_condition": "ဖြူဖွေးထောင်မတ်",
+      "growth_stage": "အနှံထွက်ချိန်",
+      "weather_condition": "လေထန်",
+      "symptom_description": "စိမ်းဝါဖျော့ရောင် ပြွန်ပုံပုလုံးရည်များတွေ့ရသည်"
+    },
+    "prediction": "စပါးဂုတ်ကျိုးရောဂါ",
+    "confidence": 60.2,
+    "cause": "မှိုရောဂါ (Fusarium moniliforme) ကြောင့်ဖြစ်ပွားသည်",
+    "management": "မှိုသတ်ဆေး (Isoprothiolane/Tricyclazole) ပက်ဖျန်းပါ။ ရောဂါရပင်ကြွင်းများ မီးရှို့ဖျက်ဆီးပါ။ ပိုတက်ရှ်မြေသြဇာထည့်ပါ။"
+  },
+  {
+    "id": "a0b31fbf",
+    "timestamp": "2026-08-11 12:01:04",
+    "input": {
+      "leaf_color": "အဝါ",
+      "spot_shape": "မရှိ",
+      "spot_color": "မရှိ",
+      "leaf_drying": "မီးလောင်သကဲ့သို့",
+      "stem_condition": "အားနည်း",
+      "panicle_condition": "လုံးဝခြောက်",
+      "growth_stage": "ပွားများချိန်",
+      "weather_condition": "ပူအိုက်စွတ်စို",
+      "symptom_description": "မီးလောင်ထားသကဲ့သို့ ဖြုတ်လောင်ရောဂါ (Hopper burn) တွေ့ရသည်"
+    },
+    "prediction": "စပါးဖြုတ်ပိုး",
+    "confidence": 64.3,
+    "cause": "စပါးဖြုတ်ပိုး (Rice Planthopper) ဖျက်ပိုးကြောင့်ဖြစ်ပွားသည်",
+    "management": "Dimethoate/Cartap hydrochloride/Acephate/Acetamiprid ပိုးသတ်ဆေး အပင်ခြေရောက်အောင်ပက်ဖျန်းပါ။ ရေထုတ်ပါ။ ပိုတက်မြေသြဇာထည့်ပါ။ ကန်သင်းပေါ်ပန်းပင်စိုက်ပါ။"
+  },
+  {
+    "id": "e69d4b7e",
+    "timestamp": "2026-08-11 12:05:06",
+    "input": {
+      "leaf_color": "အညို",
+      "spot_shape": "လိပ်",
+      "spot_color": "အနက်",
+      "leaf_drying": "မီးလောင်သကဲ့သို့",
+      "stem_condition": "ဖုလုံး",
+      "panicle_condition": "လုံးဝခြောက်",
+      "growth_stage": "ဖုံးတုံးလုံးတုံးချိန်",
+      "weather_condition": "ရေဝပ်",
+      "symptom_description": "စပါးပင်အလယ်ရှိ ခေါင်ညွှန့်များ ဝါခြောက်ခြင်းဖြစ်ပေါ်သည်"
+    },
+    "prediction": "စပါးရွက်ဖုံးပုပ်ရောဂါ",
+    "confidence": 23.7,
+    "cause": "မှိုရောဂါ (Sarocladium oryzae) ကြောင့်ဖြစ်ပွားသည်",
+    "management": "မှိုသတ်ဆေး (Propiconazole/Chlorothalonil) ပက်ဖျန်းပါ။ ရောဂါကင်းမျိုးစေ့သုံးပါ။ နိုက်ထရိုဂျင်လွန်ကဲစွာမသုံးပါနှင့်။"
+  },
+  {
+    "id": "5d7f5777",
+    "timestamp": "2026-08-11 12:34:39",
+    "input": {
+      "leaf_color": "အစိမ်းရင့်",
+      "spot_shape": "လုံးရှည်ပုံ",
+      "spot_color": "အညိုရင့်",
+      "leaf_drying": "မီးလောင်သကဲ့သို့",
+      "stem_condition": "အနည်းငယ်အားနည်း",
+      "panicle_condition": "မဖြစ်ထွန်း",
+      "growth_stage": "ရင့်မှည့်ချိန်",
+      "weather_condition": "လေထန်",
+      "symptom_description": "စပါးများကွက်၍ဖြူနေသည်ကိုတွေ့ရသည်"
+    },
+    "prediction": "စပါးဂုတ်ကျိုးရောဂါ",
+    "confidence": 39.6,
+    "cause": "မှိုရောဂါ (Fusarium moniliforme) ကြောင့်ဖြစ်ပွားသည်",
+    "management": "မှိုသတ်ဆေး (Isoprothiolane/Tricyclazole) ပက်ဖျန်းပါ။ ရောဂါရပင်ကြွင်းများ မီးရှို့ဖျက်ဆီးပါ။ ပိုတက်ရှ်မြေသြဇာထည့်ပါ။"
+  },
+  {
+    "id": "117eb9d5",
+    "timestamp": "2026-08-11 12:40:21",
+    "input": {
+      "leaf_color": "အဝါ",
+      "spot_shape": "မရှိ",
+      "spot_color": "မရှိ",
+      "leaf_drying": "မီးလောင်သကဲ့သို့",
+      "stem_condition": "အားနည်း",
+      "panicle_condition": "လုံးဝခြောက်",
+      "growth_stage": "ပွားများချိန်",
+      "weather_condition": "ပူအိုက်စွတ်စို",
+      "symptom_description": "မီးလောင်ထားသကဲ့သို့ ဖြုတ်လောင်ရောဂါ (Hopper burn) တွေ့ရသည်"
+    },
+    "prediction": "စပါးဖြုတ်ပိုး",
+    "confidence": 64.3,
+    "cause": "စပါးဖြုတ်ပိုး (Rice Planthopper) ဖျက်ပိုးကြောင့်ဖြစ်ပွားသည်",
+    "management": "Dimethoate/Cartap hydrochloride/Acephate/Acetamiprid ပိုးသတ်ဆေး အပင်ခြေရောက်အောင်ပက်ဖျန်းပါ။ ရေထုတ်ပါ။ ပိုတက်မြေသြဇာထည့်ပါ။ ကန်သင်းပေါ်ပန်းပင်စိုက်ပါ။"
+  },
+  {
+    "id": "106ad9ad",
+    "timestamp": "2026-08-11 14:15:42",
+    "input": {
+      "leaf_color": "အညို",
+      "spot_shape": "လုံးရှည်ပုံ",
+      "spot_color": "အညိုဖျော့",
+      "leaf_drying": "မီးလောင်သကဲ့သို့",
+      "stem_condition": "ရောင်ရမ်း",
+      "panicle_condition": "မဖြစ်ထွန်း",
+      "growth_stage": "ရင့်မှည့်ချိန်",
+      "weather_condition": "မိုး",
+      "symptom_description": "အရွက်များအရောင်ပြောင်းသွားသည်"
+    },
+    "prediction": "စပါးရွက်ဖုံးပုပ်ရောဂါ",
+    "confidence": 42.2,
+    "cause": "မှိုရောဂါ (Sarocladium oryzae) ကြောင့်ဖြစ်ပွားသည်",
+    "management": "မှိုသတ်ဆေး (Propiconazole/Chlorothalonil) ပက်ဖျန်းပါ။ ရောဂါကင်းမျိုးစေ့သုံးပါ။ နိုက်ထရိုဂျင်လွန်ကဲစွာမသုံးပါနှင့်။"
+  },
+  {
+    "id": "8f2ff78b",
+    "timestamp": "2026-08-11 14:25:28",
+    "input": {
+      "leaf_color": "စိမ်းဝါဖျော့",
+      "spot_shape": "ဖုလုံး",
+      "spot_color": "အနက်",
+      "leaf_drying": "တစ်ပင်လုံးခြောက်",
+      "stem_condition": "အားနည်း",
+      "panicle_condition": "အစေ့မတည်",
+      "growth_stage": "ရင့်မှည့်ချိန်",
+      "weather_condition": "ရေဝပ်",
+      "symptom_description": "အရွက်များအရောင်ပြောင်းသွားသည်"
+    },
+    "prediction": "ရွက်လိပ်ရွက်ခေါက်ပိုး",
+    "confidence": 28.0,
+    "cause": "ရွက်လိပ်ရွက်ခေါက်ပိုး (Rice Leaf Folder) ဖျက်ပိုးကြောင့်ဖြစ်ပွားသည်",
+    "management": "Chlorpyrifos/Cartap hydrochloride/Lambda-Cyhalothrin ပိုးသတ်ဆေးပက်ဖျန်းပါ။ ပေါင်းမြက်များရှင်းလင်းပါ။ မိတ်ဆွေပိုးများထိန်းသိမ်းပါ။"
+  },
+  {
+    "id": "dfd5cc0a",
+    "timestamp": "2026-08-11 14:28:21",
+    "input": {
+      "leaf_color": "စိမ်းဝါဖျော့",
+      "spot_shape": "မမှန်",
+      "spot_color": "အညို",
+      "leaf_drying": "တစ်ပင်လုံးခြောက်",
+      "stem_condition": "အားနည်း",
+      "panicle_condition": "လုံးဝခြောက်",
+      "growth_stage": "ပျိုးပင်",
+      "weather_condition": "ပူအိုက်စွတ်စို",
+      "symptom_description": "စပါးများကွက်၍ဖြူနေသည်ကိုတွေ့ရသည်"
+    },
+    "prediction": "စပါးဖြုတ်ပိုး",
+    "confidence": 26.7,
+    "cause": "စပါးဖြုတ်ပိုး (Rice Planthopper) ဖျက်ပိုးကြောင့်ဖြစ်ပွားသည်",
+    "management": "Dimethoate/Cartap hydrochloride/Acephate/Acetamiprid ပိုးသတ်ဆေး အပင်ခြေရောက်အောင်ပက်ဖျန်းပါ။ ရေထုတ်ပါ။ ပိုတက်မြေသြဇာထည့်ပါ။ ကန်သင်းပေါ်ပန်းပင်စိုက်ပါ။"
+  },
+  {
+    "id": "cd3043b1",
+    "timestamp": "2026-08-11 14:29:37",
+    "input": {
+      "leaf_color": "အညို",
+      "spot_shape": "မမှန်",
+      "spot_color": "အညို",
+      "leaf_drying": "တစ်ပင်လုံးခြောက်",
+      "stem_condition": "အားနည်း",
+      "panicle_condition": "လုံးဝခြောက်",
+      "growth_stage": "ရင့်မှည့်ချိန်",
+      "weather_condition": "ပူအိုက်စွတ်စို",
+      "symptom_description": "စပါးများကွက်၍ဖြူနေသည်ကိုတွေ့ရသည်"
+    },
+    "prediction": "အဝါရောင်ဆစ်ပိုး",
+    "confidence": 52.3,
+    "cause": "အဝါရောင်ဆစ်ပိုး (Yellow Stem Borer) ဖျက်ပိုးကြောင့်ဖြစ်ပွားသည်",
+    "management": "Cartap hydrochloride/Acephate ပိုးသတ်ဆေးပက်ဖျန်းပါ။ ကန်သင်းပေါ်တွင် ပန်းပင်များစိုက်ပါ။ မီးထောင်ချောက်ထွန်းပါ။ ရိတ်သိမ်းပြီး ရိုးပြတ်များမီးရှို့ပါ။"
+  }
+]

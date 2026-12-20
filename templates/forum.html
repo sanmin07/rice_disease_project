@@ -1,0 +1,1860 @@
+{% extends "base.html" %}
+
+{% block title %}အသိုင်းအဝိုင်း ဆွေးနွေးခန်း - စပါးစိုက်ပျိုးရေး AI{% endblock %}
+
+{% block content %}
+
+<style>
+    .forum-wrapper {
+        padding: 30px 0;
+    }
+
+    .forum-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .forum-header h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #0f3b0f;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .forum-header h1 i {
+        color: #10b981;
+    }
+
+    .btn-create-post {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1rem;
+    }
+
+    .btn-create-post:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+    }
+
+    .login-required-banner {
+        background: #fef3c7;
+        border: 1px solid #f59e0b;
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .login-required-banner p {
+        margin: 0;
+        color: #92400e;
+        font-weight: 500;
+    }
+
+    .login-required-banner a {
+        color: #10b981;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .login-required-banner a:hover {
+        text-decoration: underline;
+    }
+
+    /* ===== SORTING OPTIONS ===== */
+    .forum-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+        background: #f8fafc;
+        padding: 12px 20px;
+        border-radius: 14px;
+        border: 1px solid #e8f0e8;
+    }
+
+    .forum-controls label {
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .forum-controls select {
+        padding: 8px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        background: white;
+        color: #0f172a;
+        cursor: pointer;
+        transition: 0.3s;
+        font-weight: 500;
+        min-width: 160px;
+    }
+
+    .forum-controls select:focus {
+        border-color: #10b981;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    .forum-controls .posts-count {
+        margin-left: auto;
+        font-size: 0.85rem;
+        color: #94a3b8;
+    }
+
+    /* ===== SEE MORE BUTTON ===== */
+    .see-more-container {
+        text-align: center;
+        margin-top: 20px;
+        padding: 10px 0;
+    }
+
+    .see-more-btn {
+        background: #f1f5f9;
+        border: 2px solid #e2e8f0;
+        padding: 12px 40px;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: #0f172a;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .see-more-btn:hover {
+        background: #e2e8f0;
+        border-color: #10b981;
+        transform: translateY(-2px);
+    }
+
+    .see-more-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .see-more-btn i {
+        transition: 0.3s;
+    }
+
+    .see-more-btn:hover i {
+        transform: translateY(2px);
+    }
+
+    .post-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e8f0e8;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .post-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        border-color: #10b981;
+    }
+
+    .post-card.hidden-post {
+        display: none;
+    }
+
+    .post-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .post-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #10b981, #34d399);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .post-user {
+        font-weight: 600;
+        color: #0f172a;
+        font-size: 0.95rem;
+    }
+
+    .post-time {
+        font-size: 0.75rem;
+        color: #94a3b8;
+        margin-left: auto;
+        cursor: default;
+    }
+
+    .post-content {
+        font-size: 0.95rem;
+        color: #475569;
+        line-height: 1.7;
+        margin-bottom: 12px;
+        word-wrap: break-word;
+        white-space: pre-wrap;
+    }
+
+    .post-image {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 12px;
+        margin: 10px 0;
+        object-fit: cover;
+        cursor: pointer;
+    }
+
+    .post-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding-top: 12px;
+        border-top: 1px solid #f1f5f9;
+        flex-wrap: wrap;
+    }
+
+    .post-actions button {
+        background: none;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.85rem;
+        color: #64748b;
+        cursor: pointer;
+        transition: 0.2s;
+        padding: 4px 8px;
+        border-radius: 20px;
+    }
+
+    .post-actions button:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    .post-actions .like-btn.liked {
+        color: #e11d48;
+    }
+
+    .post-actions .like-btn.liked i {
+        font-weight: 900;
+    }
+
+    .post-actions .comment-btn {
+        color: #3b82f6;
+    }
+
+    .post-actions .comment-btn:hover {
+        background: #dbeafe;
+    }
+
+    .post-actions .action-disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .post-actions .action-disabled:hover {
+        background: none;
+        color: #64748b;
+    }
+
+    .post-actions .delete-btn {
+        color: #ef4444;
+    }
+
+    .post-actions .delete-btn:hover {
+        background: #fee2e2;
+    }
+
+    .comments-section {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .comment-item {
+        display: flex;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f8fafc;
+        margin-left: 0;
+        position: relative;
+    }
+
+    .comment-item.reply {
+        margin-left: 40px;
+        border-left: 3px solid #10b981;
+        padding-left: 16px;
+    }
+
+    .comment-item:last-child {
+        border-bottom: none;
+    }
+
+    .comment-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 0.8rem;
+        flex-shrink: 0;
+    }
+
+    .comment-content {
+        flex: 1;
+    }
+
+    .comment-user {
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #0f172a;
+    }
+
+    .comment-user .reply-to {
+        font-weight: 400;
+        color: #94a3b8;
+        font-size: 0.75rem;
+    }
+
+    .comment-text {
+        font-size: 0.9rem;
+        color: #475569;
+        margin: 2px 0;
+        white-space: pre-wrap;
+    }
+
+    .comment-time {
+        font-size: 0.7rem;
+        color: #94a3b8;
+    }
+
+    .comment-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 4px;
+        flex-wrap: wrap;
+    }
+
+    .comment-actions button {
+        background: none;
+        border: none;
+        font-size: 0.75rem;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: 0.2s;
+        padding: 2px 6px;
+        border-radius: 12px;
+    }
+
+    .comment-actions button:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+
+    .comment-actions .like-btn.liked {
+        color: #e11d48;
+    }
+
+    .comment-actions .delete-btn {
+        color: #ef4444;
+    }
+
+    .comment-actions .delete-btn:hover {
+        background: #fee2e2;
+    }
+
+    .comment-input-area {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+        align-items: flex-start;
+    }
+
+    .comment-input-area textarea {
+        flex: 1;
+        padding: 10px 14px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        resize: vertical;
+        min-height: 50px;
+        font-family: inherit;
+        transition: 0.3s;
+    }
+
+    .comment-input-area textarea:focus {
+        border-color: #10b981;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    .comment-input-area button {
+        padding: 10px 20px;
+        background: #10b981;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        height: 50px;
+    }
+
+    .comment-input-area button:hover {
+        background: #059669;
+    }
+
+    .comment-input-area button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .reply-input-area {
+        display: none;
+        margin-top: 8px;
+        margin-left: 42px;
+    }
+
+    .reply-input-area.active {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+    }
+
+    .reply-input-area textarea {
+        flex: 1;
+        padding: 8px 12px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        resize: vertical;
+        min-height: 40px;
+        font-family: inherit;
+        transition: 0.3s;
+    }
+
+    .reply-input-area textarea:focus {
+        border-color: #10b981;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    .reply-input-area button {
+        padding: 8px 16px;
+        background: #10b981;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        height: 40px;
+        font-size: 0.85rem;
+    }
+
+    .reply-input-area button:hover {
+        background: #059669;
+    }
+
+    .reply-input-area button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .comment-image {
+        max-width: 100%;
+        max-height: 150px;
+        border-radius: 8px;
+        margin-top: 4px;
+    }
+
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        max-width: 600px;
+        width: 100%;
+        padding: 30px 35px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        animation: slideUp 0.3s ease;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .modal-header h2 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .modal-header .close-modal {
+        background: none;
+        border: none;
+        font-size: 1.6rem;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: 0.2s;
+        padding: 0 8px;
+    }
+
+    .modal-header .close-modal:hover {
+        color: #0f172a;
+        transform: rotate(90deg);
+    }
+
+    .modal-content .form-group {
+        margin-bottom: 16px;
+    }
+
+    .modal-content .form-group label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #0f172a;
+        margin-bottom: 4px;
+    }
+
+    .modal-content .form-group textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        transition: 0.3s;
+        font-family: inherit;
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .modal-content .form-group textarea:focus {
+        border-color: #10b981;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+    }
+
+    .image-upload-area {
+        border: 2px dashed #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .image-upload-area:hover {
+        border-color: #10b981;
+        background: #f0fdf4;
+    }
+
+    .image-upload-area img {
+        max-width: 100%;
+        max-height: 200px;
+        border-radius: 8px;
+        margin-top: 10px;
+    }
+
+    .image-upload-area .upload-placeholder {
+        color: #94a3b8;
+    }
+
+    .image-upload-area .upload-placeholder i {
+        font-size: 2rem;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .image-upload-area .remove-image {
+        display: none;
+        margin-top: 10px;
+        padding: 6px 16px;
+        background: #ef4444;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.85rem;
+    }
+
+    .image-upload-area .remove-image:hover {
+        background: #dc2626;
+    }
+
+    .image-upload-area.has-image .remove-image {
+        display: inline-block;
+    }
+
+    .modal-content .btn-submit {
+        width: 100%;
+        padding: 12px;
+        background: #10b981;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 8px;
+    }
+
+    .modal-content .btn-submit:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+    }
+
+    .modal-content .btn-submit:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #d1d5db;
+        margin-bottom: 15px;
+    }
+
+    .empty-state h3 {
+        font-size: 1.5rem;
+        color: #0f172a;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        color: #64748b;
+        max-width: 400px;
+        margin: 0 auto 20px;
+    }
+
+    /* ===== MODERN DELETE POPUP ===== */
+    .delete-popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(8px);
+        z-index: 10000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .delete-popup-overlay.active {
+        display: flex;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .delete-popup {
+        background: white;
+        border-radius: 24px;
+        max-width: 420px;
+        width: 100%;
+        padding: 32px 36px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        text-align: center;
+        animation: slideUp 0.3s ease;
+    }
+
+    .delete-popup .icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: #fee2e2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        font-size: 2rem;
+        color: #dc2626;
+    }
+
+    .delete-popup h3 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 8px;
+    }
+
+    .delete-popup p {
+        font-size: 0.95rem;
+        color: #64748b;
+        margin: 0 0 24px;
+        line-height: 1.5;
+    }
+
+    .delete-popup .buttons {
+        display: flex;
+        gap: 12px;
+    }
+
+    .delete-popup .buttons button {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .delete-popup .buttons .btn-cancel {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .delete-popup .buttons .btn-cancel:hover {
+        background: #e2e8f0;
+    }
+
+    .delete-popup .buttons .btn-delete {
+        background: #dc2626;
+        color: white;
+    }
+
+    .delete-popup .buttons .btn-delete:hover {
+        background: #b91c1c;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3);
+    }
+
+    .delete-popup .buttons .btn-delete:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    @media (max-width: 768px) {
+        .forum-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .forum-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .btn-create-post {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .forum-controls {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .forum-controls .posts-count {
+            margin-left: 0;
+            text-align: center;
+        }
+
+        .post-card {
+            padding: 16px;
+        }
+
+        .modal-content {
+            padding: 20px;
+        }
+
+        .comment-input-area {
+            flex-direction: column;
+        }
+
+        .comment-input-area button {
+            height: auto;
+            padding: 10px;
+        }
+
+        .reply-input-area {
+            flex-direction: column;
+            margin-left: 0;
+        }
+
+        .reply-input-area button {
+            height: auto;
+            padding: 8px 16px;
+        }
+
+        .comment-item.reply {
+            margin-left: 20px;
+            padding-left: 12px;
+        }
+
+        .delete-popup {
+            padding: 24px;
+        }
+
+        .delete-popup .buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="forum-wrapper">
+    <div class="forum-header">
+        <h1>
+            <i class="fas fa-users"></i>
+            အသိုင်းအဝိုင်း ဆွေးနွေးခန်း
+        </h1>
+        {% if session.user_id %}
+        <button class="btn-create-post" onclick="openCreatePost()">
+            <i class="fas fa-plus"></i> အကြောင်းအရာအသစ်
+        </button>
+        {% endif %}
+    </div>
+
+    {% if not session.user_id %}
+    <div class="login-required-banner">
+        <p><i class="fas fa-info-circle"></i> မှတ်ချက်ရေးရန်၊ အကြောင်းအရာအသစ်ဖန်တီးရန်နှင့် Like ပြုလုပ်ရန် ကျေးဇူးပြု၍ <a href="{{ url_for('login') }}">ဝင်ရောက်ပါ</a>။</p>
+        <a href="{{ url_for('register') }}" class="btn-create-post" style="text-decoration:none;padding:8px 20px;font-size:0.85rem;">
+            <i class="fas fa-user-plus"></i> အကောင့်ဖွင့်ရန်
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- ===== SORTING CONTROLS ===== -->
+    <div class="forum-controls">
+        <label for="sortSelect">
+            <i class="fas fa-sort"></i> စီရန်:
+        </label>
+        <select id="sortSelect">
+            <option value="recent">အသစ်ဆုံး (Most Recent)</option>
+            <option value="oldest">အဟောင်းဆုံး (Oldest)</option>
+            <option value="liked">အကြိုက်ဆုံး (Most Liked)</option>
+            <option value="commented">မှတ်ချက်အများဆုံး (Most Commented)</option>
+        </select>
+        <span class="posts-count" id="postsCount">စုစုပေါင်း 0 ခု</span>
+    </div>
+
+    <div id="postsContainer">
+        <!-- Posts will be loaded here -->
+    </div>
+
+    <!-- ===== SEE MORE BUTTON ===== -->
+    <div class="see-more-container" id="seeMoreContainer" style="display:none;">
+        <button class="see-more-btn" id="seeMoreBtn" onclick="loadMorePosts()">
+            <i class="fas fa-chevron-down"></i> နောက်ထပ်ကြည့်ရန် (See More)
+        </button>
+    </div>
+</div>
+
+<!-- ===== CREATE POST MODAL ===== -->
+<div class="modal-overlay" id="createPostModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>📝 အကြောင်းအရာအသစ် ဖန်တီးရန်</h2>
+            <button class="close-modal" onclick="closeCreatePost()">&times;</button>
+        </div>
+        <form id="createPostForm">
+            <div class="form-group">
+                <label for="postContent"><i class="fas fa-align-left"></i> အကြောင်းအရာ</label>
+                <textarea id="postContent" placeholder="သင့်အကြောင်းအရာကို ရေးပါ..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-image"></i> ဓာတ်ပုံ တင်ရန် (ရွေးချယ်နိုင်သည်)</label>
+                <div class="image-upload-area" id="imageUploadArea" onclick="document.getElementById('imageInput').click()">
+                    <input type="file" id="imageInput" accept="image/*" style="display:none;">
+                    <div class="upload-placeholder" id="uploadPlaceholder">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>ဓာတ်ပုံတင်ရန် နှိပ်ပါ</p>
+                        <span style="font-size:0.8rem;color:#94a3b8;">PNG, JPG, GIF, WebP (Max 16MB)</span>
+                    </div>
+                    <img id="imagePreview" style="display:none;max-width:100%;max-height:200px;border-radius:8px;margin-top:10px;">
+                    <button type="button" class="remove-image" onclick="removeImage(event)">✕ ဖယ်ရှားရန်</button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">📤 တင်မည်</button>
+        </form>
+    </div>
+</div>
+
+<!-- ===== VIEW POST MODAL ===== -->
+<div class="modal-overlay" id="viewPostModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="viewPostTitle">အကြောင်းအရာ</h2>
+            <button class="close-modal" onclick="closeViewPost()">&times;</button>
+        </div>
+        <div id="viewPostContent">
+            <!-- Post content will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODERN DELETE POPUP ===== -->
+<div class="delete-popup-overlay" id="deletePopup">
+    <div class="delete-popup">
+        <div class="icon">
+            <i class="fas fa-trash"></i>
+        </div>
+        <h3>ဖျက်ပစ်မည်</h3>
+        <p id="deleteMessage">ဤအကြောင်းအရာကို ဖျက်ပစ်မည်။ သေချာပါသလား။</p>
+        <div class="buttons">
+            <button class="btn-cancel" onclick="closeDeletePopup()">မလုပ်တော့ပါ</button>
+            <button class="btn-delete" id="confirmDeleteBtn" onclick="confirmDelete()">ဖျက်မည်</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== CHECK IF USER IS LOGGED IN =====
+    var isLoggedIn = {{ 'true' if session.user_id else 'false' }};
+    var currentUserId = {{ session.user_id if session.user_id else 'null' }};
+
+    // ===== GLOBAL VARIABLES FOR PAGINATION =====
+    var allPosts = [];
+    var displayedCount = 0;
+    var postsPerPage = 7;
+
+    // ===== DELETE POPUP =====
+    var deleteTarget = null;
+    var deleteType = null; // 'post' or 'comment'
+
+    function showDeletePopup(targetId, type, message) {
+        deleteTarget = targetId;
+        deleteType = type;
+        document.getElementById('deleteMessage').textContent = message || 'ဤအကြောင်းအရာကို ဖျက်ပစ်မည်။ သေချာပါသလား။';
+        document.getElementById('deletePopup').classList.add('active');
+    }
+
+    function closeDeletePopup() {
+        document.getElementById('deletePopup').classList.remove('active');
+        deleteTarget = null;
+        deleteType = null;
+    }
+
+    function confirmDelete() {
+        var btn = document.getElementById('confirmDeleteBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ ဖျက်နေပါသည်...';
+
+        if (deleteType === 'post') {
+            deletePostConfirmed(deleteTarget, btn);
+        } else if (deleteType === 'comment') {
+            deleteCommentConfirmed(deleteTarget, btn);
+        }
+    }
+
+    function deletePostConfirmed(postId, btn) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('DELETE', '/api/forum/posts/' + postId, true);
+        xhr.onload = function () {
+            btn.disabled = false;
+            btn.textContent = 'ဖျက်မည်';
+            closeDeletePopup();
+            if (xhr.status === 200) {
+                var postElement = document.getElementById('post-' + postId);
+                if (postElement) {
+                    postElement.remove();
+                }
+                showSuccessToast('အကြောင်းအရာ အောင်မြင်စွာ ဖျက်ပြီးပါပြီ။');
+                setTimeout(loadPosts, 500);
+            } else {
+                showErrorToast('အကြောင်းအရာ ဖျက်ရာတွင် အဆင်မပြေပါ။');
+            }
+        };
+        xhr.onerror = function () {
+            btn.disabled = false;
+            btn.textContent = 'ဖျက်မည်';
+            closeDeletePopup();
+            showErrorToast('ဆာဗာသို့ ချိတ်ဆက်ရာတွင် အဆင်မပြေပါ။');
+        };
+        xhr.send();
+    }
+
+    function deleteCommentConfirmed(commentId, btn) {
+        var commentEl = document.getElementById('comment-' + commentId);
+        var postId = commentEl ? commentEl.dataset.postId : null;
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('DELETE', '/api/forum/comments/' + commentId, true);
+        xhr.onload = function () {
+            btn.disabled = false;
+            btn.textContent = 'ဖျက်မည်';
+            closeDeletePopup();
+            if (xhr.status === 200) {
+                if (postId) {
+                    loadComments(postId);
+                    var countSpan = document.querySelector('#post-' + postId + ' .comment-btn span');
+                    if (countSpan) {
+                        countSpan.textContent = Math.max(0, parseInt(countSpan.textContent) - 1);
+                    }
+                }
+                showSuccessToast('မှတ်ချက် အောင်မြင်စွာ ဖျက်ပြီးပါပြီ။');
+            } else {
+                showErrorToast('မှတ်ချက် ဖျက်ရာတွင် အဆင်မပြေပါ။');
+            }
+        };
+        xhr.onerror = function () {
+            btn.disabled = false;
+            btn.textContent = 'ဖျက်မည်';
+            closeDeletePopup();
+            showErrorToast('ဆာဗာသို့ ချိတ်ဆက်ရာတွင် အဆင်မပြေပါ။');
+        };
+        xhr.send();
+    }
+
+    // ===== TOAST NOTIFICATIONS =====
+    function showSuccessToast(message) {
+        showToast(message, 'success');
+    }
+
+    function showErrorToast(message) {
+        showToast(message, 'error');
+    }
+
+    function showToast(message, type) {
+        var existing = document.querySelector('.custom-toast');
+        if (existing) existing.remove();
+
+        var toast = document.createElement('div');
+        toast.className = 'custom-toast';
+        toast.style.cssText = `
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 16px 32px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            z-index: 99999;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            background: ${type === 'success' ? '#10b981' : '#dc2626'};
+            max-width: 90%;
+            text-align: center;
+        `;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+
+        setTimeout(function() {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.5s ease';
+            setTimeout(function() {
+                if (toast.parentNode) toast.remove();
+            }, 500);
+        }, 3000);
+    }
+
+    // ===== TIME AGO =====
+    function updateAllTimes() {
+        document.querySelectorAll('.time-ago').forEach(function(el) {
+            var dateStr = el.getAttribute('data-time');
+            if (dateStr) {
+                el.textContent = getTimeAgo(dateStr);
+            }
+        });
+    }
+
+    function getTimeAgo(dateString) {
+        var now = new Date();
+        var past = new Date(dateString);
+        var diffMs = now - past;
+        var diffSecs = Math.floor(diffMs / 1000);
+        var diffMins = Math.floor(diffSecs / 60);
+        var diffHours = Math.floor(diffMins / 60);
+        var diffDays = Math.floor(diffHours / 24);
+        var diffWeeks = Math.floor(diffDays / 7);
+        var diffMonths = Math.floor(diffDays / 30);
+        var diffYears = Math.floor(diffDays / 365);
+
+        if (diffSecs < 5) return 'ယခုလေးတင်';
+        if (diffSecs < 60) return diffSecs + ' စက္ကန့်အကြာ';
+        
+        if (diffMins < 2) return '1 မိနစ်အကြာ';
+        if (diffMins < 60) return diffMins + ' မိနစ်အကြာ';
+        
+        if (diffHours < 2) return '1 နာရီအကြာ';
+        if (diffHours < 24) return diffHours + ' နာရီအကြာ';
+        
+        if (diffDays < 2) return '1 ရက်အကြာ';
+        if (diffDays < 7) return diffDays + ' ရက်အကြာ';
+        
+        if (diffWeeks < 2) return '1 ပတ်အကြာ';
+        if (diffWeeks < 4) return diffWeeks + ' ပတ်အကြာ';
+        
+        if (diffMonths < 2) return '1 လအကြာ';
+        if (diffMonths < 12) return diffMonths + ' လအကြာ';
+        
+        if (diffYears < 2) return '1 နှစ်အကြာ';
+        return diffYears + ' နှစ်အကြာ';
+    }
+
+    setInterval(updateAllTimes, 10000);
+
+    // ===== IMAGE UPLOAD =====
+    function removeImage(e) {
+        e.stopPropagation();
+        document.getElementById('imagePreview').style.display = 'none';
+        document.getElementById('uploadPlaceholder').style.display = 'block';
+        document.getElementById('imageUploadArea').classList.remove('has-image');
+        document.getElementById('imageUploadArea').dataset.imageUrl = '';
+        document.getElementById('imageInput').value = '';
+    }
+
+    document.getElementById('imageInput').addEventListener('change', function(e) {
+        var file = this.files[0];
+        if (!file) return;
+
+        var formData = new FormData();
+        formData.append('image', file);
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/upload', true);
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                var result = JSON.parse(xhr.responseText);
+                if (result.success) {
+                    document.getElementById('imagePreview').src = result.url;
+                    document.getElementById('imagePreview').style.display = 'block';
+                    document.getElementById('uploadPlaceholder').style.display = 'none';
+                    document.getElementById('imageUploadArea').classList.add('has-image');
+                    document.getElementById('imageUploadArea').dataset.imageUrl = result.url;
+                } else {
+                    showErrorToast('ဓာတ်ပုံတင်ရာတွင် အဆင်မပြေပါ။');
+                }
+            } else {
+                showErrorToast('ဓာတ်ပုံတင်ရာတွင် အဆင်မပြေပါ။');
+            }
+        };
+        xhr.onerror = function() {
+            showErrorToast('ဆာဗာသို့ ချိတ်ဆက်ရာတွင် အဆင်မပြေပါ။');
+        };
+        xhr.send(formData);
+    });
+
+    // ===== LOAD POSTS =====
+    function loadPosts() {
+        var container = document.getElementById('postsContainer');
+        container.innerHTML = '<div style="text-align:center;padding:40px;">⏳ ဖတ်ရှုနေပါသည်...</div>';
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/forum/posts', true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                allPosts = JSON.parse(xhr.responseText);
+                // Reset displayed count
+                displayedCount = 0;
+                applySortAndRender();
+            } else {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <h3>အဆင်မပြေပါ</h3>
+                        <p>အကြောင်းအရာများ ဖတ်ရှုရာတွင် အမှားဖြစ်နေပါသည်။</p>
+                    </div>
+                `;
+            }
+        };
+        xhr.onerror = function () {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-wifi"></i>
+                    <h3>ချိတ်ဆက်မှုပြဿနာ</h3>
+                    <p>ကျေးဇူးပြု၍ သင့်အင်တာနက်ချိတ်ဆက်မှုကို စစ်ဆေးပါ။</p>
+                </div>
+            `;
+        };
+        xhr.send();
+    }
+
+    // ===== SORT FUNCTION =====
+    function sortPosts(posts, sortType) {
+        var sorted = [...posts];
+        switch(sortType) {
+            case 'recent':
+                sorted.sort(function(a, b) {
+                    return new Date(b.created_at) - new Date(a.created_at);
+                });
+                break;
+            case 'oldest':
+                sorted.sort(function(a, b) {
+                    return new Date(a.created_at) - new Date(b.created_at);
+                });
+                break;
+            case 'liked':
+                sorted.sort(function(a, b) {
+                    return (b.reaction_count || 0) - (a.reaction_count || 0);
+                });
+                break;
+            case 'commented':
+                sorted.sort(function(a, b) {
+                    return (b.comment_count || 0) - (a.comment_count || 0);
+                });
+                break;
+            default:
+                sorted.sort(function(a, b) {
+                    return new Date(b.created_at) - new Date(a.created_at);
+                });
+        }
+        return sorted;
+    }
+
+    // ===== APPLY SORT AND RENDER =====
+    function applySortAndRender() {
+        var sortType = document.getElementById('sortSelect').value;
+        var sortedPosts = sortPosts(allPosts, sortType);
+        
+        // Update count
+        document.getElementById('postsCount').textContent = 'စုစုပေါင်း ' + sortedPosts.length + ' ခု';
+        
+        // Reset displayed count
+        displayedCount = 0;
+        renderPostsWithPagination(sortedPosts);
+    }
+
+    // ===== RENDER POSTS WITH PAGINATION =====
+    function renderPostsWithPagination(posts) {
+        var container = document.getElementById('postsContainer');
+        var seeMoreContainer = document.getElementById('seeMoreContainer');
+
+        if (!posts || posts.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-comments"></i>
+                    <h3>အကြောင်းအရာ မရှိသေးပါ</h3>
+                    <p>ပထမဆုံး အကြောင်းအရာကို စတင်ဖန်တီးပါ။</p>
+                    ${isLoggedIn ? `<button class="btn-create-post" onclick="openCreatePost()" style="margin:0 auto;">
+                        <i class="fas fa-plus"></i> အကြောင်းအရာအသစ်
+                    </button>` : ''}
+                </div>
+            `;
+            seeMoreContainer.style.display = 'none';
+            return;
+        }
+
+        // Determine how many to show
+        var totalPosts = posts.length;
+        var showCount = Math.min(postsPerPage, totalPosts);
+        var visiblePosts = posts.slice(0, showCount);
+        displayedCount = showCount;
+
+        // Check if we need "See More" button
+        if (totalPosts > postsPerPage) {
+            seeMoreContainer.style.display = 'block';
+        } else {
+            seeMoreContainer.style.display = 'none';
+        }
+
+        var html = '';
+        for (var i = 0; i < visiblePosts.length; i++) {
+            var post = visiblePosts[i];
+            var avatarLetter = (post.full_name || post.username || 'U').charAt(0).toUpperCase();
+            var canInteract = isLoggedIn;
+            var isOwner = currentUserId && post.user_id === currentUserId;
+            var likeBtnClass = canInteract ? 'like-btn' : 'like-btn action-disabled';
+            var commentBtnClass = canInteract ? 'comment-btn' : 'comment-btn action-disabled';
+            var displayContent = post.content || post.title || '';
+
+            html += `
+                <div class="post-card" id="post-${post.id}">
+                    <div class="post-header">
+                        <div class="post-avatar">${avatarLetter}</div>
+                        <div>
+                            <div class="post-user">${post.full_name || post.username || 'အမည်မသိ'}</div>
+                        </div>
+                        <span class="post-time time-ago" data-time="${post.created_at}">${getTimeAgo(post.created_at)}</span>
+                    </div>
+                    <div class="post-content">${displayContent}</div>
+                    ${post.image_url ? `<img src="${post.image_url}" class="post-image" alt="Post image" onclick="window.open('${post.image_url}', '_blank')">` : ''}
+                    <div class="post-actions">
+                        <button class="${likeBtnClass}" onclick="${canInteract ? `toggleLike(${post.id}, null, this)` : ''}">
+                            <i class="far fa-heart"></i>
+                            <span class="like-count">${post.reaction_count || 0}</span>
+                        </button>
+                        <button class="${commentBtnClass}" onclick="${canInteract ? `toggleComments(${post.id})` : ''}">
+                            <i class="far fa-comment"></i>
+                            <span>${post.comment_count || 0}</span>
+                        </button>
+                        <button onclick="viewPost(${post.id})">
+                            <i class="far fa-eye"></i>
+                            <span>${post.views || 0}</span>
+                        </button>
+                        ${isOwner ? `<button class="delete-btn" onclick="showDeletePopup(${post.id}, 'post', 'ဤအကြောင်းအရာကို ဖျက်ပစ်မည်။ သေချာပါသလား။')" title="ဖျက်မည်">
+                            <i class="fas fa-trash"></i>
+                        </button>` : ''}
+                    </div>
+                    <div class="comments-section" id="comments-${post.id}" style="display:none;">
+                        <div id="comments-list-${post.id}"></div>
+                        <div class="comment-input-area">
+                            <textarea id="comment-input-${post.id}" placeholder="မှတ်ချက်ရေးရန်..." ${!canInteract ? 'disabled' : ''}></textarea>
+                            <button onclick="addComment(${post.id}, null)" ${!canInteract ? 'disabled' : ''}>မန့်မယ်</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = html;
+        updateAllTimes();
+    }
+
+    // ===== LOAD MORE POSTS =====
+    function loadMorePosts() {
+        var sortType = document.getElementById('sortSelect').value;
+        var sortedPosts = sortPosts(allPosts, sortType);
+        var totalPosts = sortedPosts.length;
+        var container = document.getElementById('postsContainer');
+        var seeMoreContainer = document.getElementById('seeMoreContainer');
+        var btn = document.getElementById('seeMoreBtn');
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ဖတ်ရှုနေပါသည်...';
+
+        // Calculate next batch
+        var nextCount = Math.min(displayedCount + postsPerPage, totalPosts);
+        var newPosts = sortedPosts.slice(displayedCount, nextCount);
+
+        // Append new posts
+        for (var i = 0; i < newPosts.length; i++) {
+            var post = newPosts[i];
+            var avatarLetter = (post.full_name || post.username || 'U').charAt(0).toUpperCase();
+            var canInteract = isLoggedIn;
+            var isOwner = currentUserId && post.user_id === currentUserId;
+            var likeBtnClass = canInteract ? 'like-btn' : 'like-btn action-disabled';
+            var commentBtnClass = canInteract ? 'comment-btn' : 'comment-btn action-disabled';
+            var displayContent = post.content || post.title || '';
+
+            var html = `
+                <div class="post-card" id="post-${post.id}">
+                    <div class="post-header">
+                        <div class="post-avatar">${avatarLetter}</div>
+                        <div>
+                            <div class="post-user">${post.full_name || post.username || 'အမည်မသိ'}</div>
+                        </div>
+                        <span class="post-time time-ago" data-time="${post.created_at}">${getTimeAgo(post.created_at)}</span>
+                    </div>
+                    <div class="post-content">${displayContent}</div>
+                    ${post.image_url ? `<img src="${post.image_url}" class="post-image" alt="Post image" onclick="window.open('${post.image_url}', '_blank')">` : ''}
+                    <div class="post-actions">
+                        <button class="${likeBtnClass}" onclick="${canInteract ? `toggleLike(${post.id}, null, this)` : ''}">
+                            <i class="far fa-heart"></i>
+                            <span class="like-count">${post.reaction_count || 0}</span>
+                        </button>
+                        <button class="${commentBtnClass}" onclick="${canInteract ? `toggleComments(${post.id})` : ''}">
+                            <i class="far fa-comment"></i>
+                            <span>${post.comment_count || 0}</span>
+                        </button>
+                        <button onclick="viewPost(${post.id})">
+                            <i class="far fa-eye"></i>
+                            <span>${post.views || 0}</span>
+                        </button>
+                        ${isOwner ? `<button class="delete-btn" onclick="showDeletePopup(${post.id}, 'post', 'ဤအကြောင်းအရာကို ဖျက်ပစ်မည်။ သေချာပါသလား။')" title="ဖျက်မည်">
+                            <i class="fas fa-trash"></i>
+                        </button>` : ''}
+                    </div>
+                    <div class="comments-section" id="comments-${post.id}" style="display:none;">
+                        <div id="comments-list-${post.id}"></div>
+                        <div class="comment-input-area">
+                            <textarea id="comment-input-${post.id}" placeholder="မှတ်ချက်ရေးရန်..." ${!canInteract ? 'disabled' : ''}></textarea>
+                            <button onclick="addComment(${post.id}, null)" ${!canInteract ? 'disabled' : ''}>မန့်မယ်</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        }
+
+        displayedCount = nextCount;
+        updateAllTimes();
+
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-chevron-down"></i> နောက်ထပ်ကြည့်ရန် (See More)';
+
+        if (displayedCount >= totalPosts) {
+            seeMoreContainer.style.display = 'none';
+        }
+    }
+
+    // ===== TOGGLE COMMENTS =====
+    function toggleComments(postId) {
+        if (!isLoggedIn) {
+            window.location.href = "{{ url_for('login') }}";
+            return;
+        }
+        var section = document.getElementById('comments-' + postId);
+        if (section.style.display === 'none') {
+            section.style.display = 'block';
+            loadComments(postId);
+        } else {
+            section.style.display = 'none';
+        }
+    }
+
+    // ===== LOAD COMMENTS =====
+    function loadComments(postId) {
+        var container = document.getElementById('comments-list-' + postId);
+        container.innerHTML = '<div style="padding:10px;color:#94a3b8;">⏳ ဖတ်ရှုနေပါသည်...</div>';
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/forum/posts/' + postId + '/comments', true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                var comments = JSON.parse(xhr.responseText);
+                renderComments(postId, comments);
+            } else {
+                container.innerHTML = '<div style="padding:10px;color:#dc2626;">မှတ်ချက်များ ဖတ်ရှုရာတွင် အမှားဖြစ်နေပါသည်။</div>';
+            }
+        };
+        xhr.onerror = function () {
+            container.innerHTML = '<div style="padding:10px;color:#dc2626;">ဆာဗာသို့ ချိတ်ဆက်ရာတွင် အဆင်မပြေပါ။</div>';
+        };
+        xhr.send();
+    }
+
+    // ===== RENDER COMMENTS =====
+    function renderComments(postId, comments) {
+        var container = document.getElementById('comments-list-' + postId);
+        
+        if (!comments || comments.length === 0) {
+            container.innerHTML = '<div style="padding:10px;color:#94a3b8;">မှတ်ချက်မရှိသေးပါ။ ပထမဆုံးမှတ်ချက်ရေးပါ။</div>';
+            return;
+        }
+
+        var html = '';
+        for (var i = 0; i < comments.length; i++) {
+            var comment = comments[i];
+            var avatarLetter = (comment.full_name || comment.username || 'U').charAt(0).toUpperCase();
+            var isReply = comment.parent_id !== null && comment.parent_id !== undefined && comment.parent_id !== 0;
+            var replyClass = isReply ? 'comment-item reply' : 'comment-item';
+            var canInteract = isLoggedIn;
+            var isCommentOwner = currentUserId && comment.user_id === currentUserId;
+            var replyIndicator = isReply ? ` <span class="reply-to">↪ ${comment.reply_to || 'အဖြေ'}</span>` : '';
+            
+            var commentContent = comment.content || '';
+
+            html += `
+                <div class="${replyClass}" id="comment-${comment.id}" data-post-id="${postId}">
+                    <div class="comment-avatar">${avatarLetter}</div>
+                    <div class="comment-content">
+                        <div>
+                            <span class="comment-user">${comment.full_name || comment.username || 'အမည်မသိ'}${replyIndicator}</span>
+                            <span class="comment-time time-ago" data-time="${comment.created_at}">${getTimeAgo(comment.created_at)}</span>
+                        </div>
+                        <div class="comment-text">${commentContent}</div>
+                        ${comment.image_url ? `<img src="${comment.image_url}" class="comment-image">` : ''}
+                        <div class="comment-actions">
+                            <button class="${canInteract ? 'like-btn' : 'action-disabled'}" onclick="${canInteract ? `toggleLike(null, ${comment.id}, this)` : ''}">
+                                <i class="far fa-heart"></i>
+                                <span class="like-count">${comment.reaction_count || 0}</span>
+                            </button>
+                            ${canInteract ? `<button onclick="showReplyInput(${postId}, ${comment.id}, '${comment.full_name || comment.username || 'အမည်မသိ'}')">
+                                <i class="fas fa-reply"></i> ပြန်ကြားရန်
+                            </button>` : ''}
+                            ${isCommentOwner ? `<button class="delete-btn" onclick="showDeletePopup(${comment.id}, 'comment', 'ဤမှတ်ချက်ကို ဖျက်ပစ်မည်။ သေချာပါသလား။')">
+                                <i class="fas fa-trash"></i>
+                            </button>` : ''}
+                        </div>
+                        <div class="reply-input-area" id="reply-input-${comment.id}">
+                            <textarea id="reply-text-${comment.id}" placeholder="ပြန်ကြားရန်..."></textarea>
+                            <button onclick="addComment(${postId}, ${comment.id})">ပြန်မည်</button>
+                            <button onclick="hideReplyInput(${comment.id})" style="background:#94a3b8;height:40px;padding:8px 12px;font-size:0.8rem;">ပယ်ဖျက်</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = html;
+        updateAllTimes();
+    }
+
+    // ===== SHOW REPLY INPUT =====
+    function showReplyInput(postId, commentId, username) {
+        document.querySelectorAll('.reply-input-area.active').forEach(function(el) {
+            el.classList.remove('active');
+        });
+        
+        var replyInput = document.getElementById('reply-input-' + commentId);
+        if (replyInput) {
+            replyInput.classList.toggle('active');
+            var textarea = document.getElementById('reply-text-' + commentId);
+            if (textarea) {
+                textarea.focus();
+                textarea.placeholder = '@' + username + ' ကို ပြန်ကြားရန်...';
+                textarea.dataset.replyTo = username;
+            }
+        }
+    }
+
+    function hideReplyInput(commentId) {
+        var replyInput = document.getElementById('reply-input-' + commentId);
+        if (replyInput) {
+            replyInput.classList.remove('active');
+        }
+    }
+
+    // ===== ADD COMMENT =====
+    function addComment(postId, parentId) {
+        if (!isLoggedIn) {
+            window.location.href = "{{ url_for('login') }}";
+            return;
+        }
+
+        var input, content, replyTo = null;
+        
+        if (parentId) {
+            input = document.getElementById('reply-text-' + parentId);
+            if (!input) return;
+            replyTo = input.dataset.replyTo || null;
+        } else {
+            input = document.getElementById('comment-input-' + postId);
+            if (!input) return;
+        }
+        
+        content = input.value.trim();
+
+        if (!content) {
+            showErrorToast('မှတ်ချက်ရေးရန် လိုအပ်ပါသည်။');
+            return;
+        }
+
+        var data = {
+            post_id: postId,
+            content: content,
+            parent_id: parentId || null,
+            reply_to: replyTo || null
+        };
+
+        var btn = input.nextElementSibling;
+        var originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '⏳';
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/forum/comments', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onload = function () {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            if (xhr.status === 200) {
+                input.value = '';
+                if (parentId) {
+                    hideReplyInput(parentId);
+                }
+                loadComments(postId);
+                var countSpan = document.querySelector('#post-' + postId + ' .comment-btn span');
+                if (countSpan) {
+                    countSpan.textContent = parseInt(countSpan.textContent) + 1;
+                }
+                showSuccessToast('မှတ်ချက် အောင်မြင်စွာ ရေးသားပြီးပါပြီ။');
+            } else {
+                var errorMsg = 'မှတ်ချက်ရေးရာတွင် အဆင်မပြေပါ။ ထပ်မံကြိုးစားပါ။';
+                try {
+                    var result = JSON.parse(xhr.responseText);
+                    if (result.error) errorMsg = result.error;
+                } catch(e) {}
+                showErrorToast(errorMsg);
+            }
+        };
+        xhr.onerror = function () {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            showErrorToast('ဆာဗာသို့ ချိတ်ဆက်ရာတွင် အဆင်မပြေပါ။');
+        };
+        xhr.send(JSON.stringify(data));
+    }
+
+    // ===== TOGGLE LIKE =====
+    function toggleLike(postId, commentId, element) {
+        if (!isLoggedIn) {
+            window.location.href = "{{ url_for('login') }}";
+            return;
+        }
+
+        var data = {
+            reaction_type: 'like'
+        };
+        if (postId) data.post_id = postId;
+        if (commentId) data.comment_id = commentId;
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/forum/reactions', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                var result = JSON.parse(xhr.responseText);
+                var likeCount = element.querySelector('.like-count');
+                var icon = element.querySelector('i');
+
+                if (result.action === 'added') {
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                    element.classList.add('liked');
+                    likeCount.textContent = parseInt(likeCount.textContent) + 1;
+                } else {
+                    icon.classList.remove('fas');
+                    icon.classList.add('far');
+                    element.classList.remove('liked');
+                    likeCount.textContent = parseInt(likeCount.textContent) - 1;
+                }
+            }
+        };
+        xhr.send(JSON.stringify(data));
+    }
+
+    // ===== VIEW POST =====
+    function viewPost(postId) {
+        var modal = document.getElementById('viewPostModal');
+        var content = document.getElementById('viewPostContent');
+        var title = document.getElementById('viewPostTitle');
+
+        content.innerHTML = '<div style="text-align:center;padding:20px;">⏳ ဖတ်ရှုနေပါသည်...</div>';
+        modal.classList.add('active');
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/forum/posts/' + postId, true);
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                var post = JSON.parse(xhr.responseText);
+                title.textContent = 'အကြောင်းအရာ';
+                var timeAgo = getTimeAgo(post.created_at);
+                var avatarLetter = (post.full_name || post.username || 'U').charAt(0).toUpperCase();
+
+                var displayContent = post.content || post.title || '';
+
+                content.innerHTML = `
+                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                        <div class="post-avatar" style="width:40px;height:40px;font-size:0.9rem;">${avatarLetter}</div>
+                        <div>
+                            <div style="font-weight:600;color:#0f172a;">${post.full_name || post.username || 'အမည်မသိ'}</div>
+                            <div style="font-size:0.8rem;color:#94a3b8;" class="time-ago" data-time="${post.created_at}">${timeAgo}</div>
+                        </div>
+                    </div>
+                    <div style="font-size:0.95rem;color:#475569;line-height:1.7;white-space:pre-wrap;">${displayContent}</div>
+                    ${post.image_url ? `<img src="${post.image_url}" style="max-width:100%;max-height:300px;border-radius:12px;margin-top:12px;cursor:pointer;" onclick="window.open('${post.image_url}', '_blank')">` : ''}
+                    <div style="display:flex;gap:16px;margin-top:16px;padding-top:12px;border-top:1px solid #f1f5f9;color:#94a3b8;font-size:0.85rem;">
+                        <span><i class="far fa-eye"></i> ${post.views || 0}</span>
+                        <span><i class="far fa-heart"></i> ${post.reaction_count || 0}</span>
+                        <span><i class="far fa-comment"></i> ${post.comment_count || 0}</span>
+                    </div>
+                `;
+                updateAllTimes();
+            } else {
+                content.innerHTML = '<div style="text-align:center;padding:20px;color:#dc2626;">အကြောင်းအရာ ဖတ်ရှုရာတွင် အမှားဖြစ်နေပါသည်။</div>';
+            }
+        };
+        xhr.onerror = function () {
+            content.innerHTML = '<div style="text-align:center;padding:20px;color:#dc2626;">ဆာဗာသို့ ချိတ်ဆက်ရာတွင် အဆင်မပြေပါ။</div>';
+        };
+        xhr.send();
+    }
+
+    // ===== CLOSE VIEW POST =====
+    function closeViewPost() {
+        document.getElementById('viewPostModal').classList.remove('active');
+    }
+
+    // ===== CREATE POST =====
+    function openCreatePost() {
+        if (!isLoggedIn) {
+            window.location.href = "{{ url_for('login') }}";
+            return;
+        }
+        document.getElementById('createPostModal').classList.add('active');
+        document.getElementById('createPostForm').reset();
+        document.getElementById('imagePreview').style.display = 'none';
+        document.getElementById('uploadPlaceholder').style.display = 'block';
+        document.getElementById('imageUploadArea').classList.remove('has-image');
+        document.getElementById('imageUploadArea').dataset.imageUrl = '';
+        document.getElementById('imageInput').value = '';
+    }
+
+    function closeCreatePost() {
+        document.getElementById('createPostModal').classList.remove('active');
+    }
+
+    document.getElementById('createPostForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var content = document.getElementById('postContent').value.trim();
+        var imageUrl = document.getElementById('imageUploadArea').dataset.imageUrl || '';
+
+        if (!content) {
+            showErrorToast('အကြောင်းအရာ ထည့်သွင်းရန် လိုအပ်ပါသည်။');
+            return;
+        }
+
+        var data = {
+            title: content.substring(0, 100),
+            content: content,
+            post_type: imageUrl ? 'image' : 'text',
+            image_url: imageUrl
+        };
+
+        var submitBtn = this.querySelector('.btn-submit');
+        var originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '⏳ ပို့နေပါသည်...';
+        submitBtn.disabled = true;
+
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/forum/posts', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onload = function () {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+
+            if (xhr.status === 200) {
+                closeCreatePost();
+                loadPosts();
+                document.getElementById('postContent').value = '';
+                showSuccessToast('အကြောင်းအရာ အောင်မြင်စွာ ဖန်တီးပြီးပါပြီ။');
+            } else {
+                var errorMsg = 'အကြောင်းအရာ ဖန်တီးရာတွင် အဆင်မပြေပါ။ ထပ်မံကြိုးစားပါ။';
+                try {
+                    var result = JSON.parse(xhr.responseText);
+                    if (result.error) errorMsg = result.error;
+                } catch(e) {}
+                showErrorToast(errorMsg);
+            }
+        };
+        xhr.onerror = function () {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            showErrorToast('ဆာဗာသို့ ချိတ်ဆက်ရာတွင် အဆင်မပြေပါ။');
+        };
+        xhr.send(JSON.stringify(data));
+    });
+
+    // ===== SORT CHANGE LISTENER =====
+    document.getElementById('sortSelect').addEventListener('change', function() {
+        if (allPosts.length > 0) {
+            applySortAndRender();
+        }
+    });
+
+    // ===== CLOSE MODALS ON OVERLAY CLICK =====
+    document.getElementById('createPostModal').addEventListener('click', function (e) {
+        if (e.target === this) closeCreatePost();
+    });
+
+    document.getElementById('viewPostModal').addEventListener('click', function (e) {
+        if (e.target === this) closeViewPost();
+    });
+
+    document.getElementById('deletePopup').addEventListener('click', function (e) {
+        if (e.target === this) closeDeletePopup();
+    });
+
+    // ===== CLOSE MODALS ON ESCAPE =====
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeCreatePost();
+            closeViewPost();
+            closeDeletePopup();
+        }
+    });
+
+    // ===== INIT =====
+    document.addEventListener('DOMContentLoaded', function () {
+        loadPosts();
+    });
+</script>
+
+{% endblock %}
+[file content ends]

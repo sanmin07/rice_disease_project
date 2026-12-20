@@ -1,0 +1,1112 @@
+{% extends "base.html" %}
+
+{% block title %}ရလဒ် - စပါးရောဂါခန့်မှန်းခြင်း{% endblock %}
+
+{% block content %}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        background: linear-gradient(160deg, #e8f5e9 0%, #a5d6a7 100%);
+        min-height: 100vh;
+    }
+
+    .result-wrapper {
+        max-width: 1100px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .result-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 28px;
+        padding: 40px 45px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        margin-bottom: 30px;
+    }
+
+    .result-header {
+        text-align: center;
+        padding: 35px 30px;
+        background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+        border-radius: 24px;
+        margin-bottom: 30px;
+        border: 2px solid #4caf50;
+    }
+
+    .result-icon {
+        font-size: 3rem;
+        margin-bottom: 8px;
+    }
+
+    .disease-name {
+        font-size: 2.8rem;
+        color: #1b5e20;
+        font-weight: 800;
+        margin: 8px 0;
+    }
+
+    .disease-image-container {
+        text-align: center;
+        margin: 20px 0 10px 0;
+    }
+
+    .disease-image-container img {
+        max-width: 100%;
+        max-height: 350px;
+        border-radius: 16px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        border: 3px solid #4caf50;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+        cursor: pointer;
+    }
+
+    .disease-image-container img:hover {
+        transform: scale(1.02);
+    }
+
+    .no-image-placeholder {
+        padding: 30px 20px;
+        background: #f8fafc;
+        border-radius: 16px;
+        border: 2px dashed #cbd5e1;
+        color: #64748b;
+        font-weight: 500;
+        font-size: 0.95rem;
+        display: inline-block;
+        margin: 10px 0;
+    }
+
+    .category-badge {
+        display: inline-block;
+        padding: 6px 24px;
+        border-radius: 30px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        margin: 4px;
+    }
+
+    .badge-disease {
+        background: #ffebee;
+        color: #c62828;
+    }
+
+    .badge-pest {
+        background: #fff3e0;
+        color: #e65100;
+    }
+
+    .confidence-section {
+        margin-top: 18px;
+    }
+
+    .confidence-section p {
+        color: #64748b;
+        font-weight: 500;
+        margin-bottom: 6px;
+    }
+
+    .confidence-bar-container {
+        background: #e2e8f0;
+        border-radius: 40px;
+        height: 44px;
+        overflow: hidden;
+    }
+
+    .confidence-bar {
+        height: 100%;
+        border-radius: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        font-size: 1.1rem;
+        transition: width 1s ease;
+    }
+
+    .confidence-high {
+        background: linear-gradient(90deg, #2e7d32, #4caf50);
+    }
+
+    .confidence-medium {
+        background: linear-gradient(90deg, #f57c00, #ff9800);
+    }
+
+    .confidence-low {
+        background: linear-gradient(90deg, #c62828, #f44336);
+    }
+
+    .section-title {
+        font-size: 1.4rem;
+        color: #1b5e20;
+        margin: 30px 0 18px 0;
+        padding-bottom: 12px;
+        border-bottom: 3px solid #e8f5e9;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title .badge-count {
+        background: #2e7d32;
+        color: white;
+        font-size: 0.75rem;
+        padding: 2px 14px;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+
+    .table-container {
+        overflow-x: auto;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        background: white;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+        min-width: 650px;
+    }
+
+    th {
+        background: linear-gradient(135deg, #1b5e20, #2e7d32);
+        color: white;
+        padding: 14px 18px;
+        text-align: left;
+        font-weight: 600;
+        white-space: nowrap;
+        font-size: 0.85rem;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    td {
+        padding: 12px 18px;
+        border-bottom: 1px solid #e8f0e8;
+        color: #1e293b;
+        vertical-align: middle;
+    }
+
+    tr:hover {
+        background: #f0fdf4;
+    }
+
+    tr.best-match {
+        background: #dcfce7;
+    }
+
+    tr.best-match td:first-child {
+        border-left: 4px solid #2e7d32;
+    }
+
+    /* ===== RANK BADGE ===== */
+    .rank-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .rank-1 { background: #ffd700; color: #7c6a00; }
+    .rank-2 { background: #c0c0c0; color: #555; }
+    .rank-3 { background: #cd7f32; color: #fff; }
+    .rank-other { background: #e8f5e9; color: #2e7d32; }
+
+    /* ===== TABLE DISEASE IMAGE ===== */
+    .table-disease-img {
+        width: 55px;
+        height: 55px;
+        border-radius: 12px;
+        object-fit: cover;
+        border: 2px solid #e8f5e9;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: block;
+        background: #f8fafc;
+    }
+
+    .table-disease-img:hover {
+        transform: scale(1.12);
+        border-color: #4caf50;
+        box-shadow: 0 4px 20px rgba(76, 175, 80, 0.35);
+    }
+
+    .table-disease-img-placeholder {
+        width: 55px;
+        height: 55px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        border: 2px dashed #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        color: #94a3b8;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .table-disease-img-placeholder:hover {
+        border-color: #4caf50;
+        background: #e8f5e9;
+        transform: scale(1.05);
+    }
+
+    .mini-bar-container {
+        background: #e2e8f0;
+        border-radius: 20px;
+        height: 20px;
+        overflow: hidden;
+        min-width: 80px;
+    }
+
+    .mini-bar {
+        height: 100%;
+        border-radius: 20px;
+        background: linear-gradient(90deg, #2e7d32, #66bb6a);
+        transition: width 0.8s ease;
+    }
+
+    .info-section {
+        margin-bottom: 20px;
+        padding: 22px 26px;
+        background: #f8fafc;
+        border-radius: 16px;
+        border-left: 5px solid #4caf50;
+    }
+
+    .info-section h3 {
+        color: #1b5e20;
+        margin-bottom: 8px;
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .info-section p {
+        color: #334155;
+        line-height: 1.8;
+        white-space: pre-line;
+        font-size: 0.95rem;
+    }
+
+    .info-section.danger {
+        border-left-color: #dc2626;
+    }
+
+    .info-section.danger h3 {
+        color: #dc2626;
+    }
+
+    .info-section.primary {
+        border-left-color: #2563eb;
+    }
+
+    .info-section.primary h3 {
+        color: #2563eb;
+    }
+
+    .ai-advice {
+        background: linear-gradient(135deg, #eff6ff, #dbeafe);
+        border-left: 5px solid #2563eb;
+        padding: 24px 28px;
+        border-radius: 16px;
+        margin: 20px 0;
+    }
+
+    .ai-advice h3 {
+        color: #1e40af;
+        margin-bottom: 10px;
+        font-size: 1.05rem;
+        font-weight: 700;
+    }
+
+    .ai-advice p {
+        color: #1e293b;
+        line-height: 1.8;
+        white-space: pre-line;
+        font-size: 0.95rem;
+    }
+
+    .symptoms-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 6px;
+    }
+
+    .symptom-item {
+        padding: 10px 14px;
+        background: #e8f5e9;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        color: #1e293b;
+        border: 1px solid #c8e6c9;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .symptom-item strong {
+        color: #1b5e20;
+        font-weight: 700;
+    }
+
+        /* ===== BUTTONS ===== */
+    .btn-group {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        align-items: center; /* FIX: ဒီ line ကို ထည့်ပါ */
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 14px 34px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        border-radius: 30px;
+        text-decoration: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center; /* FIX: စာသားတွေ အလယ်ရောက်အောင် */
+        gap: 10px;
+        border: none;
+        transition: all 0.3s ease;
+        text-align: center; /* FIX: ဒါကို ထည့်ပါ */
+        line-height: 1; /* FIX: ဒါကို ထည့်ပါ */
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #2e7d32, #43a047);
+        color: white;
+        box-shadow: 0 8px 25px rgba(46, 125, 50, 0.25);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(46, 125, 50, 0.35);
+    }
+
+    .btn-secondary {
+        background: linear-gradient(135deg, #1e40af, #2563eb);
+        color: white;
+        box-shadow: 0 8px 25px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-secondary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-outline {
+        background: white;
+        color: #2e7d32;
+        border: 2px solid #2e7d32;
+    }
+
+    .btn-outline:hover {
+        transform: translateY(-3px);
+        background: #f0fdf4;
+        box-shadow: 0 8px 25px rgba(46, 125, 50, 0.12);
+    }
+
+    .chat-toggle-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #2e7d32, #43a047);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 8px 30px rgba(46, 125, 50, 0.4);
+        z-index: 999;
+        border: none;
+        font-size: 1.8rem;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+    .chat-toggle-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 12px 40px rgba(46, 125, 50, 0.5);
+    }
+
+    /* ===== IMAGE MODAL / LIGHTBOX ===== */
+    .image-modal {
+        display: none;
+        position: fixed;
+        z-index: 9999;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.92);
+        backdrop-filter: blur(12px);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .image-modal.active {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+    }
+
+    .image-modal img {
+        max-width: 92%;
+        max-height: 80vh;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        border: 3px solid #4caf50;
+        object-fit: contain;
+        animation: scaleIn 0.35s ease;
+    }
+
+    .image-modal .modal-close {
+        position: absolute;
+        top: 25px;
+        right: 35px;
+        color: white;
+        font-size: 3.2rem;
+        font-weight: 300;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: none;
+        border: none;
+        z-index: 10000;
+        opacity: 0.8;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .image-modal .modal-close:hover {
+        transform: rotate(90deg);
+        opacity: 1;
+    }
+
+    .image-modal .modal-caption {
+        color: white;
+        font-size: 1.2rem;
+        margin-top: 18px;
+        font-weight: 600;
+        text-align: center;
+        padding: 10px 28px;
+        background: rgba(0, 0, 0, 0.6);
+        border-radius: 30px;
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        max-width: 80%;
+    }
+
+    .image-modal .modal-nav {
+        position: absolute;
+        bottom: 35px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.6);
+        padding: 12px 28px;
+        border-radius: 50px;
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .image-modal .modal-nav button {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.8rem;
+        cursor: pointer;
+        padding: 8px 16px;
+        transition: all 0.3s ease;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .image-modal .modal-nav button:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: scale(1.1);
+    }
+
+    .image-modal .modal-nav .counter {
+        color: white;
+        font-size: 0.95rem;
+        font-weight: 500;
+        padding: 0 12px;
+        min-width: 60px;
+        text-align: center;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes scaleIn {
+        from { transform: scale(0.85); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    /* ===== MOBILE RESPONSIVE ===== */
+    @media (max-width: 768px) {
+        .result-card {
+            padding: 24px 20px;
+            border-radius: 20px;
+        }
+
+        .disease-name {
+            font-size: 2rem;
+        }
+
+        .symptoms-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            font-size: 0.85rem;
+        }
+
+        .result-header {
+            padding: 24px 16px;
+        }
+
+        .result-icon {
+            font-size: 2.2rem;
+        }
+
+        .table-disease-img {
+            width: 45px;
+            height: 45px;
+        }
+
+        .table-disease-img-placeholder {
+            width: 45px;
+            height: 45px;
+            font-size: 1.2rem;
+        }
+
+        .rank-badge {
+            width: 28px;
+            height: 28px;
+            font-size: 0.75rem;
+        }
+
+        .image-modal img {
+            max-width: 95%;
+            max-height: 65vh;
+        }
+
+        .image-modal .modal-close {
+            top: 15px;
+            right: 20px;
+            font-size: 2.5rem;
+        }
+
+        .image-modal .modal-nav {
+            padding: 10px 18px;
+            gap: 10px;
+            bottom: 25px;
+        }
+
+        .image-modal .modal-nav button {
+            width: 40px;
+            height: 40px;
+            font-size: 1.3rem;
+            padding: 5px 10px;
+        }
+
+        .image-modal .modal-caption {
+            font-size: 1rem;
+            padding: 8px 20px;
+            max-width: 90%;
+        }
+
+        table {
+            font-size: 0.8rem;
+            min-width: 550px;
+        }
+
+        th, td {
+            padding: 10px 12px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .result-card {
+            padding: 16px 14px;
+            border-radius: 16px;
+        }
+
+        .disease-name {
+            font-size: 1.5rem;
+        }
+
+        .symptoms-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+        }
+
+        .btn-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .btn {
+            justify-content: center;
+        }
+
+        .confidence-bar {
+            font-size: 0.85rem;
+        }
+
+        .confidence-bar-container {
+            height: 36px;
+        }
+
+        .table-disease-img {
+            width: 38px;
+            height: 38px;
+        }
+
+        .table-disease-img-placeholder {
+            width: 38px;
+            height: 38px;
+            font-size: 1rem;
+        }
+
+        .rank-badge {
+            width: 24px;
+            height: 24px;
+            font-size: 0.65rem;
+        }
+
+        .image-modal img {
+            max-width: 98%;
+            max-height: 55vh;
+        }
+
+        .image-modal .modal-close {
+            top: 10px;
+            right: 15px;
+            font-size: 2rem;
+        }
+
+        .image-modal .modal-nav {
+            padding: 8px 12px;
+            gap: 6px;
+            bottom: 20px;
+        }
+
+        .image-modal .modal-nav button {
+            width: 35px;
+            height: 35px;
+            font-size: 1rem;
+            padding: 3px 6px;
+        }
+
+        .image-modal .modal-caption {
+            font-size: 0.85rem;
+            padding: 6px 16px;
+        }
+
+        table {
+            font-size: 0.7rem;
+            min-width: 450px;
+        }
+
+        th, td {
+            padding: 8px 10px;
+        }
+    }
+</style>
+
+<div class="result-wrapper">
+    <div class="result-card">
+        <div class="result-header">
+            <p style="color:#64748b; font-weight:500; margin:0;">ခန့်မှန်းရလဒ်</p>
+
+            <!-- ====== MAIN DISEASE IMAGE ====== -->
+            {% if image_url %}
+            <div class="disease-image-container">
+                <img src="{{ image_url }}" alt="{{ prediction }}" onclick="openModal(0)"
+                    onerror="this.style.display='none'; document.getElementById('imageFallback').style.display='inline-block';">
+                <div id="imageFallback" class="no-image-placeholder" style="display: none;">
+                    📷 ပုံမရရှိပါ
+                </div>
+            </div>
+            {% else %}
+            <div class="disease-image-container">
+                <div class="no-image-placeholder">
+                    📷 ဤရောဂါ/ပိုးအတွက် ပုံမရရှိသေးပါ
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="disease-name">{{ prediction }}</div>
+            {% if category %}
+            <span class="category-badge {% if 'ရောဂါ' in category %}badge-disease{% else %}badge-pest{% endif %}">
+                {{ category }}
+            </span>
+            {% endif %}
+
+            <!-- ====== CONFIDENCE SECTION ====== -->
+            <div class="confidence-section">
+                <p>🎯 ယုံကြည်မှုနှုန်း: <strong>{{ confidence }}%</strong></p>
+                <div class="confidence-bar-container">
+                    <div class="confidence-bar {% if confidence >= 70 %}confidence-high{% elif confidence >= 40 %}confidence-medium{% else %}confidence-low{% endif %}"
+                        style="width: {{ confidence }}%;">
+                        {{ confidence }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== POSSIBILITY TABLE ====== -->
+        <h3 class="section-title">
+            📊 ဖြစ်နိုင်ခြေ ရလဒ်များနှင့် ကုသနည်း
+            <span class="badge-count">{{ top5|length }}</span>
+        </h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 6%;">#</th>
+                        <th style="width: 10%;">ပုံ</th>
+                        <th style="width: 18%;">ရောဂါ/ပိုး</th>
+                        <th style="width: 10%;">အမျိုးအစား</th>
+                        <th style="width: 16%;">ဖြစ်နိုင်ခြေ</th>
+                        <th style="width: 20%;">ဖြစ်ရသည့်အကြောင်း</th>
+                        <th style="width: 20%;">💊 ကုသနည်း / ဆေး</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in top5 %}
+                    <tr class="{% if loop.first %}best-match{% endif %}">
+                        <td>
+                            <span class="rank-badge {% if loop.first %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% else %}rank-other{% endif %}">
+                                {% if loop.first %}🥇
+                                {% elif loop.index == 2 %}🥈
+                                {% elif loop.index == 3 %}🥉
+                                {% else %}{{ loop.index }}
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            {% if item.disease_image %}
+                            <img src="{{ item.disease_image }}" alt="{{ item.name }}"
+                                 class="table-disease-img"
+                                 onclick="openModalByIndex({{ loop.index0 }})"
+                                 onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'table-disease-img-placeholder\' onclick=\'openModalByIndex({{ loop.index0 }})\'>🖼️</div>';">
+                            {% else %}
+                            <div class="table-disease-img-placeholder" onclick="openModalByIndex({{ loop.index0 }})">
+                                🖼️
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ item.name }}</strong></td>
+                        <td>
+                            <span
+                                class="category-badge {% if 'ရောဂါ' in item.category %}badge-disease{% else %}badge-pest{% endif %}"
+                                style="font-size:0.65rem; padding:4px 12px;">
+                                {{ item.category }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div class="mini-bar-container">
+                                    <div class="mini-bar"
+                                        style="width:{{ item.final_confidence or item.confidence or item.ml_confidence or 0 }}%;">
+                                    </div>
+                                </div>
+                                <strong style="min-width:40px; text-align:right;">{{ item.final_confidence or item.confidence or item.ml_confidence or 0 }}%</strong>
+                            </div>
+                        </td>
+                        <td style="max-width:200px; font-size:0.85rem; word-break:break-word;">
+                            {{ item.cause[:120] }}{% if item.cause|length > 120 %}...{% endif %}
+                        </td>
+                        <td style="max-width:280px; white-space:pre-line; font-size:0.85rem; word-break:break-word;">
+                            {{ item.management[:180] }}{% if item.management|length > 180 %}...{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ====== INPUT SYMPTOMS ====== -->
+        <h3 class="section-title">📝 ထည့်သွင်းထားသော လက္ခဏာများ</h3>
+        <div class="symptoms-grid">
+            <div class="symptom-item">🍃 အရွက်: <strong>{{ input_data.leaf_color }}</strong></div>
+            <div class="symptom-item">🔵 အကွက်ပုံစံ: <strong>{{ input_data.spot_shape }}</strong></div>
+            <div class="symptom-item">🎨 အကွက်အရောင်: <strong>{{ input_data.spot_color }}</strong></div>
+            <div class="symptom-item">🍂 ခြောက်ခြင်း: <strong>{{ input_data.leaf_drying }}</strong></div>
+            <div class="symptom-item">🌱 ပင်စည်: <strong>{{ input_data.stem_condition }}</strong></div>
+            <div class="symptom-item">🌾 အနှံ: <strong>{{ input_data.panicle_condition }}</strong></div>
+            <div class="symptom-item">📈 အဆင့်: <strong>{{ input_data.growth_stage }}</strong></div>
+            <div class="symptom-item">🌤️ ရာသီဥတု: <strong>{{ input_data.weather_condition }}</strong></div>
+            <div class="symptom-item">📋 လက္ခဏာ: <strong>{{ input_data.symptom_description[:40] }}...</strong></div>
+        </div>
+
+        <!-- ====== DETAILS ====== -->
+        <br>
+        <div class="info-section danger">
+            <h3>🦠 ဖြစ်ပွားရသည့်အကြောင်း</h3>
+            <p>{{ cause }}</p>
+        </div>
+
+        <div class="info-section primary">
+            <h3>💊 အကြံပြုကုသနည်း / ဆေးဝါး</h3>
+            <p>{{ management }}</p>
+        </div>
+
+        {% if ai_advice %}
+        <div class="ai-advice">
+            <h3>🤖 AI မှ အသေးစိတ် ဆေးညွှန်း</h3>
+            <p>{{ ai_advice }}</p>
+        </div>
+        {% endif %}
+
+        <!-- ====== BUTTONS (Border Radius ထည့်ပြီးသား) ====== -->
+        <div class="btn-group">
+            <a href="/predict" class="btn btn-primary" style="border-radius: 30px;">🔍 နောက်ထပ်ရှာဖွေရန်</a>
+            <a href="#" id="downloadPdfBtn" class="btn btn-secondary" style="border-radius: 30px;">📥 PDF ဒေါင်းလုဒ်</a>
+            <a href="/" class="btn btn-outline" style="border-radius: 30px;">🏠 ပင်မစာမျက်နှာ</a>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODERN PDF LOADING POPUP ====== -->
+<div id="pdfLoadingModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(8px); z-index: 10000; justify-content: center; align-items: center;">
+    <div style="background: white; padding: 40px; border-radius: 24px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); max-width: 350px; width: 90%; animation: popIn 0.3s ease;">
+        <div style="width: 80px; height: 80px; border: 6px solid #e8f5e9; border-top: 6px solid #2e7d32; border-radius: 50%; margin: 0 auto 20px; animation: spin 1s linear infinite;"></div>
+        <h3 style="color: #1b5e20; margin-bottom: 10px; font-weight: 800;">PDF ထုတ်ယူနေပါသည်...</h3>
+        <p style="color: #64748b; font-size: 0.9rem;">ခန့်မှန်းရလဒ် ဖိုင်ကို ပြင်ဆင်နေပါသည်။ ကျေးဇူးပြု၍ စောင့်ဆိုင်းပါ။</p>
+    </div>
+</div>
+
+<style>
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    @keyframes popIn {
+        0% { transform: scale(0.8); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+</style>
+
+<!-- ====== IMAGE MODAL / LIGHTBOX ====== -->
+<div id="imageModal" class="image-modal" onclick="if(event.target === this) closeModal()">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <img id="modalImage" src="" alt="Disease Image">
+    <div class="modal-caption" id="modalCaption">ရောဂါ/ပိုးပုံ</div>
+    <div class="modal-nav">
+        <button onclick="prevImage()">◀</button>
+        <span class="counter" id="modalCounter">1 / 1</span>
+        <button onclick="nextImage()">▶</button>
+    </div>
+</div>
+
+<script>
+    // ===== IMAGE GALLERY DATA =====
+    const galleryImages = [];
+    const galleryNames = [];
+
+    // Collect images from top5
+    {% for item in top5 %}
+        galleryImages.push("{{ item.disease_image or '' }}");
+        galleryNames.push("{{ item.name }}");
+    {% endfor %}
+
+    // Add main image at the beginning
+    {% if image_url %}
+        galleryImages.unshift("{{ image_url }}");
+        galleryNames.unshift("{{ prediction }}");
+    {% endif %}
+
+    let currentIndex = 0;
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImage');
+    const modalCaption = document.getElementById('modalCaption');
+    const modalCounter = document.getElementById('modalCounter');
+
+    function openModalByIndex(index) {
+        // Find the actual index (skip main image if it exists)
+        let actualIndex = index;
+        if (galleryImages.length > 5 && galleryImages[0]) {
+            actualIndex = index + 1;
+        }
+
+        // Check if the image exists at this index
+        if (actualIndex >= galleryImages.length || !galleryImages[actualIndex]) {
+            // Find first valid image
+            for (let i = 0; i < galleryImages.length; i++) {
+                if (galleryImages[i]) {
+                    actualIndex = i;
+                    break;
+                }
+            }
+        }
+
+        if (actualIndex === -1 || !galleryImages[actualIndex]) {
+            return;
+        }
+
+        currentIndex = actualIndex;
+        showImage();
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function openModal(index) {
+        // For main image click (index 0)
+        if (index === 0 && galleryImages.length > 0 && galleryImages[0]) {
+            currentIndex = 0;
+            showImage();
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            return;
+        }
+        openModalByIndex(index);
+    }
+
+    function showImage() {
+        if (!galleryImages[currentIndex]) {
+            return;
+        }
+        modalImg.src = galleryImages[currentIndex];
+        modalCaption.textContent = galleryNames[currentIndex] || 'ရောဂါ/ပိုးပုံ';
+
+        // Update counter
+        const validImages = galleryImages.filter(img => img);
+        const validCount = galleryImages.slice(0, currentIndex + 1).filter(img => img).length;
+        modalCounter.textContent = `${validCount} / ${validImages.length}`;
+    }
+
+    function closeModal() {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function nextImage() {
+        let next = (currentIndex + 1) % galleryImages.length;
+        let attempts = 0;
+        while (!galleryImages[next] && attempts < galleryImages.length) {
+            next = (next + 1) % galleryImages.length;
+            attempts++;
+        }
+        if (galleryImages[next]) {
+            currentIndex = next;
+            showImage();
+        }
+    }
+
+    function prevImage() {
+        let prev = (currentIndex - 1 + galleryImages.length) % galleryImages.length;
+        let attempts = 0;
+        while (!galleryImages[prev] && attempts < galleryImages.length) {
+            prev = (prev - 1 + galleryImages.length) % galleryImages.length;
+            attempts++;
+        }
+        if (galleryImages[prev]) {
+            currentIndex = prev;
+            showImage();
+        }
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        if (!modal.classList.contains('active')) return;
+        if (e.key === 'Escape') closeModal();
+        if (e.key === 'ArrowRight') nextImage();
+        if (e.key === 'ArrowLeft') prevImage();
+    });
+</script>
+
+<!-- ===== PDF DOWNLOAD WITH POP-UP LOADING SCRIPT ===== -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const downloadBtn = document.getElementById('downloadPdfBtn');
+        const modal = document.getElementById('pdfLoadingModal');
+
+        if (downloadBtn && modal) {
+            downloadBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                // Popup ကို ပြပါ
+                modal.style.display = 'flex';
+
+                // Fetch API ကို သုံးပြီး PDF ကို Blob အဖြစ် ဆွဲချမယ်
+                fetch('/api/pdf-report')
+                    .then(res => {
+                        if (!res.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return res.blob();
+                    })
+                    .then(blob => {
+                        // Blob ကို URL အဖြစ် ပြောင်းပြီး ဒေါင်းလုပ်ဆွဲမယ်
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'rice_report.pdf'; // Filename
+
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+
+                        // URL ကို ရှင်းပစ်ပါ
+                        window.URL.revokeObjectURL(url);
+
+                        // အောင်မြင်ပြီးရင် Popup ကို ပိတ်ပါ
+                        setTimeout(function() {
+                            modal.style.display = 'none';
+                        }, 1000);
+                    })
+                    .catch(error => {
+                        console.error('Error downloading PDF:', error);
+                        // အမှားဖြစ်ရင် Popup ကို ပိတ်ပြီး အကြောင်းကြားပါ
+                        modal.style.display = 'none';
+                        alert('PDF ဖိုင် ဆွဲချရာတွင် အမှားတစ်ခု ဖြစ်ပွားခဲ့ပါသည်။ ကျေးဇူးပြု၍ ထပ်မံကြိုးစားပါ။');
+                    });
+            });
+        }
+    });
+</script>
+
+{% endblock %}

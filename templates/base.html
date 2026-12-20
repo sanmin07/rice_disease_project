@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="my">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}စပါးရောဂါခန့်မှန်းခြင်းစနစ်{% endblock %}</title>
+
+    <!-- ===== FAVICON (fix 404 error) ===== -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+
+    <!-- ===== FONT AWESOME (Updated to stable CDN - fix ERR_NAME_NOT_RESOLVED) ===== -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+
+    <!-- ===== BOOTSTRAP CSS (for dropdown and modal) ===== -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            background: #f0f7f0;
+            color: #1e2b1e;
+            line-height: 1.6;
+        }
+
+        /* ===== UTILITY ===== */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        /* ===== NAVIGATION ===== */
+        .navbar {
+            background: linear-gradient(145deg, #0f3b0f, #1f5a1f);
+            padding: 12px 16px;
+            box-shadow: 0 8px 24px rgba(0, 20, 0, 0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            flex-wrap: nowrap;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            gap: 4px;
+            align-items: center;
+            transition: all 0.3s ease;
+            margin: 0;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        .nav-links a {
+            color: #e8f5e9;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-weight: 500;
+            transition: 0.25s ease;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .dropdown-toggle {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid transparent;
+            color: #e8f5e9;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: 0.25s ease;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        /* ===== NAVIGATION ===== */
+        /*.navbar {*/
+        /*    background: linear-gradient(145deg, #0f3b0f, #1f5a1f);*/
+        /*    padding: 12px 32px;*/
+        /*    box-shadow: 0 8px 24px rgba(0, 20, 0, 0.25);*/
+        /*    display: flex;*/
+        /*    justify-content: space-between;*/
+        /*    align-items: center;*/
+        /*    flex-wrap: wrap;*/
+        /*    position: sticky;*/
+        /*    top: 0;*/
+        /*    z-index: 100;*/
+        /*}*/
+
+        /*.nav-container {*/
+        /*    display: flex;*/
+        /*    justify-content: space-between;*/
+        /*    align-items: center;*/
+        /*    width: 100%;*/
+        /*    max-width: 1280px;*/
+        /*    margin: 0 auto;*/
+        /*    flex-wrap: wrap;*/
+        /*}*/
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-logo {
+            color: #f5ffe5;
+            font-size: 1.6rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-logo i {
+            font-size: 2rem;
+            color: #b7e4b7;
+        }
+
+        /* ===== HAMBURGER MENU BUTTON (LEFT SIDE) ===== */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 6px;
+            gap: 5px;
+            z-index: 101;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .hamburger:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hamburger span {
+            display: block;
+            width: 28px;
+            height: 3px;
+            background: #e8f5e9;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 6px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -6px);
+        }
+
+        /*.nav-links {*/
+        /*    list-style: none;*/
+            display: flex !important; /* ဒါကို ထည့်ပါ */
+            flex-wrap: wrap !important; /* ဒါကို ထည့်ပါ */
+        /*    gap: 8px;*/
+        /*    flex-wrap: wrap;*/
+        /*    align-items: center;*/
+        /*    transition: all 0.3s ease;*/
+        /*}*/
+
+        /*.nav-links a {*/
+        /*    color: #e8f5e9;*/
+        /*    text-decoration: none;*/
+        /*    padding: 8px 16px;*/
+        /*    border-radius: 40px;*/
+        /*    font-weight: 500;*/
+        /*    transition: 0.25s ease;*/
+        /*    font-size: 0.9rem;*/
+        /*    display: flex;*/
+        /*    align-items: center;*/
+        /*    gap: 6px;*/
+        /*    background: rgba(255, 255, 255, 0.04);*/
+        /*    border: 1px solid transparent;*/
+        /*}*/
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #81c784;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 30, 0, 0.3);
+            color: #fff;
+        }
+
+        .nav-links a i {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .nav-links a .nav-badge {
+            background: #f44336;
+            color: white;
+            font-size: 0.6rem;
+            padding: 1px 6px;
+            border-radius: 10px;
+            margin-left: 2px;
+        }
+
+        /* ===== DROPDOWN MENU ===== */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        /*.dropdown-toggle {*/
+        /*    background: rgba(255, 255, 255, 0.04);*/
+        /*    border: 1px solid transparent;*/
+        /*    color: #e8f5e9;*/
+        /*    padding: 8px 16px;*/
+        /*    border-radius: 40px;*/
+        /*    font-weight: 500;*/
+        /*    font-size: 0.9rem;*/
+        /*    cursor: pointer;*/
+        /*    display: flex;*/
+        /*    align-items: center;*/
+        /*    gap: 6px;*/
+        /*    transition: 0.25s ease;*/
+        /*    font-family: inherit;*/
+        /*}*/
+
+        .dropdown-toggle:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #81c784;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 30, 0, 0.3);
+            color: #fff;
+        }
+
+        .dropdown-toggle i {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .dropdown-toggle .arrow {
+            margin-left: 2px;
+            font-size: 0.7rem;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            background: #ffffff;
+            min-width: 260px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 8px 0;
+            display: none;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 20px;
+            color: #1e2b1e;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.2s ease;
+            border: none;
+            background: none;
+            width: 100%;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .dropdown-menu .dropdown-item:hover {
+            background: #f0f7f0;
+            color: #1b5e20;
+        }
+
+        .dropdown-menu .dropdown-item i {
+            width: 22px;
+            color: #2e7d32;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .dropdown-menu .dropdown-item .item-description {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            display: block;
+            font-weight: 400;
+        }
+
+        .dropdown-menu .dropdown-divider {
+            height: 1px;
+            background: #e8f0e8;
+            margin: 4px 16px;
+        }
+
+        .dropdown-menu .dropdown-item.text-danger {
+            color: #dc2626;
+        }
+
+        .dropdown-menu .dropdown-item.text-danger:hover {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .dropdown-menu .dropdown-item.text-danger i {
+            color: #dc2626;
+        }
+
+        .dropdown-menu .dropdown-item .badge {
+            background: #dc2626;
+            color: white;
+            font-size: 0.6rem;
+            padding: 2px 8px;
+            border-radius: 30px;
+            margin-left: auto;
+        }
+
+        .btn-login {
+            background: rgba(255, 255, 255, 0.1) !important;
+        }
+
+        .btn-register {
+            background: #2e7d32 !important;
+            border-color: #43a047 !important;
+        }
+
+        .btn-register:hover {
+            background: #1b5e20 !important;
+        }
+
+        /* ===== OVERLAY FOR MOBILE MENU ===== */
+        .nav-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 99;
+        }
+
+        .nav-overlay.active {
+            display: block;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: #0f2b0f;
+            color: #c8e6c9;
+            padding: 40px 20px 24px;
+            margin-top: 60px;
+            border-top: 2px solid #2e7d32;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 32px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .footer-grid h4 {
+            color: #a5d6a7;
+            margin-bottom: 16px;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        .footer-grid ul {
+            list-style: none;
+        }
+
+        .footer-grid ul li {
+            margin-bottom: 8px;
+        }
+
+        .footer-grid ul li a {
+            color: #b9dbb9;
+            text-decoration: none;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .footer-grid ul li a:hover {
+            color: #e8f5e9;
+            padding-left: 6px;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid #2a4f2a;
+            font-size: 0.9rem;
+            color: #8faf8f;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== FOOTER ANGLE RIGHT ICON STYLE ===== */
+        .footer-grid ul li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer-grid ul li i {
+            color: #a5d6a7;
+            font-size: 0.7rem;
+            width: 16px;
+            flex-shrink: 0;
+        }
+
+        .footer-grid ul li a {
+            color: #b9dbb9;
+            text-decoration: none;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .footer-grid ul li a:hover {
+            color: #e8f5e9;
+            padding-left: 4px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .nav-links a {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+
+            .dropdown-toggle {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 12px 16px;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .nav-left {
+                gap: 8px;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                width: 300px;
+                height: 100vh;
+                background: linear-gradient(145deg, #0f3b0f, #1f5a1f);
+                flex-direction: column;
+                padding: 70px 24px 30px;
+                gap: 6px;
+                overflow-y: auto;
+                transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+                box-shadow: 8px 0 30px rgba(0, 0, 0, 0.3);
+                z-index: 100;
+                align-items: stretch;
+                border-radius: 0;
+            }
+
+            .nav-links.open {
+                left: 0;
+            }
+
+            .nav-links a {
+                padding: 12px 16px;
+                font-size: 0.95rem;
+                border-radius: 12px;
+                border: 1px solid rgba(255, 255, 255, 0.06);
+                justify-content: flex-start;
+            }
+
+            .nav-links a:hover {
+                transform: none;
+                background: rgba(255, 255, 255, 0.1);
+            }
+
+            .dropdown {
+                width: 100%;
+            }
+
+            .dropdown-toggle {
+                padding: 12px 16px;
+                font-size: 0.95rem;
+                width: 100%;
+                justify-content: flex-start;
+                border-radius: 12px;
+                border: 1px solid rgba(255, 255, 255, 0.06);
+            }
+
+            .dropdown-toggle:hover {
+                transform: none;
+            }
+
+            .dropdown-toggle .arrow {
+                margin-left: auto;
+            }
+
+            .dropdown-menu {
+                position: static;
+                background: rgba(255, 255, 255, 0.06);
+                min-width: 100%;
+                box-shadow: none;
+                border-radius: 12px;
+                margin-top: 4px;
+                padding: 4px 0;
+                transform: none;
+            }
+
+            .dropdown-menu .dropdown-item {
+                color: #e8f5e9;
+                padding: 10px 16px;
+                border-radius: 8px;
+            }
+
+            .dropdown-menu .dropdown-item:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: #fff;
+            }
+
+            .dropdown-menu .dropdown-item i {
+                color: #a5d6a7;
+            }
+
+            .dropdown-menu .dropdown-item .item-description {
+                color: #94a3b8;
+            }
+
+            .dropdown-menu .dropdown-item.text-danger {
+                color: #ef4444;
+            }
+
+            .dropdown-menu .dropdown-item.text-danger i {
+                color: #ef4444;
+            }
+
+            .dropdown-menu .dropdown-item.text-danger:hover {
+                background: rgba(239, 68, 68, 0.15);
+            }
+
+            .dropdown-menu .dropdown-item .badge {
+                background: #dc2626;
+                color: white;
+            }
+
+            .dropdown-menu .dropdown-divider {
+                background: rgba(255, 255, 255, 0.1);
+            }
+
+            .btn-login,
+            .btn-register {
+                text-align: center;
+                justify-content: center !important;
+            }
+
+            .btn-register {
+                background: #2e7d32 !important;
+            }
+
+            .nav-logo {
+                font-size: 1.3rem;
+            }
+
+            .nav-logo i {
+                font-size: 1.6rem;
+            }
+
+            .nav-overlay.active {
+                display: block;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 10px 12px;
+            }
+
+            .nav-links {
+                width: 280px;
+                padding: 60px 18px 24px;
+            }
+
+            .nav-links a {
+                padding: 10px 14px;
+                font-size: 0.85rem;
+            }
+
+            .dropdown-toggle {
+                padding: 10px 14px;
+                font-size: 0.85rem;
+            }
+
+            .nav-logo {
+                font-size: 1.1rem;
+            }
+
+            .nav-logo i {
+                font-size: 1.3rem;
+            }
+
+            .hamburger span {
+                width: 24px;
+                height: 2.5px;
+            }
+
+            .hamburger.active span:nth-child(1) {
+                transform: rotate(45deg) translate(4px, 5px);
+            }
+
+            .hamburger.active span:nth-child(3) {
+                transform: rotate(-45deg) translate(4px, -5px);
+            }
+
+            .dropdown-menu .dropdown-item {
+                font-size: 0.8rem;
+                padding: 8px 14px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+        }
+
+        /* ===== CHAT FLOATING BUTTON (Redirect to Chat Page) ===== */
+        .chat-toggle-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #2e7d32, #43a047);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(46, 125, 50, 0.4);
+            z-index: 999;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 1.8em;
+            color: white;
+            text-decoration: none;
+        }
+
+        .chat-toggle-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 40px rgba(46, 125, 50, 0.7);
+        }
+
+        .chat-toggle-btn .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #f44336;
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 0.5em;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .chat-tooltip {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            background: #333;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 0.9em;
+            z-index: 998;
+            display: none;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.3s ease;
+            cursor: pointer;
+        }
+
+        .chat-tooltip::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            right: 25px;
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 8px solid #333;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .chat-toggle-btn {
+                width: 50px;
+                height: 50px;
+                bottom: 20px;
+                right: 20px;
+                font-size: 1.5em;
+            }
+
+            .chat-tooltip {
+                bottom: 80px;
+                right: 20px;
+                font-size: 0.8em;
+                padding: 10px 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .chat-toggle-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.3em;
+                bottom: 15px;
+                right: 15px;
+            }
+
+            .chat-tooltip {
+                bottom: 70px;
+                right: 15px;
+                font-size: 0.75em;
+                padding: 8px 12px;
+                max-width: 200px;
+            }
+        }
+
+                /* ===== FOOTER (Mobile Responsive Fix - Phone size - 2 Columns) ===== */
+        @media (max-width: 768px) {
+            .footer {
+                padding: 30px 15px 15px;
+                margin-top: 40px;
+            }
+
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr); /* 2 ကြောင်းခွဲ ဖြစ်အောင် ပြင်ထားသည် */
+                gap: 20px;
+                text-align: left;
+            }
+
+            .footer-grid h4 {
+                font-size: 0.9rem;
+                margin-bottom: 12px;
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                letter-spacing: 0.3px;
+            }
+
+            .footer-grid ul li {
+                margin-bottom: 6px;
+                font-size: 0.75rem;
+                display: flex;
+                align-items: flex-start; /* Icon နဲ့ စာသား ညီအောင် */
+                gap: 5px;
+            }
+
+            .footer-grid ul li i {
+                font-size: 0.55rem;
+                width: 12px;
+                margin-top: 3px; /* Icon ကို စာလုံးအလယ်လောက် ချိန်ပေးထားသည် */
+                flex-shrink: 0;
+            }
+
+            .footer-grid ul li a {
+                font-size: 0.75rem;
+                line-height: 1.4;
+                color: #b9dbb9;
+                word-break: break-word; /* Email ရှည်နေရင် ကွဲအောင်ပြင်ထားသည် */
+            }
+
+            .footer-grid ul li a:hover {
+                padding-left: 3px;
+            }
+
+            .footer-bottom {
+                margin-top: 24px;
+                padding-top: 15px;
+                font-size: 0.65rem; /* Font သေးသေးလေး လှလှလေး */
+                color: #8faf8f;
+                line-height: 1.6;
+                letter-spacing: 0.3px;
+                text-align: center; /* အောက်ဆုံးစာသားကို အလယ်မှာထားသည် */
+            }
+        }
+
+        /* ပိုသေးတဲ့ ဖုန်းတွေအတွက် (Very Small Phones - 2 columns မဆန့်ရင်) */
+        @media (max-width: 380px) {
+            .footer-grid {
+                grid-template-columns: 1fr; /* သိပ်သေးရင် 1 ကြောင်းတည်း ပြန်ပြောင်းပေးသည် */
+                gap: 16px;
+            }
+
+            .footer-grid h4 {
+                font-size: 0.85rem;
+            }
+
+            .footer-grid ul li a {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ====== BASE: NAVIGATION ====== -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <button class="hamburger" id="hamburgerBtn" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <a href="{{ url_for('index') }}" class="nav-logo">
+                    <i class="fas fa-seedling"></i> စိမ်းလန်းလယ်ယာ
+                </a>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="{{ url_for('index') }}"><i class="fas fa-home"></i> ပင်မစာမျက်နှာ</a></li>
+                <li><a href="{{ url_for('predict') }}"><i class="fas fa-microscope"></i> ရောဂါရှာဖွေရန်</a></li>
+                <li><a href="{{ url_for('farming_calendar') }}"><i class="fas fa-calendar-alt"></i> စိုက်ပျိုးပြက္ခဒိန်</a></li>
+
+                <!-- ===== AI CHAT ===== -->
+                <li><a href="{{ url_for('village') }}"><i class="fas fa-map-location-dot"></i> လယ်ယာမြေစီမံခန့်ခွဲမှု</a></li>
+                <!-- ===== CHAT DROPDOWN ===== -->
+                <li class="dropdown">
+                    <button class="dropdown-toggle" onclick="toggleChatDropdown()">
+                        <i class="fas fa-comments"></i> ဆွေးနွေးရန်
+                        {% if private_unread_count and private_unread_count > 0 %}
+                        <span class="badge" style="background:#f44336;color:white;font-size:0.6rem;padding:1px 8px;border-radius:30px;margin-left:2px;">{{ private_unread_count }}</span>
+                        {% endif %}
+                        <span class="arrow"></span>
+                    </button>
+                    <div class="dropdown-menu" id="chatDropdownMenu">
+                        <!-- ===== PUBLIC CHAT ===== -->
+                        <a href="{{ url_for('forum') }}" class="dropdown-item">
+                            <i class="fas fa-globe-asia"></i>
+                            <div>
+                                <strong>အများသုံးစကားပြော</strong>
+                                <span class="item-description">အားလုံးမြင်ရတဲ့ စကားပြောခန်း</span>
+                            </div>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <!-- ===== PRIVATE CHAT ===== -->
+                        <a href="{{ url_for('private_chat') }}" class="dropdown-item">
+                            <i class="fas fa-lock"></i>
+                            <div>
+                                <strong>Private Chat</strong>
+                                <span class="item-description">တစ်ဦးနဲ့တစ်ဦး သီးသန့်စကားပြောခန်း</span>
+                                {% if private_unread_count and private_unread_count > 0 %}
+                                <span class="badge">{{ private_unread_count }}</span>
+                                {% endif %}
+                            </div>
+                        </a>
+                    </div>
+                </li>
+                <!-- ===== NEWS (သတင်းများ) ===== -->
+                <li><a href="{{ url_for('videos') }}"><i class="fas fa-video"></i> သတင်းများ</a></li>
+                {% if session.user_id %}
+                <!-- ===== USER DROPDOWN ===== -->
+                <li class="dropdown">
+                    <button class="dropdown-toggle" onclick="toggleUserDropdown()">
+                        <i class="fas fa-user-circle"></i>
+                        {{ session.full_name or session.username }}
+                        <span class="arrow"></span>
+                    </button>
+                    <div class="dropdown-menu" id="userDropdownMenu">
+                        <a href="{{ url_for('profile') }}" class="dropdown-item">
+                            <i class="fas fa-user"></i> ပရိုဖိုင်
+                        </a>
+                        <a href="{{ url_for('history') }}" class="dropdown-item">
+                            <i class="fas fa-history"></i> မှတ်တမ်းများ
+                        </a>
+                        <a href="#" class="dropdown-item" onclick="openChangePassword()">
+                            <i class="fas fa-key"></i> စကားဝှက်ပြောင်းရန်
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ url_for('logout') }}" class="dropdown-item text-danger">
+                            <i class="fas fa-sign-out-alt"></i> ထွက်ရန်
+                        </a>
+                    </div>
+                </li>
+                {% else %}
+                <li><a href="{{ url_for('login') }}" class="btn-login"><i class="fas fa-sign-in-alt"></i> ဝင်ရန်</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ====== OVERLAY FOR MOBILE ====== -->
+    <div class="nav-overlay" id="navOverlay" onclick="closeMobileMenu()"></div>
+
+    <!-- ====== PAGE CONTENT ====== -->
+    <main class="container">
+        {% block content %}
+        <!-- Child templates will override this -->
+        {% endblock %}
+    </main>
+
+    <!-- ====== BASE: FOOTER ====== -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div>
+                <h4><i class="fas fa-seedling" style="margin-right:8px;"></i> စပါးရောဂါစနစ်</h4>
+                <ul>
+                    <li><i class="fas fa-angle-right"></i> <a href="/">ပင်မစာမျက်နှာ</a></li>
+                    <li><i class="fas fa-angle-right"></i> <a href="/predict">ရောဂါရှာဖွေရန်</a></li>
+                    <li><i class="fas fa-angle-right"></i> <a href="/farming-calendar">စိုက်ပျိုးပြက္ခဒိန်</a></li>
+                    <li><i class="fas fa-angle-right"></i> <a href="/history">မှတ်တမ်းများ</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4><i class="fas fa-info-circle"></i> အကြောင်းအရာ</h4>
+                <ul>
+                    <li><i class="fas fa-angle-right"></i> <a >Data Mining နည်းပညာ</a></li>
+                    <li><i class="fas fa-angle-right"></i> <a >ML Algorithms</a></li>
+                    <li><i class="fas fa-angle-right"></i> <a >သုတေသန</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4><i class="fas fa-book"></i> ကိုးကားချက်များ</h4>
+                <ul>
+                    <li><i class="fas fa-angle-right"></i> <a href="https://www.doa.gov.mm/" target="_blank">စိုက်ပျိုးရေး၊ မွေးမြူရေးနှင့် ဆည်မြောင်းဝန်ကြီးဌာန</a></li>
+                    <li><i class="fas fa-angle-right"></i> <a >စိုက်ပျိုးရေးဦးစီးဌာန(မအူပင်မြို့နယ်)</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4><i class="fas fa-phone-alt"></i> ဆက်သွယ်ရန်</h4>
+                <ul>
+                    <li><i class="fas fa-angle-right"></i> <a href="mailto:fieldaura639@gmail.com">fieldaura639@gmail.com</a></li>
+                    <li><i class="fas fa-angle-right"></i> <a href="tel:+959650814256">+95 9 650 814 256</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 စပါးရောဂါခန့်မှန်းခြင်းစနစ် · <i class="fas fa-leaf" style="color:#81c784;"></i> စိမ်းလန်းသော အနာဂတ်အတွက်
+        </div>
+    </footer>
+
+    <!-- ====== CHAT FLOATING BUTTON (Redirect to Chat Page) ====== -->
+    <!-- <div class="chat-tooltip" id="chatTooltip">💬 စပါးရောဂါအကြောင်း မေးမြန်းနိုင်ပါတယ်!</div>
+    <a href="{{ url_for('chatbot') }}" class="chat-toggle-btn" id="chatToggleBtn" title="Chatbot">
+        <i class="fas fa-comment-dots"></i>
+        <span class="badge" id="chatBadge">1</span>
+    </a> -->
+
+    <!-- ====== JAVASCRIPT ====== -->
+    <script>
+        // ===== MOBILE MENU =====
+        function toggleMobileMenu() {
+            var links = document.getElementById('navLinks');
+            var overlay = document.getElementById('navOverlay');
+            var hamburger = document.getElementById('hamburgerBtn');
+            links.classList.toggle('open');
+            overlay.classList.toggle('active');
+            hamburger.classList.toggle('active');
+            // Close dropdowns if open
+            var chatDropdown = document.getElementById('chatDropdownMenu');
+            var userDropdown = document.getElementById('userDropdownMenu');
+            if (chatDropdown) chatDropdown.classList.remove('show');
+            if (userDropdown) userDropdown.classList.remove('show');
+        }
+
+        function closeMobileMenu() {
+            var links = document.getElementById('navLinks');
+            var overlay = document.getElementById('navOverlay');
+            var hamburger = document.getElementById('hamburgerBtn');
+            links.classList.remove('open');
+            overlay.classList.remove('active');
+            hamburger.classList.remove('active');
+        }
+
+        // Close mobile menu when window resizes to desktop
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 768) {
+                closeMobileMenu();
+            }
+        });
+
+        // ===== CHAT DROPDOWN =====
+        function toggleChatDropdown() {
+            var menu = document.getElementById('chatDropdownMenu');
+            var userMenu = document.getElementById('userDropdownMenu');
+            if (userMenu) userMenu.classList.remove('show');
+            menu.classList.toggle('show');
+        }
+
+        // ===== USER DROPDOWN =====
+        function toggleUserDropdown() {
+            var menu = document.getElementById('userDropdownMenu');
+            var chatMenu = document.getElementById('chatDropdownMenu');
+            if (chatMenu) chatMenu.classList.remove('show');
+            menu.classList.toggle('show');
+        }
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function (event) {
+            var chatDropdown = document.querySelector('.dropdown:has(#chatDropdownMenu)');
+            if (chatDropdown && !chatDropdown.contains(event.target)) {
+                var menu = document.getElementById('chatDropdownMenu');
+                if (menu) menu.classList.remove('show');
+            }
+            var userDropdown = document.querySelector('.dropdown:has(#userDropdownMenu)');
+            if (userDropdown && !userDropdown.contains(event.target)) {
+                var menu = document.getElementById('userDropdownMenu');
+                if (menu) menu.classList.remove('show');
+            }
+        });
+
+        // ===== CHANGE PASSWORD =====
+        function openChangePassword() {
+            window.location.href = "{{ url_for('change_password') }}";
+        }
+
+        // ===== CHAT TOOLTIP =====
+        var chatTooltip = document.getElementById('chatTooltip');
+
+        setTimeout(function () {
+            chatTooltip.style.display = 'block';
+            setTimeout(function () {
+                chatTooltip.style.display = 'none';
+            }, 6000);
+        }, 2000);
+
+        // Close tooltip when clicking on it
+        chatTooltip.addEventListener('click', function () {
+            chatTooltip.style.display = 'none';
+        });
+    </script>
+
+    <!-- ===== BOOTSTRAP JS (for modals) ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>

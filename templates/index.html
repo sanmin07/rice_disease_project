@@ -1,0 +1,1650 @@
+{% extends "base.html" %}
+
+{% block title %}စပါးစိုက်ပျိုးရေး အကူအညီ - ပင်မစာမျက်နှာ{% endblock %}
+
+{% block content %}
+
+<!-- html2pdf.js -->
+<script src="{{ url_for('static', filename='js/html2pdf.bundle.min.js') }}"></script>
+
+<style>
+  :root {
+    --agri-green: #10b981;
+    --agri-green-dark: #059669;
+    --agri-green-light: #34d399;
+    --agri-hero-bg: #0f3b0f;
+    --agri-bg-light: #f0fdf4;
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --radius-lg: 24px;
+    --radius-sm: 16px;
+    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.05);
+    --shadow-hover: 0 20px 40px rgba(16, 185, 129, 0.12);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--agri-bg-light);
+    color: var(--text-main);
+    font-family: 'Padauk', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  .hero-wrapper {
+    background: linear-gradient(160deg, #0a3d0a 0%, #1a6e1a 40%, #10b981 100%);
+    min-height: 92vh;
+    display: flex;
+    align-items: center;
+    padding: 40px 60px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 60px;
+    margin-top: 10px;
+    margin-bottom: 0;
+  }
+
+  .hero-wrapper::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 70%;
+    height: 200%;
+    background: radial-gradient(ellipse, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
+    animation: floatGlow 8s ease-in-out infinite;
+  }
+
+  .hero-wrapper::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 30%;
+    background: linear-gradient(to top, rgba(240, 253, 244, 0.1) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  @keyframes floatGlow { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-5%, 5%) scale(1.1); } }
+
+  .particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    animation: floatParticle 20s infinite linear;
+  }
+
+  .particle:nth-child(1) { left: 10%; animation-delay: 0s; animation-duration: 25s; }
+  .particle:nth-child(2) { left: 25%; animation-delay: 2s; animation-duration: 18s; width: 8px; height: 8px; }
+  .particle:nth-child(3) { left: 40%; animation-delay: 4s; animation-duration: 22s; }
+  .particle:nth-child(4) { left: 55%; animation-delay: 1s; animation-duration: 20s; width: 10px; height: 10px; }
+  .particle:nth-child(5) { left: 70%; animation-delay: 3s; animation-duration: 24s; }
+  .particle:nth-child(6) { left: 85%; animation-delay: 5s; animation-duration: 19s; }
+  .particle:nth-child(7) { left: 50%; animation-delay: 6s; animation-duration: 21s; width: 12px; height: 12px; }
+  .particle:nth-child(8) { left: 15%; animation-delay: 7s; animation-duration: 23s; }
+
+  @keyframes floatParticle {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+  }
+
+  .hero-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+
+  .hero-left { animation: slideInLeft 1s ease-out; }
+
+  @keyframes slideInLeft { from { opacity: 0; transform: translateX(-60px); } to { opacity: 1; transform: translateX(0); } }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    padding: 6px 20px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fef08a;
+    border: 1px solid rgba(255,255,255,0.15);
+    margin-bottom: 20px;
+    animation: pulsePill 3s ease-in-out infinite;
+  }
+
+  @keyframes pulsePill { 0%,100% { box-shadow: 0 0 0 0 rgba(254,240,138,0.2); } 50% { box-shadow: 0 0 20px rgba(254,240,138,0.1); } }
+
+  .hero-pill i { animation: spinGlow 4s linear infinite; }
+  @keyframes spinGlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+  .hero-title {
+    font-size: 4.0rem;
+    font-weight: 900;
+    line-height: 1.8;
+    margin: 0 0 20px;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    text-shadow: 0 4px 30px rgba(0,0,0,0.1);
+  }
+
+  .hero-title span {
+    background: linear-gradient(135deg, #fef08a, #fde047);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: inline-block;
+    animation: shimmerText 3s ease-in-out infinite;
+  }
+
+  @keyframes shimmerText { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+  .hero-desc {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    opacity: 0.95;
+    margin-bottom: 30px;
+    max-width: 520px;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    margin-bottom: 45px;
+    flex-wrap: wrap;
+  }
+
+  .btn-white {
+    background: #ffffff;
+    color: #059669 !important;
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    transition: var(--transition-smooth);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-white:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 16px 50px rgba(0,0,0,0.25);
+    background: #f0fdf4;
+  }
+
+  .btn-white i { transition: transform 0.3s ease; }
+  .btn-white:hover i { transform: rotate(-15deg) scale(1.1); }
+
+  .btn-outline {
+    border: 2px solid rgba(255,255,255,0.4);
+    color: #ffffff !important;
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: var(--transition-smooth);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    backdrop-filter: blur(5px);
+  }
+
+  .btn-outline:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: #ffffff;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+  }
+
+  .btn-outline i { transition: transform 0.3s ease; }
+  .btn-outline:hover i { transform: translateX(4px); }
+
+  .hero-stats {
+    display: flex;
+    gap: 50px;
+    border-top: 1px solid rgba(255,255,255,0.15);
+    padding-top: 25px;
+  }
+
+  .stat-item { transition: var(--transition-smooth); cursor: default; }
+  .stat-item:hover { transform: translateY(-4px); }
+
+  .stat-item h3 {
+    font-size: 2.4rem;
+    margin: 0;
+    font-weight: 900;
+    color: #fef08a;
+    background: linear-gradient(135deg, #fef08a, #fde047);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stat-item p { font-size: 0.85rem; margin: 2px 0 0; opacity: 0.8; color: rgba(255,255,255,0.8); }
+
+  .hero-right { animation: slideInRight 1s ease-out; }
+
+  @keyframes slideInRight { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: translateX(0); } }
+
+  .hero-dashboard-card {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 32px;
+    padding: 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.15);
+  }
+
+  .dash-item {
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    height: 130px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    transition: var(--transition-smooth);
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 15px;
+  }
+
+  .dash-item:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 20px 50px rgba(0,0,0,0.12); background: #ffffff; }
+  .dash-item i { font-size: 2.8rem; color: #059669; margin-bottom: 8px; transition: var(--transition-smooth); }
+  .dash-item:hover i { transform: scale(1.15) rotate(-5deg); }
+  .dash-item span { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-align: center; }
+
+  .section-container { max-width: 1400px; margin: 60px auto; padding: 0 40px; }
+
+  .section-header { text-align: center; margin-bottom: 45px; }
+  .section-header .line { width: 50px; height: 4px; background: linear-gradient(90deg, #10b981, #34d399); margin: 0 auto 12px; border-radius: 4px; animation: linePulse 2s ease-in-out infinite; }
+  @keyframes linePulse { 0%,100% { width: 50px; opacity: 1; } 50% { width: 80px; opacity: 0.7; } }
+  .section-header h2 { font-size: 2.2rem; font-weight: 800; color: var(--text-main); margin: 0 0 8px; }
+  .section-header p { font-size: 1rem; color: var(--text-muted); margin: 0; }
+
+  /* Premium Responsive Card Container & Swipe Layout */
+  .responsive-scroll-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    width: 100%;
+  }
+
+  .card-feature {
+    background: #ffffff;
+    border-radius: var(--radius-lg);
+    padding: 36px 28px;
+    text-align: center;
+    box-shadow: var(--shadow-card);
+    border: 1px solid #e2e8f0;
+    transition: var(--transition-smooth);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .card-feature::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 4px;
+    background: linear-gradient(90deg, #10b981, #34d399);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .card-feature:hover::before { transform: scaleX(1); }
+  .card-feature:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); border-color: #10b981; }
+  .card-feature.blue-bg { background: #ffffff; border-color: #e2e8f0; }
+  .card-feature.blue-bg::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+  .card-feature.purple-bg { background: #ffffff; border-color: #e2e8f0; }
+  .card-feature.purple-bg::before { background: linear-gradient(90deg, #a855f7, #c084fc); }
+
+  .card-feature i.main-icon { font-size: 2.5rem; margin-bottom: 20px; color: var(--agri-green); transition: var(--transition-smooth); }
+  .card-feature:hover i.main-icon { transform: scale(1.12) rotate(-5deg); }
+  .card-feature h3 { font-size: 1.25rem; font-weight: 700; margin: 0 0 12px; color: var(--text-main); }
+  .card-feature p { font-size: 0.92rem; color: var(--text-muted); line-height: 1.6; margin: 0 0 24px; }
+
+  .btn-card { padding: 12px 28px; border-radius: 30px; font-size: 0.9rem; font-weight: 600; text-decoration: none; color: #ffffff; background: var(--agri-green); transition: var(--transition-smooth); display: inline-block; width: 100%; }
+  .btn-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25); background: var(--agri-green-dark); }
+  .card-feature.blue-bg .btn-card { background: #3b82f6; }
+  .card-feature.blue-bg .btn-card:hover { background: #2563eb; box-shadow: 0 8px 20px rgba(59, 130, 246, 0.25); }
+  .card-feature.purple-bg .btn-card { background: #a855f7; }
+  .card-feature.purple-bg .btn-card:hover { background: #9333ea; box-shadow: 0 8px 20px rgba(168, 85, 247, 0.25); }
+
+  .feature-box { background: #ffffff; border-radius: var(--radius-sm); padding: 30px 24px; text-align: center; box-shadow: var(--shadow-card); border: 1px solid #e2e8f0; transition: var(--transition-smooth); position: relative; overflow: hidden; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .feature-box::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(16,185,129,0.05) 0%, transparent 70%); opacity: 0; transition: opacity 0.4s ease; }
+  .feature-box:hover::before { opacity: 1; }
+  .feature-box:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); border-color: #10b981; }
+  .icon-square { width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 1.6rem; transition: var(--transition-smooth); }
+  .feature-box:hover .icon-square { transform: scale(1.1) rotate(-5deg); }
+  .icon-square.green { background: #dcfce7; color: #16a34a; }
+  .icon-square.blue { background: #dbeafe; color: #2563eb; }
+  .icon-square.purple { background: #f3e8ff; color: #9333ea; }
+  .icon-square.red { background: #ffe4e6; color: #e11d48; }
+  .icon-square.orange { background: #fef3c7; color: #d97706; }
+  .icon-square.teal { background: #ccfbf1; color: #0d9488; }
+  .feature-box h5 { font-size: 1.05rem; font-weight: 700; margin: 0 0 8px; color: var(--text-main); }
+  .feature-box p { font-size: 0.85rem; color: var(--text-muted); margin: 0; line-height: 1.6; }
+
+  /* New Horizontal Scroll & 1 Card Snap Design for Techniques */
+  .techniques-scroll-wrapper {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+
+  .techniques-cards-container {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 10px 0 20px 0;
+    gap: 24px;
+  }
+
+  .techniques-cards-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .techniques-cards-container .article-card {
+    flex: 0 0 calc((100% - 48px) / 3);
+    width: calc((100% - 48px) / 3);
+    scroll-snap-align: start;
+    box-sizing: border-box;
+    background: #ffffff;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    border: 1px solid #e2e8f0;
+    transition: var(--transition-smooth);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .article-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); border-color: #10b981; }
+  .article-banner { height: 220px; display: flex; align-items: center; justify-content: center; position: relative; transition: var(--transition-smooth); background-size: cover; background-position: center; background-color: #10b981; }
+  .article-card:hover .article-banner { transform: scale(1.02); }
+  .article-banner i { font-size: 4rem; color: #fef08a; transition: var(--transition-smooth); text-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .article-card:hover .article-banner i { transform: rotate(-10deg) scale(1.1); }
+  .article-tag { position: absolute; top: 16px; left: 16px; background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); color: #ffffff; font-size: 0.75rem; padding: 4px 14px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.15); }
+  .article-body { padding: 24px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+  .article-body h4 { font-size: 1.15rem; font-weight: 700; margin: 0 0 10px; transition: var(--transition-smooth); }
+  .article-card:hover .article-body h4 { color: #059669; }
+  .article-body p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin: 0 0 18px; }
+  .article-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: #94a3b8; border-top: 1px solid #f8fafc; padding-top: 14px; flex-wrap: wrap; gap: 8px; }
+  .article-footer .like-wrapper { display: flex; align-items: center; gap: 6px; cursor: pointer; transition: var(--transition-smooth); font-weight: 500; }
+  .article-footer .like-wrapper i { transition: var(--transition-smooth); font-size: 1rem; }
+  .article-footer .like-wrapper:hover i { transform: scale(1.2); color: #e11d48; }
+  .article-footer .like-wrapper.liked i { color: #e11d48; }
+  .article-footer .download-btn { background: var(--agri-green); color: #fff !important; padding: 6px 14px; border-radius: 30px; font-size: 0.75rem; font-weight: 600; transition: var(--transition-smooth); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; border: none; cursor: pointer; }
+  .article-footer .download-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16,185,129,0.3); background: #059669; }
+
+  /* Dots Indicator Styling for Horizontal Scroll */
+  .pagination-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #cbd5e1;
+    transition: var(--transition-smooth);
+    cursor: pointer;
+  }
+  .dot.active {
+    width: 24px;
+    border-radius: 12px;
+    background-color: var(--agri-green);
+  }
+
+  /* Mobile horizontal scroll styling (Responsive Swiper Look - Exactly 1 Card Full View) */
+  @media (max-width: 991px) {
+    .responsive-scroll-container {
+      display: flex !important;
+      overflow-x: auto !important;
+      scroll-snap-type: x mandatory !important;
+      scroll-behavior: smooth !important;
+      -webkit-overflow-scrolling: touch !important;
+      padding: 10px 0 25px 0 !important;
+      gap: 0 !important;
+      scrollbar-width: none;
+    }
+    .responsive-scroll-container::-webkit-scrollbar {
+      display: none;
+    }
+    .card-feature, .feature-box {
+      flex: 0 0 100% !important;
+      min-width: 100% !important;
+      scroll-snap-align: center !important;
+      box-sizing: border-box !important;
+    }
+    .techniques-cards-container {
+      gap: 0 !important;
+      padding: 10px 0 20px 0 !important;
+    }
+    .techniques-cards-container .article-card {
+      flex: 0 0 100% !important;
+      min-width: 100% !important;
+      scroll-snap-align: center !important;
+      box-sizing: border-box !important;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .card-feature, .feature-box, .techniques-cards-container .article-card {
+      flex: 0 0 100% !important;
+      min-width: 100% !important;
+    }
+  }
+
+  .header-with-link { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 28px; flex-wrap: wrap; gap: 15px; }
+  .header-with-link h2 { font-size: 1.8rem; font-weight: 800; margin: 0; }
+  .header-with-link a { color: var(--agri-green); text-decoration: none; font-size: 0.95rem; font-weight: 600; transition: var(--transition-smooth); display: inline-flex; align-items: center; gap: 6px; }
+  .header-with-link a:hover { color: #059669; transform: translateX(4px); }
+
+  .categories-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+  .category-card { background: #ffffff; border-radius: var(--radius-sm); padding: 22px 12px; text-align: center; box-shadow: var(--shadow-card); border: 1px solid #e2e8f0; transition: var(--transition-smooth); cursor: pointer; position: relative; overflow: hidden; }
+  .category-card::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: linear-gradient(90deg, #10b981, #34d399); transform: scaleX(0); transform-origin: center; transition: transform 0.4s ease; }
+  .category-card:hover::after { transform: scaleX(1); }
+  .category-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); border-color: #10b981; }
+  .category-card i { font-size: 2rem; color: var(--agri-green); margin-bottom: 10px; transition: var(--transition-smooth); }
+  .category-card:hover i { transform: scale(1.2) rotate(-10deg); }
+  .category-card span { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
+  .category-card small { font-size: 0.7rem; color: var(--text-muted); }
+
+  .category-detail-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.3s ease; }
+  .category-detail-overlay.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+  .category-detail-modal { background: #ffffff; border-radius: var(--radius-lg); max-width: 750px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 40px 36px; box-shadow: 0 40px 100px rgba(0,0,0,0.3); position: relative; animation: slideUp 0.4s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  .category-detail-modal .close-btn { position: absolute; top: 16px; right: 20px; background: none; border: none; font-size: 1.8rem; color: var(--text-muted); cursor: pointer; transition: var(--transition-smooth); padding: 4px 10px; border-radius: 50%; }
+  .category-detail-modal .close-btn:hover { background: #f1f5f9; color: var(--text-main); transform: rotate(90deg); }
+  .category-detail-modal .modal-icon { font-size: 3.5rem; color: var(--agri-green); margin-bottom: 12px; }
+  .category-detail-modal h3 { font-size: 1.8rem; font-weight: 800; margin: 0 0 8px; color: var(--text-main); }
+  .category-detail-modal .modal-subtitle { font-size: 1rem; color: var(--text-muted); margin-bottom: 20px; }
+  .category-detail-modal .modal-divider { height: 2px; background: linear-gradient(90deg, #10b981, #34d399); border-radius: 4px; margin: 16px 0 20px; width: 60px; }
+  .category-detail-modal .modal-content { font-size: 1rem; line-height: 1.8; color: var(--text-main); }
+  .category-detail-modal .modal-content ul { list-style: none; padding: 0; margin: 12px 0; }
+  .category-detail-modal .modal-content ul li { padding: 8px 0; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; gap: 12px; }
+  .category-detail-modal .modal-content ul li:last-child { border-bottom: none; }
+  .category-detail-modal .modal-content ul li i { color: var(--agri-green); width: 20px; text-align: center; }
+  .category-detail-modal .modal-tag { display: inline-block; background: #dcfce7; color: #059669; padding: 2px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-top: 8px; }
+
+  .modal-actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .modal-actions .modal-action-btn { padding: 12px 32px; background: var(--agri-green); color: #fff; border: none; border-radius: 30px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: var(--transition-smooth); display: inline-flex; align-items: center; gap: 10px; }
+  .modal-actions .modal-action-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(16,185,129,0.3); background: #059669; }
+  .modal-actions .modal-download-btn { padding: 12px 28px; background: #ffffff; color: var(--agri-green); border: 2px solid var(--agri-green); border-radius: 30px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: var(--transition-smooth); display: inline-flex; align-items: center; gap: 10px; }
+  .modal-actions .modal-download-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(16,185,129,0.15); background: var(--agri-green); color: #fff; }
+
+  .bottom-cta-banner { background: linear-gradient(135deg, #0a3d0a 0%, #1a6e1a 40%, #10b981 100%); border-radius: 32px; padding: 60px 40px; text-align: center; color: #ffffff; margin: 80px auto 40px; max-width: 1400px; position: relative; overflow: hidden; }
+  .bottom-cta-banner::before { content: ''; position: absolute; top: -50%; right: -20%; width: 60%; height: 200%; background: radial-gradient(ellipse, rgba(254,240,138,0.08) 0%, transparent 70%); animation: floatGlow 8s ease-in-out infinite; }
+  .bottom-cta-banner i.rocket { font-size: 3.5rem; margin-bottom: 15px; color: #fef08a; display: block; animation: floatRocket 3s ease-in-out infinite; }
+  @keyframes floatRocket { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-15px) rotate(5deg); } }
+  .bottom-cta-banner h2 { font-size: 2.4rem; font-weight: 800; margin: 0 0 10px; position: relative; z-index: 2; }
+  .bottom-cta-banner p { font-size: 1.05rem; opacity: 0.9; margin: 0 0 30px; position: relative; z-index: 2; }
+  .cta-btns { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; position: relative; z-index: 2; }
+  .cta-btns .btn-white { background: #ffffff; color: #059669 !important; }
+  .cta-btns .btn-outline { border: 2px solid rgba(255,255,255,0.4); color: #ffffff !important; }
+  .cta-btns .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: #ffffff; }
+
+  .pdf-viewer-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(12px); z-index: 99999; align-items: center; justify-content: center; padding: 30px; animation: fadeIn 0.3s ease; }
+  .pdf-viewer-overlay.active { display: flex; }
+  .pdf-viewer-modal { background: #ffffff; border-radius: 32px; max-width: 1000px; width: 100%; max-height: 92vh; overflow: hidden; box-shadow: 0 50px 120px rgba(0,0,0,0.5); animation: slideUp 0.4s ease; display: flex; flex-direction: column; }
+  .pdf-viewer-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 28px; border-bottom: 1px solid #f1f5f9; background: #fafcff; flex-shrink: 0; }
+  .pdf-viewer-header h3 { font-size: 1.2rem; font-weight: 700; margin: 0; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+  .pdf-viewer-header h3 i { color: var(--agri-green); }
+  .pdf-viewer-header .close-viewer { background: none; border: none; font-size: 1.8rem; color: #94a3b8; cursor: pointer; transition: var(--transition-smooth); padding: 0 6px; border-radius: 50%; line-height: 1; }
+  .pdf-viewer-header .close-viewer:hover { color: #e11d48; transform: rotate(90deg); }
+  .pdf-viewer-body { padding: 20px; overflow-y: auto; flex: 1; background: #f8fafc; }
+  .pdf-viewer-body iframe, .pdf-viewer-body object { width: 100%; height: 70vh; border: none; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+  .pdf-viewer-footer { padding: 16px 28px; border-top: 1px solid #f1f5f9; background: #ffffff; display: flex; gap: 14px; flex-wrap: wrap; flex-shrink: 0; }
+  .pdf-viewer-footer .btn-download-pdf { background: var(--agri-green); color: #fff; border: none; padding: 10px 28px; border-radius: 40px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: var(--transition-smooth); display: inline-flex; align-items: center; gap: 8px; }
+  .pdf-viewer-footer .btn-download-pdf:hover { background: #059669; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16,185,129,0.3); }
+  .pdf-viewer-footer .btn-close-viewer { background: #f1f5f9; color: var(--text-main); border: none; padding: 10px 28px; border-radius: 40px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: var(--transition-smooth); }
+  .pdf-viewer-footer .btn-close-viewer:hover { background: #e2e8f0; }
+  .view-pdf-btn { background: #3b82f6; color: #fff !important; padding: 6px 14px; border-radius: 30px; font-size: 0.75rem; font-weight: 600; transition: var(--transition-smooth); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; border: none; cursor: pointer; }
+  .view-pdf-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(59,130,246,0.3); background: #2563eb; }
+
+  @media (max-width: 1024px) {
+    .hero-container { grid-template-columns: 1fr; gap: 40px; }
+    .hero-title { font-size: 3.2rem; }
+    .hero-wrapper { min-height: auto; padding: 60px 40px; }
+    .categories-grid { grid-template-columns: repeat(3, 1fr); }
+    .category-detail-modal { padding: 30px 24px; }
+  }
+  @media (max-width: 768px) {
+    .hero-wrapper { padding: 40px 24px; border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; }
+    .hero-title { font-size: 2.4rem; }
+    .hero-desc { font-size: 0.95rem; }
+    .hero-stats { gap: 25px; flex-wrap: wrap; }
+    .hero-dashboard-card { grid-template-columns: 1fr 1fr; padding: 16px; }
+    .dash-item { height: 100px; }
+    .section-container { padding: 0 20px; margin: 40px auto; }
+    .categories-grid { grid-template-columns: repeat(2, 1fr); }
+    .bottom-cta-banner { padding: 40px 20px; border-radius: 24px; }
+    .bottom-cta-banner h2 { font-size: 1.8rem; }
+    .section-header h2 { font-size: 1.6rem; }
+    .category-detail-modal { padding: 24px 18px; max-width: 95%; }
+    .category-detail-modal h3 { font-size: 1.4rem; }
+    .modal-actions { flex-direction: column; }
+    .modal-actions .modal-action-btn, .modal-actions .modal-download-btn { width: 100%; justify-content: center; }
+    .pdf-viewer-overlay { padding: 12px; }
+    .pdf-viewer-modal { max-height: 96vh; border-radius: 20px; }
+    .pdf-viewer-body { padding: 10px; }
+    .pdf-viewer-body iframe, .pdf-viewer-body object { height: 75vh; }
+  }
+  @media (max-width: 480px) {
+    .hero-title { font-size: 1.8rem; }
+    .hero-btns { flex-direction: column; width: 100%; }
+    .hero-btns a { width: 100%; justify-content: center; }
+    .categories-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .category-card { padding: 16px 8px; }
+    .hero-dashboard-card { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dash-item { height: 80px; }
+    .dash-item i { font-size: 2rem; }
+    .stat-item h3 { font-size: 1.6rem; }
+    .category-detail-modal { padding: 20px 16px; }
+  }
+</style>
+
+<!-- Particles -->
+<div class="particles">
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+</div>
+
+<!-- Full Screen Hero -->
+<div class="hero-wrapper">
+  <div class="hero-container">
+    <div class="hero-left">
+      <div class="hero-pill">
+        <i class="fas fa-sparkles"></i> AI Powered • 24/7 Available
+      </div>
+      <h1 class="hero-title">
+        စပါးစိုက်ပျိုးရေး<br>
+        <span>အကူအညီ</span>
+      </h1>
+      <p class="hero-desc">
+        IT နည်းပညာဖြင့် စပါးစိုက်ပျိုးရေးကို ထိရောက်ထက်မြက်စွာ စီမံခန့်ခွဲပါ။ ရောဂါများရှာဖွေ၊
+        စိုက်ပျိုးနည်းလမ်းများနှင့် အချိန်နှင့်တစ်ပြေးညီ အကြံပြုချက်များ။
+      </p>
+      <div class="hero-btns">
+        <a href="/predict" class="btn-white"><i class="fas fa-search"></i> ရောဂါရှာဖွေမည်</a>
+        <a href="{{ url_for('village') }}" class="btn-outline"><i class="fas fa-map-location-dot"></i> လယ်ယာမြေစီမံခန့်ခွဲမည်</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-dashboard-card">
+        <div class="dash-item">
+          <i class="fas fa-seedling"></i>
+          <span>စိုက်ပျိုးနည်းလမ်းများ</span>
+        </div>
+        <div class="dash-item">
+          <i class="fas fa-microscope"></i>
+          <span>ပိုးမွှားရောဂါများ</span>
+        </div>
+        <div class="dash-item">
+          <i class="fas fa-robot"></i>
+          <span>IT အကူအညီ</span>
+        </div>
+        <div class="dash-item">
+          <i class="fas fa-chart-bar"></i>
+          <span>တိကျမှု</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Main Features -->
+<div class="section-container" id="section-container1">
+  <div class="section-header">
+    <div class="line"></div>
+    <h2>စတင်အသုံးပြုရန်</h2>
+    <p>အောက်ပါ Feature များထဲမှ တစ်ခုကို ရွေးချယ်ပါ</p>
+  </div>
+
+  <div class="responsive-scroll-container" id="mainFeaturesContainer">
+    <div class="card-feature">
+      <div>
+        <i class="fas fa-search main-icon"></i>
+        <h3>ရောဂါရှာဖွေမှု</h3>
+        <p>စပါးပင်တွင်ကျရောက်နေသော ရောဂါလက္ခဏာများဖြင့် ရောဂါရှာဖွေပါ။ AI မှ တိကျစွာ ခန့်မှန်းပေးပါမည်။</p>
+      </div>
+      <a href="/predict" class="btn-card">စတင်ရှာဖွေမည် →</a>
+    </div>
+
+    <div class="card-feature blue-bg">
+      <div>
+        <i class="fas fa-map-location-dot main-icon" style="color: #2563eb;"></i>
+        <h3>လယ်ယာမြေစီမံခန့်ခွဲမှု</h3>
+        <p>မြေပုံပေါ်တွင် လယ်ကွင်းများကို Polygon ဖြင့် တိုင်းတာပြီး စာရင်းသိမ်းဆည်းပါ။ ဧရိယာအချက်အလက်များကို စနစ်တကျ စီမံခန့်ခွဲနိုင်ပါသည်။</p>
+      </div>
+      <a href="/village" class="btn-card">မြေပုံဖွင့်ရန် →</a>
+    </div>
+
+    <div class="card-feature purple-bg">
+      <div>
+        <i class="fas fa-book-open main-icon" style="color: #9333ea;"></i>
+        <h3>စိုက်ပျိုးနည်းလမ်းများ</h3>
+        <p>အထွက်တိုး စပါးစိုက်ပျိုးနည်းလမ်းများကို လေ့လာပါ။</p>
+      </div>
+      <a href="#all-techniques" class="btn-card">လေ့လာမည် →</a>
+    </div>
+
+    <div class="card-feature" style="background:#ffffff; border-color:#e2e8f0;">
+      <div>
+        <i class="fas fa-calendar-alt main-icon" style="color:#d97706;"></i>
+        <h3>📅 စိုက်ပျိုးပြက္ခဒိန်</h3>
+        <p>စပါးစိုက်ပျိုးရာသီ၊ ပြုစုစောင့်ရှောက်ရမည့်အချိန်များနှင့် ရိတ်သိမ်းချိန်ကို အချိန်ဇယားဖြင့် ကြည့်ရှုပါ။</p>
+      </div>
+      <a href="/farming-calendar" class="btn-card" style="background:#d97706;">ပြက္ခဒိန်ကြည့်မည် →</a>
+    </div>
+
+    <div class="card-feature" style="background:#ffffff; border-color:#e2e8f0;">
+      <div>
+        <i class="fas fa-users main-icon" style="color:#059669;"></i>
+        <h3>💬 ဆွေးနွေးရန်</h3>
+        <p>တောင်သူများနှင့် စိုက်ပျိုးရေးပညာရှင်များ အချင်းချင်း အတွေ့အကြုံမျှဝေပြီး ဆွေးနွေးနိုင်သော စကားဝိုင်း။</p>
+      </div>
+      <a href="/forum" class="btn-card" style="background:#059669;">ပါဝင်ဆွေးနွေးမည် →</a>
+    </div>
+
+    <div class="card-feature" style="background:#ffffff; border-color:#e2e8f0;">
+      <div>
+        <i class="fas fa-newspaper main-icon" style="color:#ea580c;"></i>
+        <h3>📰 သတင်းများ</h3>
+        <p>မြန်မာနိုင်ငံ၏ စိုက်ပျိုးရေးသတင်းများနှင့် ခေတ်မီနည်းပညာများကို စုစည်းကြည့်ရှုပါ။</p>
+      </div>
+      <a href="/videos" class="btn-card" style="background:#ea580c;">သတင်းကြည့်မည် →</a>
+    </div>
+  </div>
+  <!-- Pagination Dots for Main Features -->
+  <div class="pagination-dots" id="mainFeaturesDots"></div>
+</div>
+
+<!-- 3. Featured Articles (Horizontal Scroll Snap Design) -->
+<div class="section-container" id="all-techniques">
+  <div class="header-with-link">
+    <div>
+      <h2 style="display:flex; align-items:center; gap:10px;">🌾 စပါးအထူးပြု စိုက်ပျိုးနည်း (၉) နည်း</h2>
+      <p style="font-size:1.1rem; color:var(--text-muted); margin:4px 0 0;">ခေတ်မီထိရောက်သော စိုက်ပျိုးနည်းစနစ်များ</p>
+      <p style="font-size:0.9rem; color:var(--text-muted); margin:4px 0 0;">မအူပင်မြို့နယ်တွင် အဓိကစိုက်ပျိုးသော စပါးစိုက်ပျိုးရေးနည်းလမ်း (၃) ခုမှာ ပျိုးထောင်စိုက်ပျိုးနည်း၊ စပါးကြဲပက်စိုက်ပျိုးနည်း၊ Seeder ဖြင့်တိုက်ရိုက်မျိုးစေ့ချစိုက်ပျိုးနည်း စသည်တို့ဖြစ်ပါသည်။</p>
+    </div>
+  </div>
+
+  <div class="techniques-scroll-wrapper">
+    <div class="techniques-cards-container" id="techniquesScrollContainer">
+      <!-- Card 1 -->
+      <div class="article-card">
+        <div class="article-banner" style="background-image: url('/static/uploads/field5.jpg');">
+          <span class="article-tag">Direct Seeding • Wet</span>
+        </div>
+        <div class="article-body">
+          <h4>စပါးတိုက်ရိုက်မျိုးစေ့ချ (အစို) စိုက်ပျိုးနည်း</h4>
+          <p>ရေဝပ်မြေတွင် မျိုးစေ့ကို တိုက်ရိုက်ချ၍ စိုက်ပျိုးနည်း။ အချိန်ကုန်သက်သာပြီး လုပ်အားသက်သာသည်။</p>
+          <div class="article-footer">
+            <div class="like-wrapper" onclick="toggleLike(this, 1)">
+              <i class="far fa-heart"></i> <span class="like-count" data-id="1">24</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="view-pdf-btn" onclick="openPdfViewer('/static/pdf/စပါးတိုက်ရိုက်မျိုးစေ့ချ(အစို)စိုက်ပျိုးနည်း.pdf', 'စပါးတိုက်ရိုက်မျိုးစေ့ချ (အစို) စိုက်ပျိုးနည်း')"><i class="fas fa-eye"></i> View</button>
+              <a href="#" class="download-btn" onclick="downloadPDF('စပါးတိုက်ရိုက်မျိုးစေ့ချ(အစို)စိုက်ပျိုးနည်း.pdf'); return false;"><i class="fas fa-download"></i> Download</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="article-card">
+        <div class="article-banner" style="background-image: url('/static/uploads/field6.jpg');">
+          <span class="article-tag">Direct Seeding • Dry</span>
+        </div>
+        <div class="article-body">
+          <h4>စပါးအခြောက်တိုက်ရိုက်မျိုးစေ့ချ စိုက်ပျိုးနည်း</h4>
+          <p>မြေခြောက်တွင် မျိုးစေ့ချ၍ စိုက်ပျိုးနည်း။ ရေသွင်းစနစ်နှင့် လိုက်ဖက်မှုရှိသည်။</p>
+          <div class="article-footer">
+            <div class="like-wrapper" onclick="toggleLike(this, 2)">
+              <i class="far fa-heart"></i> <span class="like-count" data-id="2">18</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="view-pdf-btn" onclick="openPdfViewer('/static/pdf/စပါးအခြောက်တိုက်ရိုက်မျိုးစေ့ချစိုက်ပျိုးနည်း.pdf', 'စပါးအခြောက်တိုက်ရိုက်မျိုးစေ့ချ စိုက်ပျိုးနည်း')"><i class="fas fa-eye"></i> View</button>
+              <a href="#" class="download-btn" onclick="downloadPDF('စပါးအခြောက်တိုက်ရိုက်မျိုးစေ့ချစိုက်ပျိုးနည်း.pdf'); return false;"><i class="fas fa-download"></i> Download</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="article-card">
+        <div class="article-banner" style="background-image: url('/static/uploads/field7.jpg');">
+          <span class="article-tag">Water Management • AWD</span>
+        </div>
+        <div class="article-body">
+          <h4>စိုတစ်ခါ၊ခြောက်တစ်လှည့် (AWD) ရေသွင်းစိုက်ပျိုးနည်း</h4>
+          <p>ရေကို ထိန်းသိမ်းပြီး အထွက်တိုးစေသော စနစ်။ ရေအသုံးပြုမှု သက်သာသည်။</p>
+          <div class="article-footer">
+            <div class="like-wrapper" onclick="toggleLike(this, 3)">
+              <i class="far fa-heart"></i> <span class="like-count" data-id="3">31</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="view-pdf-btn" onclick="openPdfViewer('/static/pdf/စိုတစ်ခါ၊ခြောက်တစ်လှည့် ရေသွင်းစိုက်ပျိုးနည်းစနစ်.pdf', 'စိုတစ်ခါ၊ခြောက်တစ်လှည့် (AWD) ရေသွင်းစိုက်ပျိုးနည်း')"><i class="fas fa-eye"></i> View</button>
+              <a href="#" class="download-btn" onclick="downloadPDF('စိုတစ်ခါ၊ခြောက်တစ်လှည့် ရေသွင်းစိုက်ပျိုးနည်းစနစ်.pdf'); return false;"><i class="fas fa-download"></i> Download</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="article-card">
+        <div class="article-banner" style="background-image: url('/static/uploads/field8.jpg');">
+          <span class="article-tag">Nursery • Transplanting</span>
+        </div>
+        <div class="article-body">
+          <h4>ပျိုးထောင်စိုက်ပျိုးနည်း (ပျိုးခင်းမှ ပြောင်းစိုက်)</h4>
+          <p>ပျိုးခင်းတွင် ပျိုးထောင်ပြီး လယ်ကွင်းသို့ ပြောင်းစိုက်နည်း။ ရောဂါဒဏ်ခံနိုင်မှု ကောင်း။</p>
+          <div class="article-footer">
+            <div class="like-wrapper" onclick="toggleLike(this, 4)">
+              <i class="far fa-heart"></i> <span class="like-count" data-id="4">27</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="view-pdf-btn" onclick="openPdfViewer('/static/pdf/ပျိုးထောင်စိုက်ပျိုးသောနည်းစနစ်.pdf', 'ပျိုးထောင်စိုက်ပျိုးနည်း (ပျိုးခင်းမှ ပြောင်းစိုက်)')"><i class="fas fa-eye"></i> View</button>
+              <a href="#" class="download-btn" onclick="downloadPDF('ပျိုးထောင်စိုက်ပျိုးသောနည်းစနစ်.pdf'); return false;"><i class="fas fa-download"></i> Download</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="article-card">
+        <div class="article-banner" style="background-image: url('/static/uploads/field9.jpg');">
+          <span class="article-tag">Rolled Mat • Nursery</span>
+        </div>
+        <div class="article-body">
+          <h4>ပျိုးဖျာလိပ် ပျိုးထောင်နည်းဖြင့် စိုက်ပျိုးခြင်း</h4>
+          <p>ပျိုးဖျာကို လိပ်ပြီး စိုက်ပျိုးနည်း။ သယ်ယူရလွယ်ကူပြီး အမြစ်ကျန်းမာစေသည်။</p>
+          <div class="article-footer">
+            <div class="like-wrapper" onclick="toggleLike(this, 5)">
+              <i class="far fa-heart"></i> <span class="like-count" data-id="5">19</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="view-pdf-btn" onclick="openPdfViewer('/static/pdf/ပျိုးဖျာလိပ် ပျိုးထောင်နည်းဖြင့်စိုက်ပျိုးခြင်း.pdf', 'ပျိုးဖျာလိပ် ပျိုးထောင်နည်းဖြင့် စိုက်ပျိုးခြင်း')"><i class="fas fa-eye"></i> View</button>
+              <a href="#" class="download-btn" onclick="downloadPDF('ပျိုးဖျာလိပ် ပျိုးထောင်နည်းဖြင့်စိုက်ပျိုးခြင်း.pdf'); return false;"><i class="fas fa-download"></i> Download</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="article-card">
+        <div class="article-banner" style="background-image: url('/static/uploads/field1.jpg');">
+          <span class="article-tag">Drum Seeder</span>
+        </div>
+        <div class="article-body">
+          <h4>Drum Seeder ဖြင့် စပါးတိုက်ရိုက်မျိုးစေ့ချစိုက်ပျိုးနည်း</h4>
+          <p>Drum Seeder စက်ဖြင့် မျိုးစေ့ကို တိကျစွာ ချပေးနိုင်သော နည်းပညာ။ အချိန်ကုန်သက်သာစေသည်။</p>
+          <div class="article-footer">
+            <div class="like-wrapper" onclick="toggleLike(this, 6)">
+              <i class="far fa-heart"></i> <span class="like-count" data-id="6">22</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="view-pdf-btn" onclick="openPdfViewer('/static/pdf/Drum Seeder ဖြင့် စပါးတိုက်ရိုက်မျိုးစေ့ချစိုက်ပျိုးနည်း.pdf', 'Drum Seeder ဖြင့် စပါးတိုက်ရိုက်မျိုးစေ့ချစိုက်ပျိုးနည်း')"><i class="fas fa-eye"></i> View</button>
+              <a href="#" class="download-btn" onclick="downloadPDF('Drum Seeder ဖြင့် စပါးတိုက်ရိုက်မျိုးစေ့ချစိုက်ပျိုးနည်း.pdf'); return false;"><i class="fas fa-download"></i> Download</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 7 -->
+      <div class="article-card">
+        <div class="article-banner" style="background-image: url('/static/uploads/field2.jpg');">
+          <span class="article-tag">SRI • Organic</span>
+        </div>
+        <div class="article-body">
+          <h4>SRI နည်းဖြင့် စပါးစိုက်ပျိုးခြင်း (System of Rice Intensification)</h4>
+          <p>အပင်ငယ်ရွယ်စဉ် စိုက်ပြီး အမြစ်ဖွံ့ဖြိုးစေသော နည်း။ အထွက်နှုန်းမြင့်မားသည်။</p>
+          <div class="article-footer">
+            <div class="like-wrapper" onclick="toggleLike(this, 7)">
+              <i class="far fa-heart"></i> <span class="like-count" data-id="7">35</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="view-pdf-btn" onclick="openPdfViewer('/static/pdf/SRI နည်းဖြင့် စပါးစိုက်ပျိုးခြင်း.pdf', 'SRI နည်းဖြင့် စပါးစိုက်ပျိုးခြင်း')"><i class="fas fa-eye"></i> View</button>
+              <a href="#" class="download-btn" onclick="downloadPDF('SRI နည်းဖြင့် စပါးစိုက်ပျိုးခြင်း.pdf'); return false;"><i class="fas fa-download"></i> Download</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 8 -->
+      <div class="article-card">
+        <div class="article-banner" style="background-image: url('/static/uploads/field3.jpg');">
+          <span class="article-tag">Mechanized • Transplanter</span>
+        </div>
+        <div class="article-body">
+          <h4>ကောက်စိုက်စက်ဖြင့် စိုက်ပျိုးခြင်း</h4>
+          <p>ကောက်စိုက်စက်ဖြင့် အလိုအလျောက် ပျိုးစိုက်နည်း။ လုပ်အားသက်သာပြီး တိကျသည်။</p>
+          <div class="article-footer">
+            <div class="like-wrapper" onclick="toggleLike(this, 8)">
+              <i class="far fa-heart"></i> <span class="like-count" data-id="8">16</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="view-pdf-btn" onclick="openPdfViewer('/static/pdf/ကောက်စိုက်စက်ဖြင့်စိုက်ပျိုးခြင်း.pdf', 'ကောက်စိုက်စက်ဖြင့် စိုက်ပျိုးခြင်း')"><i class="fas fa-eye"></i> View</button>
+              <a href="#" class="download-btn" onclick="downloadPDF('ကောက်စိုက်စက်ဖြင့်စိုက်ပျိုးခြင်း.pdf'); return false;"><i class="fas fa-download"></i> Download</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 9 -->
+      <div class="article-card">
+        <div class="article-banner" style="background-image: url('/static/uploads/field4.jpg');">
+          <span class="article-tag">Broadcasting • Scatter</span>
+        </div>
+        <div class="article-body">
+          <h4>စပါးကြဲပက်စိုက်ပျိုးနည်း</h4>
+          <p>မျိုးစေ့ကို လယ်ကွင်းအနှံ့ ကြဲပက်စိုက်ပျိုးနည်း။ ရိုးရှင်းပြီး အချိန်ကုန်သက်သာသည်။</p>
+          <div class="article-footer">
+            <div class="like-wrapper" onclick="toggleLike(this, 9)">
+              <i class="far fa-heart"></i> <span class="like-count" data-id="9">14</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="view-pdf-btn" onclick="openPdfViewer('/static/pdf/စပါးကြဲပက်စိုက်ပျိုးနည်း.pdf', 'စပါးကြဲပက်စိုက်ပျိုးနည်း')"><i class="fas fa-eye"></i> View</button>
+              <a href="#" class="download-btn" onclick="downloadPDF('စပါးကြဲပက်စိုက်ပျိုးနည်း.pdf'); return false;"><i class="fas fa-download"></i> Download</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination Dots Indicator -->
+    <div class="pagination-dots" id="techniquesDots"></div>
+  </div>
+</div>
+
+<!-- 4. Categories -->
+<div class="section-container">
+  <div class="section-header">
+    <div class="line"></div>
+    <h2>📂 စပါးစိုက်ပျိုးရေးအကြောင်းအရာများ</h2>
+    <p>အကြောင်းအရာအလိုက် စိုက်ပျိုးနည်းလမ်းများကို လေ့လာပါ</p>
+  </div>
+
+  <div class="categories-grid">
+    <div class="category-card" onclick="openCategoryDetail('preparation')">
+      <i class="fas fa-tractor"></i>
+      <span>Preparation</span>
+      <small>မြေပြုပြင်ခြင်း</small>
+    </div>
+    <div class="category-card" onclick="openCategoryDetail('planting')">
+      <i class="fas fa-seedling"></i>
+      <span>Planting</span>
+      <small>စိုက်ပျိုးခြင်း</small>
+    </div>
+    <div class="category-card" onclick="openCategoryDetail('maintenance')">
+      <i class="fas fa-wrench"></i>
+      <span>Maintenance</span>
+      <small>ထိန်းသိမ်းခြင်း</small>
+    </div>
+    <div class="category-card" onclick="openCategoryDetail('harvest')">
+      <i class="fas fa-wheat-awn"></i>
+      <span>Harvest</span>
+      <small>ရိတ်သိမ်းခြင်း</small>
+    </div>
+    <div class="category-card" onclick="openCategoryDetail('organic')">
+      <i class="fas fa-leaf"></i>
+      <span>Organic</span>
+      <small>သဘာဝမြေဩဇာ</small>
+    </div>
+    <div class="category-card" onclick="openCategoryDetail('general')">
+      <i class="fas fa-book"></i>
+      <span>General</span>
+      <small>ဗဟုသုတများ</small>
+    </div>
+  </div>
+</div>
+
+<!-- Category Detail Modal -->
+<div class="category-detail-overlay" id="categoryModal">
+  <div class="category-detail-modal">
+    <button class="close-btn" onclick="closeCategoryDetail()">&times;</button>
+    <div class="modal-icon" id="modalIcon"><i class="fas fa-tractor"></i></div>
+    <h3 id="modalTitle">Preparation</h3>
+    <p class="modal-subtitle" id="modalSubtitle">မြေပြုပြင်ခြင်းဆိုင်ရာ အကြောင်းအရာများ</p>
+    <div class="modal-divider"></div>
+    <div class="modal-content" id="modalContent">
+      <p>ဤကဏ္ဍတွင် စပါးစိုက်ပျိုးရေးအတွက် မြေပြုပြင်ခြင်းဆိုင်ရာ အချက်အလက်များ ပါဝင်ပါသည်။</p>
+      <ul>
+        <li><i class="fas fa-check-circle"></i> မြေဩဇာပြင်ဆင်ခြင်း</li>
+        <li><i class="fas fa-check-circle"></i> မြေတိုင်းခြင်းနှင့် စစ်ဆေးခြင်း</li>
+        <li><i class="fas fa-check-circle"></i> ရေသွင်းစနစ် စီမံခြင်း</li>
+      </ul>
+      <span class="modal-tag"><i class="far fa-clock"></i> နောက်ဆုံးမွမ်းမံ: ၂၀၂၆ ဩဂုတ်</span>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-action-btn" onclick="openCategoryFullDetail()">
+        <i class="fas fa-arrow-right"></i> အသေးစိတ်လေ့လာမည်
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 5. Features List -->
+<div class="section-container">
+  <div class="section-header">
+    <div class="line"></div>
+    <h2>✨ အထူးအချက်အလက်များ</h2>
+    <p>IT နည်းပညာဖြင့် စပါးစိုက်ပျိုးမှုကို မြှင့်တင်ပါ။</p>
+  </div>
+
+  <div class="responsive-scroll-container" id="extraFeaturesContainer">
+    <div class="feature-box">
+      <div class="icon-square green"><i class="fas fa-brain"></i></div>
+      <h5>AI နည်းပညာ</h5>
+      <p>စပါးရောဂါများကို တိကျစွာ ခန့်မှန်းပေးနိုင်သော မော်ဒယ်များ</p>
+    </div>
+    <div class="feature-box">
+      <div class="icon-square blue"><i class="fas fa-clock"></i></div>
+      <h5>24/7 အကူအညီ</h5>
+      <p>မည်သည့်အချိန်မဆို အကူအညီရယူနိုင်သော စနစ်</p>
+    </div>
+    <div class="feature-box">
+      <div class="icon-square purple"><i class="fas fa-mobile-alt"></i></div>
+      <h5>မိုဘိုင်းအသုံးပြုနိုင်မှု</h5>
+      <p>ဖုန်းဖြင့်လွယ်ကူစွာ အသုံးပြုနိုင်သော စမတ်ဒီဇိုင်း</p>
+    </div>
+    <div class="feature-box">
+      <div class="icon-square red"><i class="fas fa-shield-alt"></i></div>
+      <h5>အသုံးအများဆုံး စနစ်</h5>
+      <p>တောင်သူများအတွက် အသုံးဝင်သော နည်းလမ်းများ</p>
+    </div>
+    <div class="feature-box">
+      <div class="icon-square orange"><i class="fas fa-chart-line"></i></div>
+      <h5>အထွက်နှုန်းတိုးတက်မှု</h5>
+      <p>AI အကြံပြုချက်များဖြင့် အထွက်နှုန်းတိုးတက်စေခြင်း</p>
+    </div>
+    <div class="feature-box">
+      <div class="icon-square teal"><i class="fas fa-hand-holding-heart"></i></div>
+      <h5>ပတ်ဝန်းကျင်နှင့် သဟဇာတ</h5>
+      <p>သဘာဝပတ်ဝန်းကျင်ကို ထိန်းသိမ်းသော စိုက်ပျိုးနည်းများ</p>
+    </div>
+  </div>
+  <!-- Pagination Dots for Extra Features -->
+  <div class="pagination-dots" id="extraFeaturesDots"></div>
+</div>
+
+<!-- Bottom CTA -->
+<div class="bottom-cta-banner">
+  <i class="fas fa-rocket rocket"></i>
+  <h2>IT နည်းပညာဖြင့် စပါးစိုက်ပျိုးရေးကို မြှင့်တင်ပါ</h2>
+  <p>ယနေ့ပင် ကျွန်ုပ်တို့၏ AI ရောဂါရှာဖွေရေးကိရိယာကို စမ်းသုံးကြည့်ပါ။</p>
+  <div class="cta-btns">
+    <a href="/predict" class="btn-white"><i class="fas fa-search"></i> ရောဂါရှာဖွေမည်</a>
+    <a href="{{ url_for('village') }}" class="btn-outline"><i class="fas fa-map-location-dot"></i> လယ်ယာမြေစီမံခန့်ခွဲမည်</a>
+  </div>
+</div>
+
+<!-- PDF Viewer Overlay -->
+<div class="pdf-viewer-overlay" id="pdfViewerOverlay">
+  <div class="pdf-viewer-modal">
+    <div class="pdf-viewer-header">
+      <h3><i class="fas fa-file-pdf"></i> <span id="pdfViewerTitle">စာရွက်စာတမ်း</span></h3>
+      <button class="close-viewer" onclick="closePdfViewer()">&times;</button>
+    </div>
+    <div class="pdf-viewer-body" id="pdfViewerBody">
+      <iframe id="pdfViewerIframe" src=""></iframe>
+    </div>
+    <div class="pdf-viewer-footer">
+      <button class="btn-download-pdf" onclick="downloadCurrentPdf()"><i class="fas fa-download"></i> Download PDF</button>
+      <button class="btn-close-viewer" onclick="closePdfViewer()">ပိတ်မည်</button>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+  function getLikes(id) {
+    const stored = localStorage.getItem('like_' + id);
+    return stored ? parseInt(stored) : null;
+  }
+
+  function setLikes(id, count) {
+    localStorage.setItem('like_' + id, count.toString());
+  }
+
+  // Generic Function for Slider Dots & Scroll Handling
+  function initScrollDots(containerId, dotsId, itemSelector) {
+    const container = document.getElementById(containerId);
+    const dotsContainer = document.getElementById(dotsId);
+
+    if (!container || !dotsContainer) return;
+
+    const items = container.querySelectorAll(itemSelector);
+
+    function getCardsPerPage() {
+      return window.innerWidth <= 991 ? 1 : items.length;
+    }
+
+    function updateDots() {
+      dotsContainer.innerHTML = '';
+      const cardsPerPage = getCardsPerPage();
+
+      // Only display pagination dots on mobile view when cardsPerPage is 1
+      if (cardsPerPage > 1) return;
+
+      const totalPages = Math.ceil(items.length / cardsPerPage);
+
+      for (let i = 0; i < totalPages; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'dot' + (i === 0 ? ' active' : '');
+        dot.addEventListener('click', () => {
+          const targetCardIndex = i * cardsPerPage;
+          if (items[targetCardIndex]) {
+            items[targetCardIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          }
+        });
+        dotsContainer.appendChild(dot);
+      }
+    }
+
+    updateDots();
+    window.addEventListener('resize', updateDots);
+
+    container.addEventListener('scroll', () => {
+      const cardsPerPage = getCardsPerPage();
+      if (cardsPerPage > 1) return;
+
+      const cardWidth = container.offsetWidth;
+      const activePage = Math.round(container.scrollLeft / cardWidth);
+      const dots = dotsContainer.querySelectorAll('.dot');
+
+      dots.forEach((dot, index) => {
+        if (index === activePage) {
+          dot.classList.add('active');
+        } else {
+          dot.classList.remove('active');
+        }
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.like-count').forEach(function (el) {
+      const id = el.getAttribute('data-id');
+      const saved = getLikes(id);
+      if (saved !== null) {
+        el.innerText = saved;
+      }
+    });
+
+    // Initialize Scroll Snap & Pagination Dots for all responsive sections
+    initScrollDots('mainFeaturesContainer', 'mainFeaturesDots', '.card-feature');
+    initScrollDots('techniquesScrollContainer', 'techniquesDots', '.article-card');
+    initScrollDots('extraFeaturesContainer', 'extraFeaturesDots', '.feature-box');
+  });
+
+  function toggleLike(element, id) {
+    const heartIcon = element.querySelector('i');
+    const countSpan = element.querySelector('.like-count');
+    let count = parseInt(countSpan.innerText);
+
+    if (heartIcon.classList.contains('far')) {
+      heartIcon.classList.remove('far');
+      heartIcon.classList.add('fas');
+      element.classList.add('liked');
+      count += 1;
+    } else {
+      heartIcon.classList.remove('fas');
+      heartIcon.classList.add('far');
+      element.classList.remove('liked');
+      count -= 1;
+    }
+    countSpan.innerText = count;
+    setLikes(id, count);
+  }
+
+  const categoryData = {
+    preparation: {
+      icon: 'fa-tractor',
+      title: 'Preparation',
+      subtitle: 'မြေပြုပြင်ခြင်းဆိုင်ရာ အကြောင်းအရာများ',
+      content: `
+        <p>စပါးစိုက်ပျိုးရေးအတွက် မြေပြုပြင်ခြင်းဆိုင်ရာ အချက်အလက်များ ပါဝင်ပါသည်။</p>
+        <ul>
+          <li><i class="fas fa-check-circle"></i> မြေဩဇာပြင်ဆင်ခြင်းနှင့် စမ်းသပ်ခြင်း</li>
+          <li><i class="fas fa-check-circle"></i> မြေတိုင်းခြင်းနှင့် pH စစ်ဆေးခြင်း</li>
+          <li><i class="fas fa-check-circle"></i> ရေသွင်းစနစ် စီမံခြင်းနှင့် ရေနုတ်မြောင်းပြင်ဆင်ခြင်း</li>
+          <li><i class="fas fa-check-circle"></i> မြေဆီလွှာအာဟာရဖြည့်တင်းခြင်းနည်းလမ်းများ</li>
+        </ul>`
+    },
+    planting: {
+      icon: 'fa-seedling',
+      title: 'Planting',
+      subtitle: 'စိုက်ပျိုးခြင်းဆိုင်ရာ အကြောင်းအရာများ',
+      content: `
+        <p>စပါးစိုက်ပျိုးခြင်းဆိုင်ရာ နည်းလမ်းများနှင့် အကြံပြုချက်များ။</p>
+        <ul>
+          <li><i class="fas fa-check-circle"></i> မျိုးစေ့ရွေးချယ်ခြင်းနှင့် ပြင်ဆင်ခြင်း</li>
+          <li><i class="fas fa-check-circle"></i> စိုက်ပျိုးချိန်နှင့် ရာသီဥတုအခြေအနေ</li>
+          <li><i class="fas fa-check-circle"></i> စိုက်ပျိုးနည်းစနစ်များ (တိုက်ရိုက်ချ၊ ပျိုးထောင်စိုက်၊ SRI)</li>
+          <li><i class="fas fa-check-circle"></i> မျိုးစေ့ကြားကွာအကွာအဝေးသတ်မှတ်ခြင်း</li>
+        </ul>`
+    },
+    maintenance: {
+      icon: 'fa-wrench',
+      title: 'Maintenance',
+      subtitle: 'ထိန်းသိမ်းခြင်းဆိုင်ရာ အကြောင်းအရာများ',
+      content: `
+        <p>စပါးစိုက်ခင်းထိန်းသိမ်းခြင်းဆိုင်ရာ နည်းလမ်းများ။</p>
+        <ul>
+          <li><i class="fas fa-check-circle"></i> ပေါင်းမြက်သုတ်သင်ခြင်းနှင့် ကာကွယ်ခြင်း</li>
+          <li><i class="fas fa-check-circle"></i> ရေစီမံခန့်ခွဲမှုနှင့် ရေသွင်းခြင်း</li>
+          <li><i class="fas fa-check-circle"></i> အာဟာရဖြည့်တင်းခြင်းနှင့် မြေဩဇာအသုံးပြုခြင်း</li>
+          <li><i class="fas fa-check-circle"></i> ရောဂါနှင့် ပိုးမွှားကာကွယ်ခြင်း</li>
+        </ul>`
+    },
+    harvest: {
+      icon: 'fa-wheat-awn',
+      title: 'Harvest',
+      subtitle: 'ရိတ်သိမ်းခြင်းဆိုင်ရာ အကြောင်းအရာများ',
+      content: `
+        <p>စပါးရိတ်သိမ်းခြင်းဆိုင်ရာ နည်းလမ်းများနှင့် အကြံပြုချက်များ။</p>
+        <ul>
+          <li><i class="fas fa-check-circle"></i> ရိတ်သိမ်းချိန်သတ်မှတ်ခြင်းနှင့် အသင့်ဖြစ်ခြင်း</li>
+          <li><i class="fas fa-check-circle"></i> စက်ဖြင့်ရိတ်သိမ်းခြင်းနှင့် လက်ဖြင့်ရိတ်သိမ်းခြင်း</li>
+          <li><i class="fas fa-check-circle"></i> စပါးခြောက်သွေ့ခြင်းနှင့် သိုလှောင်ခြင်း</li>
+          <li><i class="fas fa-check-circle"></i> အထွက်နှုန်းတွက်ချက်ခြင်းနှင့် အရည်အသွေးစစ်ဆေးခြင်း</li>
+        </ul>`
+    },
+    organic: {
+      icon: 'fa-leaf',
+      title: 'Organic',
+      subtitle: 'သဘာဝမြေဩဇာဆိုင်ရာ အကြောင်းအရာများ',
+      content: `
+        <p>သဘာဝမြေဩဇာနှင့် အော်ဂဲနစ်စိုက်ပျိုးခြင်းဆိုင်ရာ အချက်အလက်များ။</p>
+        <ul>
+          <li><i class="fas fa-check-circle"></i> သဘာဝမြေဩဇာပြုလုပ်ခြင်းနှင့် အသုံးပြုခြင်း</li>
+          <li><i class="fas fa-check-circle"></i> အော်ဂဲနစ်ပိုးသတ်ဆေးများနှင့် ကာကွယ်ခြင်း</li>
+          <li><i class="fas fa-check-circle"></i> မြေဆီလွှာကျန်းမာရေးအတွက် သဘာဝနည်းလမ်းများ</li>
+          <li><i class="fas fa-check-circle"></i> အော်ဂဲနစ်စိုက်ပျိုးခြင်း၏ အကျိုးကျေးဇူးများ</li>
+        </ul>`
+    },
+    general: {
+      icon: 'fa-book',
+      title: 'General',
+      subtitle: 'ဗဟုသုတများနှင့် အထွေထွေအချက်အလက်များ',
+      content: `
+        <p>စပါးစိုက်ပျိုးရေးဆိုင်ရာ အထွေထွေဗဟုသုတများ။</p>
+        <ul>
+          <li><i class="fas fa-check-circle"></i> စပါးမျိုးကွဲများနှင့် ၎င်းတို့၏ ထူးခြားချက်များ</li>
+          <li><i class="fas fa-check-circle"></i> ရာသီဥတုပြောင်းလဲမှုနှင့် စပါးစိုက်ပျိုးခြင်း</li>
+          <li><i class="fas fa-check-circle"></i> စပါးစိုက်ပျိုးရေးတွင် ခေတ်မီနည်းပညာများ</li>
+          <li><i class="fas fa-check-circle"></i> စပါးအထွက်နှုန်းတိုးတက်စေရန် အကြံပြုချက်များ</li>
+        </ul>`
+    }
+  };
+
+    const categoryDetailData = {
+    preparation: {
+      title: 'Preparation',
+      subtitle: 'စပါးစိုက်ပျိုးရေးအတွက် မြေပြုပြင်ခြင်းဆိုင်ရာ အကြောင်းအရာများ',
+      content: `
+        <br>
+        <p>စပါးစိုက်ပျိုးရေးလုပ်ငန်းတွင် အရည်အသွေးကောင်းမွန်သော စပါးမျိုးများကို ရွေးချယ်စိုက်ပျိုးခြင်းသာမက စိုက်ပျိုးမည့်မြေကို ကြိုတင်စနစ်တကျ ပြင်ဆင်ခြင်းသည်လည်း အလွန်အရေးကြီးပါသည်။ မြေဆီလွှာ၏ အရည်အသွေး၊ အာဟာရဓာတ်ပါဝင်မှု၊ pH အခြေအနေ၊ ရေသွင်းရေထုတ်စနစ်နှင့် မြေမျက်နှာပြင်ညီညာမှုတို့သည် စပါးပင်၏ ကြီးထွားမှုနှင့် အထွက်နှုန်းအပေါ် တိုက်ရိုက်သက်ရောက်မှုရှိပါသည်။ ထို့ကြောင့် စိုက်ပျိုးရာသီမစတင်မီ မြေကို စနစ်တကျ စမ်းသပ်စစ်ဆေးပြီး လိုအပ်သည့် ပြုပြင်မှုများကို ဆောင်ရွက်သင့်ပါသည်။ မြေပြုပြင်ခြင်းကို စနစ်တကျ လုပ်ဆောင်နိုင်ပါက ရေ၊ မြေဩဇာနှင့် အခြားစိုက်ပျိုးရေးသွင်းအားစုများကို ထိရောက်စွာ အသုံးချနိုင်ပြီး စပါးအထွက်နှုန်းနှင့် အရည်အသွေးကို တိုးတက်စေနိုင်ပါသည်။</p><br>
+        <p><strong>၁။ မြေဩဇာပြင်ဆင်ခြင်းနှင့် စမ်းသပ်ခြင်း</strong></p><br>
+        <p>စပါးစိုက်ပျိုးရာတွင် မြေဆီလွှာအတွင်းရှိ အာဟာရဓာတ်များ၏ အခြေအနေကို သိရှိပြီး လိုအပ်ချက်နှင့် ကိုက်ညီသော မြေဩဇာကို အသုံးပြုရန် အရေးကြီးပါသည်။ မြေဆီလွှာတွင် နိုက်ထရိုဂျင်၊ ဖော့စဖရပ်နှင့် ပိုတက်စီယမ်ကဲ့သို့သော အဓိကအာဟာရဓာတ်များအပြင် အခြားအသေးစားအာဟာရဓာတ်များလည်း ပါဝင်ပါသည်။ အာဟာရဓာတ်များ မလုံလောက်ပါက စပါးပင်၏ အရွက်၊ အမြစ်နှင့် ပင်စည်ကြီးထွားမှုများ ထိခိုက်နိုင်ပြီး အထွက်နှုန်းကျဆင်းနိုင်ပါသည်။ အခြားတစ်ဖက်တွင် မြေဩဇာကို လိုအပ်သည်ထက် ပိုမိုအသုံးပြုပါက ကုန်ကျစရိတ်မြင့်တက်ခြင်း၊ အာဟာရဓာတ်မညီမျှခြင်းနှင့် ပတ်ဝန်းကျင်ထိခိုက်မှုများ ဖြစ်ပေါ်နိုင်ပါသည်။ ထို့ကြောင့် မြေစမ်းသပ်ခြင်းသည် မြေဩဇာအသုံးပြုမှုကို မှန်ကန်စွာ ဆုံးဖြတ်နိုင်ရန် အခြေခံအချက်တစ်ရပ် ဖြစ်ပါသည်။</p><br>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p><br>
+        <p>ပထမဦးစွာ စိုက်ခင်း၏ နေရာအမျိုးမျိုးမှ မြေဆီလွှာနမူနာများကို စနစ်တကျ ရယူရပါမည်။ နေရာတစ်ခုတည်းမှ မြေနမူနာယူခြင်းထက် စိုက်ခင်းအတွင်းရှိ မြေအခြေအနေမတူညီသော နေရာများမှ နမူနာများကို ရယူပြီး ကောင်းစွာရောစပ်ကာ ကိုယ်စားပြုနမူနာအဖြစ် စမ်းသပ်သင့်ပါသည်။ ထို့နောက် မြေနမူနာကို သက်ဆိုင်ရာ မြေဆီလွှာစမ်းသပ်ခန်းသို့ ပေးပို့၍ pH၊ အော်ဂဲနစ်ပစ္စည်းနှင့် အဓိကအာဟာရဓာတ်များ၏ အခြေအနေကို စစ်ဆေးနိုင်ပါသည်။ ရရှိလာသော စမ်းသပ်မှုရလဒ်များအပေါ် အခြေခံ၍ လိုအပ်သော မြေဩဇာအမျိုးအစားနှင့် ပမာဏကို သတ်မှတ်ရပါမည်။ သဘာဝမြေဩဇာ သို့မဟုတ် အော်ဂဲနစ်မြေဩဇာများကို အသုံးပြုပါက ကောင်းစွာဆွေးမြေ့ပြီးသော မြေဩဇာများကို ရွေးချယ်ကာ စိုက်ပျိုးမည့်မြေထဲသို့ ကြိုတင်ထည့်သွင်းနိုင်ပါသည်။ ဓာတ်မြေဩဇာများကိုလည်း မြေစမ်းသပ်မှုရလဒ်နှင့် သီးနှံလိုအပ်ချက်အပေါ် မူတည်၍ သတ်မှတ်ပမာဏအတိုင်း အသုံးပြုသင့်ပါသည်။</p><br>
+        <p><strong>၂။ မြေတိုင်းခြင်းနှင့် pH စစ်ဆေးခြင်း</strong></p><br>
+        <p>မြေတိုင်းခြင်းသည် စိုက်ခင်း၏ အရွယ်အစား၊ မြေမျက်နှာပြင်အနိမ့်အမြင့်နှင့် ရေစီးဆင်းနိုင်မှုအခြေအနေတို့ကို သိရှိနိုင်ရန် အရေးကြီးပါသည်။ စပါးစိုက်ခင်းတွင် မြေမျက်နှာပြင် မညီညာပါက အချို့နေရာများတွင် ရေအလွန်များပြီး အချို့နေရာများတွင် ရေမလုံလောက်ခြင်း ဖြစ်ပေါ်နိုင်ပါသည်။ ထိုအခြေအနေသည် စပါးပင်များ၏ ကြီးထွားမှု မညီမျှခြင်းနှင့် အထွက်နှုန်းကျဆင်းခြင်းတို့ကို ဖြစ်စေနိုင်ပါသည်။ ထို့အပြင် မြေဆီလွှာ၏ pH တန်ဖိုးသည် အာဟာရဓာတ်များကို အပင်မှ စုပ်ယူအသုံးပြုနိုင်မှုအပေါ် သက်ရောက်မှုရှိသောကြောင့် pH စစ်ဆေးခြင်းသည် မြေပြုပြင်ရာတွင် မရှိမဖြစ်လိုအပ်သော အဆင့်တစ်ခု ဖြစ်ပါသည်။</p><br>
+
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p><br>
+        <p>ပထမဦးစွာ စိုက်ခင်း၏ အလျား၊ အနံနှင့် စုစုပေါင်းဧရိယာကို တိုင်းတာပြီး စိုက်ခင်းမြေပုံ သို့မဟုတ် ရိုးရှင်းသော မှတ်တမ်းတစ်ခု ပြုလုပ်နိုင်ပါသည်။ ထို့နောက် မြေမျက်နှာပြင်၏ အနိမ့်အမြင့်များကို စစ်ဆေးပြီး ရေဝပ်နိုင်သည့်နေရာများနှင့် ရေမရောက်နိုင်သည့်နေရာများကို ဖော်ထုတ်ရပါမည်။ လိုအပ်ပါက မြေကို ဖြည့်ခြင်း၊ မြေဖယ်ခြင်းနှင့် မြေညှိခြင်းတို့ကို ပြုလုပ်၍ စိုက်ခင်းမျက်နှာပြင်ကို ပိုမိုညီညာအောင် ပြင်ဆင်နိုင်ပါသည်။</p><br>
+        <p>pH စစ်ဆေးရာတွင် စိုက်ခင်း၏ နေရာအမျိုးမျိုးမှ မြေနမူနာများကို ရယူပြီး pH meter သို့မဟုတ် သင့်လျော်သော မြေစမ်းသပ်ကိရိယာဖြင့် စစ်ဆေးနိုင်ပါသည်။ pH အခြေအနေသည် စပါးအတွက် သင့်တော်မှုမရှိပါက မြေဆီလွှာစမ်းသပ်မှုအပေါ် အခြေခံ၍ လိုအပ်သော မြေပြုပြင်ပစ္စည်းများကို အသုံးပြုနိုင်ပါသည်။ ဥပမာအားဖြင့် အက်ဆစ်ဓာတ်များလွန်းသောမြေတွင် သင့်လျော်သော ပမာဏဖြင့် ထုံးဓာတ်ပစ္စည်းများ အသုံးပြု၍ မြေ၏ အက်ဆစ်ဓာတ်ကို လျှော့ချနိုင်ပါသည်။ သို့သော် မြေစမ်းသပ်မှုမပြုလုပ်ဘဲ မြေပြုပြင်ပစ္စည်းများကို ခန့်မှန်း၍ အလွန်အကျွံအသုံးပြုခြင်းကို ရှောင်ရှားသင့်ပါသည်။</p><br>
+
+        <p><strong>၃။ ရေသွင်းစနစ် စီမံခြင်းနှင့် ရေနုတ်မြောင်းပြင်ဆင်ခြင်း</strong></p><br>
+        <p>ရေသည် စပါးစိုက်ပျိုးရေးအတွက် အရေးကြီးသော အရင်းအမြစ်တစ်ခုဖြစ်ပြီး စပါးပင်၏ ကြီးထွားမှုအဆင့်အမျိုးမျိုးတွင် သင့်တော်သော ရေပမာဏ ရရှိရန် လိုအပ်ပါသည်။ သို့သော် စပါးခင်းတွင် ရေအလွန်အကျွံရှိနေခြင်းသည်လည်း အမြစ်ပတ်ဝန်းကျင်အခြေအနေကို ထိခိုက်စေနိုင်ပြီး ရောဂါနှင့် အခြားပြဿနာများ ဖြစ်ပေါ်နိုင်ပါသည်။ ထို့ကြောင့် ရေကို လိုအပ်သည့်အချိန်တွင် ထိရောက်စွာ သွင်းနိုင်ရန်နှင့် ပိုလျှံသောရေကို အချိန်မီ ဖယ်ရှားနိုင်ရန် ရေသွင်းစနစ်နှင့် ရေနုတ်မြောင်းစနစ် နှစ်မျိုးလုံးကို ပေါင်းစပ်စီမံရန် လိုအပ်ပါသည်။</p><br>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p><br>
+        <p>ပထမဦးစွာ စိုက်ခင်းအနီးရှိ ရေအရင်းအမြစ်များကို စစ်ဆေးပြီး မြစ်၊ ချောင်း၊ ရေကန်၊ ရေတွင်း သို့မဟုတ် အခြားရေအရင်းအမြစ်များမှ ရေကို မည်သို့ရယူမည်ကို စီမံရပါမည်။ ထို့နောက် ရေသွင်းမြောင်းများကို စိုက်ခင်းတစ်ခုလုံးသို့ ရေညီမျှစွာ ရောက်ရှိနိုင်အောင် သင့်တော်သည့် လမ်းကြောင်းများဖြင့် ပြင်ဆင်ရပါမည်။ ရေသွင်းမြောင်းများတွင် ပေါက်ကြားမှု၊ မြောင်းပိတ်ဆို့မှုနှင့် ရေဆုံးရှုံးမှုများ မဖြစ်စေရန် ပုံမှန်စစ်ဆေးထိန်းသိမ်းသင့်ပါသည်။</p><br>
+        <p>တစ်ချိန်တည်းတွင် မိုးသည်းထန်စွာရွာသွန်းချိန်များ၌ ပိုလျှံသောရေများ လွယ်ကူစွာ ထွက်ခွာနိုင်ရန် ရေနုတ်မြောင်းများကိုလည်း ကြိုတင်ပြင်ဆင်ထားရပါမည်။ ရေနုတ်မြောင်းများကို အလွန်တိမ်လွန်းခြင်း သို့မဟုတ် ရေစီးဆင်းရန် လမ်းကြောင်းမမှန်ခြင်း မဖြစ်စေရန် စိုက်ခင်းမြေမျက်နှာပြင်နှင့် ကိုက်ညီအောင် ပြုလုပ်သင့်ပါသည်။ ထို့အပြင် မြောင်းများအတွင်း ပေါင်းပင်၊ မြက်နှင့် အမှိုက်များကြောင့် ရေစီးဆင်းမှု မပိတ်ဆို့စေရန် ပုံမှန်ရှင်းလင်းပေးရပါမည်။ ထိုသို့ ရေသွင်းရေထုတ်စနစ်ကို စနစ်တကျ စီမံခြင်းဖြင့် ရေကို ထိရောက်စွာ အသုံးချနိုင်ပြီး ရေဝပ်ခြင်းနှင့် ရေရှားပါးခြင်းတို့၏ သက်ရောက်မှုကို လျှော့ချနိုင်ပါသည်။</p><br>
+        <p><strong>၄။ မြေဆီလွှာအာဟာရဖြည့်တင်းခြင်းနည်းလမ်းများ</strong></p><br>
+        <p>မြေဆီလွှာ၏ အာဟာရအခြေအနေသည် စပါးပင်၏ အမြစ်ဖွံ့ဖြိုးမှု၊ အရွက်နှင့် ပင်စည်ကြီးထွားမှု၊ ပန်းပွင့်ခြင်းနှင့် စပါးစေ့ဖြစ်ထွန်းမှုတို့အတွက် အရေးကြီးပါသည်။ စပါးကို အကြိမ်ကြိမ်စိုက်ပျိုးခြင်းကြောင့် မြေဆီလွှာအတွင်းရှိ အာဟာရဓာတ်များ လျော့နည်းလာနိုင်သဖြင့် မြေ၏အာဟာရအခြေအနေကို ပုံမှန်စောင့်ကြည့်ပြီး လိုအပ်သလို ဖြည့်တင်းပေးရပါမည်။ အထူးသဖြင့် နိုက်ထရိုဂျင်သည် အပင်ကြီးထွားမှုအတွက်၊ ဖော့စဖရပ်သည် အမြစ်ဖွံ့ဖြိုးမှုနှင့် အပင်၏ စောစီးစွာကြီးထွားမှုအတွက်၊ ပိုတက်စီယမ်သည် အပင်၏ ခိုင်ခံ့မှုနှင့် ပတ်ဝန်းကျင်ဖိအားများကို ခံနိုင်ရည်ရှိစေရန် အရေးပါပါသည်။</p><br>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p><br>
+        <p>မြေဆီလွှာအာဟာရ ဖြည့်တင်းရာတွင် ပထမဦးစွာ မြေစမ်းသပ်မှုရလဒ်ကို အခြေခံ၍ မည်သည့်အာဟာရဓာတ် လိုအပ်နေသည်ကို သတ်မှတ်ရပါမည်။ ထို့နောက် သဘာဝမြေဩဇာများဖြစ်သည့် ဆွေးမြေ့ပြီးသော တိရစ္ဆာန်အညစ်အကြေးမြေဩဇာ၊ သစ်ရွက်ဆွေး၊ စိုက်ပျိုးရေးအကြွင်းအကျန်များမှ ပြုလုပ်ထားသော အော်ဂဲနစ်မြေဩဇာများကို သင့်တော်စွာ အသုံးပြုနိုင်ပါသည်။ အော်ဂဲနစ်မြေဩဇာများသည် မြေဆီလွှာ၏ ဖွဲ့စည်းပုံ၊ ရေထိန်းသိမ်းနိုင်စွမ်းနှင့် အော်ဂဲနစ်ပစ္စည်းပါဝင်မှုကို တိုးတက်စေနိုင်ပါသည်။</p><br>
+        <p>လိုအပ်သော အာဟာရဓာတ်များကို ဓာတ်မြေဩဇာဖြင့် ဖြည့်တင်းမည်ဆိုပါက မြေစမ်းသပ်မှုရလဒ်နှင့် စပါးပင်၏ လိုအပ်ချက်အပေါ် မူတည်၍ ပမာဏကို သတ်မှတ်သင့်ပါသည်။ မြေဩဇာကို တစ်ကြိမ်တည်း အလွန်အကျွံထည့်ခြင်းထက် စပါးပင်၏ ကြီးထွားမှုအဆင့်အလိုက် သင့်တော်သောအချိန်များတွင် ခွဲ၍ အသုံးပြုခြင်းသည် ပိုမိုထိရောက်နိုင်ပါသည်။ ထို့အပြင် မြေဩဇာထည့်ပြီးနောက် ရေစီးဆင်းမှုကြောင့် မြေဩဇာများ ဆုံးရှုံးမသွားစေရန် သင့်တော်သော စီမံခန့်ခွဲမှုများ ပြုလုပ်ရပါမည်။ မြေဆီလွှာအာဟာရကို နှစ်စဉ် စောင့်ကြည့်စစ်ဆေးပြီး လိုအပ်ချက်အလိုက် ပြန်လည်ဖြည့်တင်းခြင်းဖြင့် မြေဆီလွှာ၏ ရေရှည်အရည်အသွေးကို ထိန်းသိမ်းနိုင်ပါသည်။</p><br>
+        `
+    },
+    planting: {
+      title: 'Planting',
+      subtitle: 'စိုက်ပျိုးခြင်းဆိုင်ရာ အသေးစိတ် အကြောင်းအရာများ',
+      content: `
+        <p>စပါးစိုက်ပျိုးခြင်းသည် စပါးစိုက်ပျိုးရေးလုပ်ငန်းစဉ်၏ အဓိကအဆင့်တစ်ရပ်ဖြစ်ပြီး စိုက်ပျိုးမည့်မျိုးစေ့၏ အရည်အသွေး၊ စိုက်ပျိုးချိန်၊ ရာသီဥတုအခြေအနေ၊ စိုက်ပျိုးနည်းစနစ်နှင့် မျိုးစေ့ သို့မဟုတ် ပင်ပေါက်များ၏ အကွာအဝေးတို့ကို စနစ်တကျ စီမံဆောင်ရွက်ရန် လိုအပ်ပါသည်။ စိုက်ပျိုးချိန်တွင် မျိုးစေ့အရည်အသွေးမကောင်းခြင်း၊ ရာသီဥတုနှင့် မကိုက်ညီခြင်း သို့မဟုတ် အပင်များကို အလွန်ထူထပ်စွာ စိုက်ပျိုးခြင်းတို့သည် အပင်ကြီးထွားမှုနှင့် အထွက်နှုန်းကို ထိခိုက်စေနိုင်ပါသည်။ ထို့ကြောင့် မျိုးစေ့မှစတင်၍ စိုက်ပျိုးနည်းစနစ်အထိ အဆင့်တိုင်းကို သင့်တော်သော နည်းလမ်းများဖြင့် စီမံဆောင်ရွက်ခြင်းသည် အရေးကြီးပါသည်။</p>
+
+        <p><strong>၁။ မျိုးစေ့ရွေးချယ်ခြင်းနှင့် ပြင်ဆင်ခြင်း</strong></p>
+        <p>စပါးအထွက်နှုန်းနှင့် အရည်အသွေးကောင်းမွန်စေရန် အရည်အသွေးမြင့်မားသော မျိုးစေ့ကို ရွေးချယ်ခြင်းသည် ပထမဆုံးနှင့် အရေးကြီးဆုံးအဆင့်ဖြစ်ပါသည်။ မျိုးစေ့သည် သန့်ရှင်းပြီး ရောဂါပိုးကင်းစင်ကာ ပေါက်ဖွားနိုင်စွမ်းကောင်းမွန်သင့်ပါသည်။ ထို့အပြင် စိုက်ပျိုးမည့်ဒေသ၏ မြေဆီလွှာ၊ ရာသီဥတု၊ ရေအခြေအနေများနှင့် ကိုက်ညီသော မျိုးကို ရွေးချယ်သင့်ပြီး ဒေသအလိုက် အထွက်နှုန်းကောင်းမွန်သော မျိုးများကို ဦးစားပေးအသုံးပြုသင့်ပါသည်။ မျိုးစေ့အရည်အသွေးမကောင်းပါက ပေါက်ပင်အရေအတွက် မညီမျှခြင်း၊ အပင်ကြီးထွားမှုမကောင်းခြင်းနှင့် ရောဂါကျရောက်နိုင်ခြေ မြင့်တက်ခြင်းတို့ ဖြစ်ပေါ်နိုင်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>ပထမဦးစွာ အသိအမှတ်ပြုထားသော အရည်အသွေးကောင်း မျိုးစေ့ရင်းမြစ်မှ မျိုးစေ့ကို ရွေးချယ်သင့်ပါသည်။ ထို့နောက် ကျိုးပဲ့နေသောမျိုးစေ့များ၊ ပိုးစားထားသောမျိုးစေ့များ၊ အရောင်ပြောင်းနေသောမျိုးစေ့များနှင့် အညစ်အကြေးများကို ဖယ်ရှားရပါမည်။ မျိုးစေ့၏ အရည်အသွေးကို ရိုးရှင်းစွာ စစ်ဆေးရန် ရေထဲတွင် စိမ်၍ အလွန်ပေါ့ပါးသော သို့မဟုတ် အရည်အသွေးမကောင်းသော မျိုးစေ့များကို ခွဲထုတ်နိုင်ပါသည်။ သို့သော် ထိုနည်းလမ်းသည် မျိုးစေ့အရည်အသွေးကို အပြည့်အဝ အတည်ပြုသည့် စမ်းသပ်မှုမဟုတ်သောကြောင့် ဖြစ်နိုင်ပါက အရည်အသွေးစစ်ဆေးထားသော မျိုးစေ့ကို အသုံးပြုသင့်ပါသည်။</p>
+        <p>စိုက်ပျိုးမည့်စပါးကို ပျိုးထောင်စိုက်နည်းအသုံးပြုမည်ဆိုပါက မျိုးစေ့များကို သင့်လျော်သော အခြေအနေတွင် စိမ်ခြင်းနှင့် ပေါက်ဖောက်ခြင်းများ ပြုလုပ်နိုင်ပါသည်။ ပေါက်ဖောက်ပြီးသော မျိုးစေ့များကို သင့်လျော်သော ပျိုးခင်းတွင် စနစ်တကျ ဖြန့်ကြဲပြီး ပျိုးပင်များကို ကျန်းမာသန်စွမ်းစွာ ကြီးထွားလာစေရန် ထိန်းသိမ်းပေးရပါမည်။ မျိုးစေ့နှင့် ပျိုးခင်းပြင်ဆင်ရာတွင် ဒေသအလိုက် စိုက်ပျိုးရေးဌာန၏ အကြံပြုချက်များကို လိုက်နာသင့်ပါသည်။</p>
+
+        <p><strong>၂။ စိုက်ပျိုးချိန်နှင့် ရာသီဥတုအခြေအနေ</strong></p>
+        <p>စပါးစိုက်ပျိုးချိန်ကို သင့်တော်စွာ ရွေးချယ်ခြင်းသည် စပါးပင်၏ ကြီးထွားမှုနှင့် အထွက်နှုန်းအတွက် အရေးကြီးပါသည်။ စပါးသည် အပူချိန်၊ မိုးရေ၊ နေရောင်ခြည်နှင့် ရေရရှိနိုင်မှုတို့အပေါ် မူတည်၍ ကြီးထွားသည့် သီးနှံဖြစ်သောကြောင့် မျိုးစေ့စိုက်ပျိုးချိန်ကို ဒေသ၏ ရာသီဥတုအခြေအနေနှင့် ကိုက်ညီအောင် သတ်မှတ်ရန် လိုအပ်ပါသည်။ မိုးရာသီတွင် မိုးရေကို အားထားစိုက်ပျိုးပါက မိုးရွာသွန်းမှုပုံစံနှင့် မြေ၏ ရေထိန်းသိမ်းနိုင်စွမ်းကို ထည့်သွင်းစဉ်းစားရပါမည်။ ရာသီဥတုအလွန်ပူပြင်းခြင်း၊ မိုးခေါင်ခြင်း သို့မဟုတ် ရေကြီးခြင်းများသည် စပါးပင်၏ ကြီးထွားမှုကို ထိခိုက်စေနိုင်သောကြောင့် စိုက်ပျိုးချိန်ရွေးချယ်ရာတွင် ရာသီဥတုကို အထူးဂရုပြုရပါမည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>ပထမဦးစွာ စိုက်ပျိုးမည့်ဒေသ၏ ယခင်နှစ်များအတွင်း ရာသီဥတုအခြေအနေများ၊ မိုးရွာသွန်းမှုနှင့် ရေရရှိနိုင်မှုကို လေ့လာသင့်ပါသည်။ ထို့နောက် စိုက်ပျိုးမည့်စပါးမျိုး၏ ကြီးထွားချိန်နှင့် ရိတ်သိမ်းချိန်ကို ထည့်သွင်းတွက်ချက်ပြီး စိုက်ပျိုးမည့်ရက်ကို သတ်မှတ်ရပါမည်။ မိုးရေကို အဓိကအားထားရသော စိုက်ခင်းများတွင် မိုးရာသီစတင်ချိန်နှင့် မြေ၏ အစိုဓာတ်အခြေအနေကို စောင့်ကြည့်ပြီး စိုက်ပျိုးသင့်ပါသည်။</p>
+        <p>ထို့အပြင် စိုက်ပျိုးမည့်အချိန်အတွင်း မိုးသည်းထန်စွာရွာသွန်းခြင်း၊ ရေကြီးခြင်း သို့မဟုတ် အလွန်အမင်းခြောက်သွေ့ခြင်းများ ဖြစ်နိုင်ပါက ရေသွင်းရေထုတ်စနစ်ကို ကြိုတင်ပြင်ဆင်ထားသင့်ပါသည်။ လက်ရှိရာသီဥတုအခြေအနေနှင့် မိုးလေဝသခန့်မှန်းချက်များကိုလည်း စောင့်ကြည့်၍ စိုက်ပျိုးချိန်ကို လိုအပ်သလို ပြင်ဆင်နိုင်ပါသည်။ သီးခြားဒေသများတွင် စိုက်ပျိုးချိန်ကွာခြားနိုင်သောကြောင့် ဒေသခံစိုက်ပျိုးရေးပညာရှင်များ၏ အကြံပြုချက်များကို ထည့်သွင်းစဉ်းစားသင့်ပါသည်။</p>
+
+        <p><strong>၃။ စိုက်ပျိုးနည်းစနစ်များ</strong></p>
+        <p><strong>(က) တိုက်ရိုက်ချစိုက်ပျိုးခြင်း</strong></p>
+        <p>တိုက်ရိုက်ချစိုက်ပျိုးခြင်းသည် မျိုးစေ့များကို ပျိုးခင်းတွင် ပျိုးထောင်ပြီးနောက် ပြန်လည်ရွှေ့ပြောင်းစိုက်ပျိုးခြင်းမပြုဘဲ စိုက်ခင်းအတွင်းသို့ တိုက်ရိုက်ချ၍ စိုက်ပျိုးသည့် နည်းလမ်းဖြစ်ပါသည်။ ဤနည်းလမ်းသည် ပျိုးပင်များကို ပြန်လည်ရွှေ့ပြောင်းစိုက်ပျိုးရန် လိုအပ်မှုကို လျှော့ချနိုင်ပြီး လုပ်သားလိုအပ်ချက်နှင့် အချိန်ကုန်ကျမှုကိုလည်း လျှော့ချနိုင်ပါသည်။ သို့သော် မျိုးစေ့ပမာဏကို သင့်တော်စွာ ထိန်းချုပ်ရန်နှင့် စိုက်ခင်းအတွင်း ပေါင်းပင်များကို ထိရောက်စွာ စီမံရန် လိုအပ်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်း</strong></p>
+        <p>မြေကို ညီညာစွာ ပြင်ဆင်ပြီး မြေဆီလွှာအခြေအနေကို သင့်တော်အောင် ပြုလုပ်ရပါမည်။ ထို့နောက် အရည်အသွေးကောင်းသော မျိုးစေ့များကို သတ်မှတ်ထားသော မျိုးစေ့နှုန်းအတိုင်း စိုက်ခင်းအတွင်း တိုက်ရိုက်ချရပါမည်။ မျိုးစေ့များ အလွန်ထူထပ်စွာ စုပုံမနေစေရန် ညီမျှစွာ ဖြန့်ဝေသင့်ပါသည်။ မျိုးစေ့ပေါက်ပြီးနောက် ပေါင်းပင်များနှင့် စပါးပင်များ၏ ကြီးထွားမှုကို ပုံမှန်စောင့်ကြည့်ပြီး လိုအပ်ပါက ပေါင်းပင်ထိန်းချုပ်ခြင်းနှင့် ရေစီမံခန့်ခွဲခြင်းတို့ကို ဆောင်ရွက်ရပါမည်။</p>
+
+        <p><strong>(ခ) ပျိုးထောင်စိုက်ပျိုးခြင်း (SRI – System of Rice Intensification)</strong></p>
+        <p>SRI သည် စပါးပင်တစ်ပင်ချင်းစီ၏ အမြစ်နှင့် ပင်စည်ဖွံ့ဖြိုးမှုကို အားပေးရန် အလေးထားသော စိုက်ပျိုးနည်းစနစ်တစ်ရပ်ဖြစ်ပါသည်။ ယေဘုယျအားဖြင့် အသက်ငယ်သော ပျိုးပင်များကို အပင်အချင်းချင်း ပိုမိုကျယ်ဝန်းစွာ ခွာ၍ တစ်ပင်ချင်းစီ စိုက်ပျိုးခြင်း၊ မြေဆီလွှာကို လေဝင်လေထွက်ကောင်းစေရန် ပြုပြင်ခြင်းနှင့် စိုက်ခင်းအတွင်း ရေကို အမြဲတမ်းနက်ရှိုင်းစွာ ဖုံးလွှမ်းထားခြင်းထက် ရေကို စနစ်တကျ စီမံခြင်းတို့ကို အလေးထားပါသည်။ သို့သော် SRI ၏ ရလဒ်များသည် ဒေသ၊ မြေ၊ ရေ၊ မျိုးနှင့် စီမံခန့်ခွဲမှုအရည်အသွေးတို့အပေါ် မူတည်၍ ကွာခြားနိုင်သောကြောင့် ဒေသနှင့် ကိုက်ညီမှုကို လက်တွေ့စမ်းသပ်ပြီး ဆုံးဖြတ်သင့်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်း</strong></p>
+        <p>SRI အသုံးပြုမည်ဆိုပါက ပျိုးခင်းတွင် ပျိုးပင်ငယ်များကို ကျန်းမာသန်စွမ်းစွာ ရရှိအောင် ပြင်ဆင်ရပါမည်။ ထို့နောက် ပျိုးပင်များကို အမြစ်မထိခိုက်စေရန် ဂရုတစိုက် ထုတ်ယူပြီး စိုက်ခင်းတွင် တစ်ပင်ချင်းစီ စိုက်ပျိုးနိုင်ပါသည်။ ပုံမှန်အားဖြင့် ပျိုးပင်များကို ပိုမိုကျယ်ဝန်းသော အကွာအဝေးဖြင့် စိုက်ပျိုးပြီး အပင်တစ်ပင်ချင်းစီ၏ အမြစ်ဖွံ့ဖြိုးရန် နေရာလွတ် ရရှိစေရန် ဆောင်ရွက်ပါသည်။ စိုက်ခင်းတွင် ရေအလွန်အမင်း အမြဲတမ်းဝပ်နေခြင်းကို ရှောင်ရှားပြီး မြေဆီလွှာ၏ အစိုဓာတ်ကို စောင့်ကြည့်ကာ လိုအပ်သလို ရေသွင်းရပါမည်။ ထို့အပြင် အပင်ကြားရှိ မြေကို လေဝင်လေထွက်ကောင်းစေရန်နှင့် ပေါင်းပင်များကို ထိန်းချုပ်ရန် သင့်တော်သော စက်ကိရိယာ သို့မဟုတ် လက်လုပ်ကိရိယာများကို အသုံးပြုနိုင်ပါသည်။</p>
+
+        <p><strong>၄။ မျိုးစေ့ကြား အကွာအဝေး သတ်မှတ်ခြင်း</strong></p>
+        <p>စပါးပင်များ၏ အကွာအဝေးကို သင့်တော်စွာ သတ်မှတ်ခြင်းသည် အပင်တစ်ပင်ချင်းစီ ရရှိမည့် နေရောင်ခြည်၊ ရေ၊ အာဟာရဓာတ်နှင့် ကြီးထွားရန်နေရာတို့အပေါ် သက်ရောက်မှုရှိပါသည်။ အပင်များကို အလွန်နီးကပ်စွာ စိုက်ပျိုးပါက အပင်များအကြား အာဟာရဓာတ်နှင့် နေရောင်ခြည်ရရှိမှုအတွက် ပြိုင်ဆိုင်မှုများလာနိုင်ပြီး လေဝင်လေထွက်မကောင်းခြင်းကြောင့် ရောဂါဖြစ်ပွားနိုင်ခြေလည်း တိုးလာနိုင်ပါသည်။ အလွန်ဝေးကွာစွာ စိုက်ပျိုးပါကလည်း စိုက်ခင်းဧရိယာကို အပြည့်အဝ အသုံးမချနိုင်ခြင်းနှင့် ပေါင်းပင်များ ပေါက်ရောက်ရန် နေရာပိုမိုရရှိခြင်းတို့ ဖြစ်နိုင်ပါသည်။ ထို့ကြောင့် မျိုးအမျိုးအစား၊ မြေဆီလွှာ၊ ရေရရှိမှုနှင့် အသုံးပြုသည့် စိုက်ပျိုးနည်းစနစ်တို့အပေါ် မူတည်၍ အကွာအဝေးကို သတ်မှတ်သင့်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>ပျိုးထောင်စိုက်ပျိုးရာတွင် အတန်းလိုက်စိုက်ပျိုးခြင်းသည် အကွာအဝေးကို တိကျစွာ ထိန်းချုပ်နိုင်ပြီး နောက်ပိုင်းတွင် ပေါင်းပင်ထိန်းချုပ်ခြင်း၊ မြေပြုပြင်ခြင်းနှင့် စိုက်ခင်းစောင့်ကြည့်ခြင်းတို့ကိုလည်း လွယ်ကူစေပါသည်။ SRI နည်းစနစ်တွင် ယေဘုယျအားဖြင့် အပင်တစ်ပင်ချင်းစီကို ပိုမိုကျယ်ဝန်းစွာ ခွာ၍ စိုက်ပျိုးသည့် သဘောတရားကို အသုံးပြုပါသည်။ အကွာအဝေးအတိအကျကိုမူ စပါးမျိုး၊ မြေဆီလွှာအခြေအနေ၊ ဒေသနှင့် စိုက်ပျိုးရေးအကြံပြုချက်များအပေါ် မူတည်၍ သတ်မှတ်သင့်ပါသည်။</p>
+        <p>တိုက်ရိုက်ချစိုက်ပျိုးရာတွင်လည်း မျိုးစေ့များ အစုလိုက်အပြုံလိုက် မဖြစ်စေရန် ညီမျှစွာ ဖြန့်ဝေခြင်းသည် အရေးကြီးပါသည်။ စိုက်ခင်း၏ အကွာအဝေးနှင့် အတန်းများကို ကြိုတင်မှတ်သားထားပြီး အပင်ကြီးထွားမှုကို စောင့်ကြည့်ကာ လိုအပ်ပါက အပင်အရေအတွက်ကို ပြန်လည်ထိန်းညှိနိုင်ပါသည်။ အကွာအဝေးကို သင့်တော်စွာ သတ်မှတ်ထားခြင်းဖြင့် စပါးပင်များအကြား လေဝင်လေထွက်ကောင်းမွန်လာပြီး နေရောင်ခြည်နှင့် အာဟာရဓာတ်များကို ပိုမိုထိရောက်စွာ အသုံးချနိုင်ပါသည်။</p>
+
+        <p><strong>စိုက်ပျိုးရေးလုပ်ငန်းစဉ်အတွက် အထွေထွေအကြံပြုချက်များ</strong></p>
+        <p>စပါးစိုက်ပျိုးခြင်းကို အောင်မြင်စွာ ဆောင်ရွက်နိုင်ရန် မျိုးစေ့ရွေးချယ်ခြင်းမှစ၍ စိုက်ပျိုးပြီးနောက် စောင့်ကြည့်ထိန်းသိမ်းခြင်းအထိ အဆင့်တိုင်းကို ဆက်စပ်စီမံရန် လိုအပ်ပါသည်။ အရည်အသွေးကောင်းသော မျိုးစေ့ကို အသုံးပြုခြင်း၊ စိုက်ပျိုးချိန်ကို ရာသီဥတုနှင့် ကိုက်ညီအောင် သတ်မှတ်ခြင်း၊ သင့်တော်သော စိုက်ပျိုးနည်းစနစ်ကို ရွေးချယ်ခြင်းနှင့် အပင်အကွာအဝေးကို စနစ်တကျ သတ်မှတ်ခြင်းတို့သည် အထွက်နှုန်းကောင်းမွန်စေရန် အခြေခံအချက်များ ဖြစ်ပါသည်။ ထို့အပြင် စိုက်ပျိုးပြီးနောက် ရေ၊ မြေဩဇာနှင့် ပေါင်းပင်များကို စနစ်တကျ စီမံခန့်ခွဲပြီး ပိုးမွှားနှင့် ရောဂါများကို ပုံမှန်စောင့်ကြည့်သင့်ပါသည်။
+      `
+    },
+    maintenance: {
+      title: 'Maintenance',
+      subtitle: 'စပါးစိုက်ခင်း ထိန်းသိမ်းခြင်းဆိုင်ရာ အသေးစိတ် အကြောင်းအရာများ',
+      content: `
+        <p>စပါးစိုက်ပျိုးပြီးနောက် စိုက်ခင်းကို စနစ်တကျ ထိန်းသိမ်းစောင့်ရှောက်ခြင်းသည် စပါးပင်များ ကျန်းမာသန်စွမ်းစွာ ကြီးထွားနိုင်ရန်နှင့် အထွက်နှုန်းကောင်းမွန်စေရန် အရေးကြီးပါသည်။ စိုက်ခင်းထိန်းသိမ်းခြင်းတွင် ပေါင်းမြက်များကို ထိန်းချုပ်ခြင်း၊ ရေကို လိုအပ်သလို စီမံခန့်ခွဲခြင်း၊ မြေဆီလွှာအာဟာရကို ဖြည့်တင်းခြင်းနှင့် ရောဂါ၊ ပိုးမွှားများကို စောင့်ကြည့်ကာကွယ်ခြင်းတို့ ပါဝင်ပါသည်။ ထိုလုပ်ငန်းများကို တစ်ကြိမ်တည်း ဆောင်ရွက်ခြင်းထက် စပါးပင်၏ ကြီးထွားမှုအဆင့်အလိုက် ပုံမှန်စောင့်ကြည့်ပြီး လိုအပ်သည့်အချိန်တွင် အချိန်မီ ဆောင်ရွက်ရန် လိုအပ်ပါသည်။</p>
+
+        <p><strong>၁။ ပေါင်းမြက်သုတ်သင်ခြင်းနှင့် ကာကွယ်ခြင်း</strong></p>
+        <p>ပေါင်းမြက်များသည် စပါးပင်များနှင့် ရေ၊ နေရောင်ခြည်၊ မြေဆီလွှာအာဟာရနှင့် ကြီးထွားရန်နေရာတို့အတွက် ပြိုင်ဆိုင်သည့်အပြင် အချို့သော ပေါင်းမြက်များသည် ပိုးမွှားနှင့် ရောဂါများအတွက် ခိုအောင်းရာနေရာအဖြစ်လည်း ဖြစ်နိုင်ပါသည်။ ထို့ကြောင့် စပါးစိုက်ခင်းအတွင်း ပေါင်းမြက်များကို အစောပိုင်းအဆင့်မှစ၍ ထိန်းချုပ်ခြင်းသည် စပါးပင်များ၏ ကြီးထွားမှုနှင့် အထွက်နှုန်းအတွက် အရေးကြီးပါသည်။ ပေါင်းမြက်များ အလွန်များပြားလာပြီးမှသာ သုတ်သင်ခြင်းထက် စိုက်ပျိုးပြီးအစောပိုင်းကာလတွင် ပုံမှန်စောင့်ကြည့်၍ ထိန်းချုပ်ခြင်းက ပိုမိုထိရောက်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>ပထမဦးစွာ စိုက်ခင်းအတွင်း ပေါင်းမြက်အမျိုးအစားများနှင့် ပေါက်ရောက်မှုအခြေအနေကို ပုံမှန်စစ်ဆေးရပါမည်။ ပေါင်းမြက်နည်းပါးပါက လက်ဖြင့်နုတ်ခြင်း၊ ပေါင်းသတ်ကိရိယာများ အသုံးပြုခြင်း သို့မဟုတ် သင့်တော်သော စက်ကိရိယာများဖြင့် ဖယ်ရှားခြင်းတို့ကို ပြုလုပ်နိုင်ပါသည်။ အတန်းလိုက်စိုက်ပျိုးထားသော စိုက်ခင်းများတွင် အတန်းကြားနေရာများကို သင့်တော်သော ပေါင်းသုတ်ကိရိယာများဖြင့် ရှင်းလင်းနိုင်သောကြောင့် ပေါင်းမြက်ထိန်းချုပ်မှု ပိုမိုလွယ်ကူပါသည်။</p>
+        <p>ပေါင်းမြက်များ မပေါက်ပွားစေရန် စိုက်ခင်းကို ကြိုတင်ပြင်ဆင်ခြင်း၊ မျိုးစေ့သန့်ရှင်းစွာ အသုံးပြုခြင်းနှင့် စိုက်ခင်းအတွင်း ပေါင်းမြက်မျိုးစေ့များ ပြန့်ပွားမှုကို လျှော့ချခြင်းတို့ကို ဆောင်ရွက်သင့်ပါသည်။ လိုအပ်ပါက ပေါင်းသတ်ဆေးများကို အသုံးပြုနိုင်သော်လည်း စပါးမျိုး၊ ပေါင်းမြက်အမျိုးအစား၊ စပါးပင်၏ အသက်နှင့် အသုံးပြုမည့်ဆေး၏ လမ်းညွှန်ချက်များကို သေချာစွာ လိုက်နာရပါမည်။ ဆေးကို အလွန်အကျွံအသုံးပြုခြင်းသည် စပါးပင်နှင့် ပတ်ဝန်းကျင်ကို ထိခိုက်စေနိုင်သောကြောင့် လိုအပ်သည့်အခြေအနေတွင်သာ သတ်မှတ်ပမာဏအတိုင်း အသုံးပြုသင့်ပါသည်။</p>
+
+        <p><strong>၂။ ရေစီမံခန့်ခွဲမှုနှင့် ရေသွင်းခြင်း</strong></p>
+        <p>ရေစီမံခန့်ခွဲမှုသည် စပါးစိုက်ခင်းထိန်းသိမ်းရေးတွင် အဓိကကျသော လုပ်ငန်းတစ်ရပ်ဖြစ်ပါသည်။ စပါးပင်သည် ကြီးထွားမှုအဆင့်အမျိုးမျိုးတွင် ရေလိုအပ်ချက် မတူညီနိုင်သောကြောင့် စိုက်ခင်းတွင် ရေကို အမြဲတမ်းနက်ရှိုင်းစွာ ထားရှိရန် မလိုအပ်ပါ။ ရေအလွန်နည်းပါက စပါးပင်များ ရေဖိအားခံရနိုင်ပြီး ရေအလွန်အကျွံဝပ်နေပါက အမြစ်ပတ်ဝန်းကျင်နှင့် အပင်ကြီးထွားမှုကို ထိခိုက်နိုင်ပါသည်။ ထို့ကြောင့် မြေဆီလွှာ၏ အစိုဓာတ်၊ ရာသီဥတုနှင့် စပါးပင်၏ ကြီးထွားမှုအဆင့်တို့ကို ကြည့်ရှု၍ ရေကို စနစ်တကျ စီမံရန် လိုအပ်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>စိုက်ခင်းအတွင်း မြေဆီလွှာ၏ အစိုဓာတ်ကို ပုံမှန်စစ်ဆေးပြီး လိုအပ်သည့်အချိန်တွင် ရေသွင်းရပါမည်။ မိုးရွာသွန်းမှုရှိပါက မိုးရေကို ထိရောက်စွာ အသုံးချပြီး မလိုအပ်ဘဲ ရေသွင်းခြင်းကို လျှော့ချနိုင်ပါသည်။ ရေသွင်းရာတွင် စိုက်ခင်းတစ်ခုလုံးသို့ ရေညီမျှစွာ ရောက်ရှိစေရန် ရေသွင်းမြောင်းများကို စစ်ဆေးထိန်းသိမ်းရပါမည်။ မြေမျက်နှာပြင် မညီညာသောနေရာများတွင် ရေအချို့နေရာ၌ ဝပ်နေခြင်းနှင့် အချို့နေရာ၌ ရေမရောက်ခြင်းများ ဖြစ်နိုင်သောကြောင့် ထိုနေရာများကို ပြန်လည်ပြုပြင်သင့်ပါသည်။</p>
+        <p>မိုးသည်းထန်စွာရွာသွန်းသည့်အချိန်တွင် ပိုလျှံသောရေများကို အချိန်မီ ဖယ်ရှားနိုင်ရန် ရေနုတ်မြောင်းများကိုလည်း ပုံမှန်ရှင်းလင်းထားရပါမည်။ ရေသွင်းမြောင်းနှင့် ရေနုတ်မြောင်းများတွင် ပေါင်းမြက်၊ မြေသား သို့မဟုတ် အမှိုက်များကြောင့် ရေစီးဆင်းမှု ပိတ်ဆို့ခြင်း မရှိစေရန် စစ်ဆေးသင့်ပါသည်။ ရေရရှိမှုနည်းသောဒေသများတွင် ရေဆုံးရှုံးမှုလျှော့ချနိုင်သည့် စနစ်များကို အသုံးပြု၍ ရေကို ချွေတာသုံးစွဲသင့်ပါသည်။</p>
+
+        <p><strong>၃။ အာဟာရဖြည့်တင်းခြင်းနှင့် မြေဩဇာအသုံးပြုခြင်း</strong></p>
+        <p>စပါးပင်များ ကျန်းမာသန်စွမ်းစွာ ကြီးထွားပြီး စပါးစေ့များ ကောင်းမွန်စွာ ဖြစ်ထွန်းရန်အတွက် မြေဆီလွှာအတွင်း လိုအပ်သော အာဟာရဓာတ်များ လုံလောက်စွာရှိရန် လိုအပ်ပါသည်။ စပါးပင်၏ ကြီးထွားမှုအတွင်း နိုက်ထရိုဂျင်၊ ဖော့စဖရပ်၊ ပိုတက်စီယမ်နှင့် အခြားအာဟာရဓာတ်များ လိုအပ်နိုင်ပါသည်။ သို့သော် မြေဩဇာကို အလွန်အကျွံအသုံးပြုခြင်းသည် အပင်ကြီးထွားမှု မညီမျှခြင်း၊ ကုန်ကျစရိတ်မြင့်တက်ခြင်းနှင့် ပတ်ဝန်းကျင်ထိခိုက်မှုများ ဖြစ်ပေါ်စေနိုင်သောကြောင့် မြေဆီလွှာအခြေအနေနှင့် စပါးပင်၏ လိုအပ်ချက်အပေါ် မူတည်၍ အသုံးပြုသင့်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>ပထမဦးစွာ မြေဆီလွှာစမ်းသပ်မှုမှ ရရှိထားသော ရလဒ်များကို အခြေခံ၍ မည်သည့်အာဟာရဓာတ် လိုအပ်နေသည်ကို သတ်မှတ်ရပါမည်။ ထို့နောက် စပါးပင်၏ ကြီးထွားမှုအဆင့်နှင့် ကိုက်ညီသော မြေဩဇာအမျိုးအစားနှင့် ပမာဏကို ရွေးချယ်ရပါမည်။ ဓာတ်မြေဩဇာများကို တစ်ကြိမ်တည်း အလွန်အကျွံထည့်ခြင်းထက် စပါးပင်၏ လိုအပ်ချက်အလိုက် သင့်တော်သောအချိန်တွင် ခွဲ၍အသုံးပြုခြင်းသည် အာဟာရဓာတ်အသုံးချမှု ပိုမိုထိရောက်စေနိုင်ပါသည်။</p>
+        <p>သဘာဝမြေဩဇာများဖြစ်သည့် ဆွေးမြေ့ပြီးသော တိရစ္ဆာန်အညစ်အကြေးမြေဩဇာ၊ သစ်ရွက်ဆွေးနှင့် အော်ဂဲနစ်ပစ္စည်းများကိုလည်း သင့်တော်စွာ အသုံးပြုနိုင်ပါသည်။ ၎င်းတို့သည် မြေဆီလွှာ၏ ဖွဲ့စည်းပုံနှင့် အော်ဂဲနစ်ပစ္စည်းပါဝင်မှုကို တိုးတက်စေရန် အထောက်အကူပြုနိုင်ပါသည်။ မြေဩဇာအသုံးပြုပြီးနောက် စပါးပင်များ၏ အရွက်အရောင်၊ ကြီးထွားမှုနှုန်းနှင့် အပင်အခြေအနေများကို ပုံမှန်စောင့်ကြည့်သင့်ပြီး အာဟာရဓာတ်ချို့တဲ့သည့် လက္ခဏာများတွေ့ရှိပါက သင့်လျော်သော ပြုပြင်မှုများကို ပြုလုပ်ရပါမည်။</p>
+
+        <p><strong>၄။ ရောဂါနှင့် ပိုးမွှားကာကွယ်ခြင်း</strong></p>
+        <p>စပါးစိုက်ခင်းတွင် ရောဂါနှင့် ပိုးမွှားများသည် အထွက်နှုန်းနှင့် စပါးအရည်အသွေးကို သိသိသာသာ ထိခိုက်စေနိုင်ပါသည်။ ရာသီဥတုအခြေအနေ၊ စိုက်ခင်းအတွင်း စိုထိုင်းဆမြင့်မားခြင်း၊ အပင်များထူထပ်စွာ စိုက်ပျိုးခြင်း၊ မြေဩဇာမညီမျှစွာ အသုံးပြုခြင်းနှင့် စိုက်ခင်းသန့်ရှင်းမှု မကောင်းခြင်းတို့သည် ရောဂါနှင့် ပိုးမွှားပြဿနာများ ဖြစ်ပေါ်စေနိုင်ပါသည်။ ထို့ကြောင့် ရောဂါဖြစ်ပွားပြီးနောက်မှသာ ကုသခြင်းထက် စောစီးစွာ ရှာဖွေဖော်ထုတ်ပြီး ကြိုတင်ကာကွယ်ခြင်းသည် ပိုမိုထိရောက်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>စိုက်ခင်းအတွင်း စပါးပင်များ၏ အရွက်၊ ပင်စည်၊ အမြစ်နှင့် စပါးနှံများကို ပုံမှန်စစ်ဆေးရပါမည်။ အရွက်တွင် အစက်အပြောက်များ ဖြစ်ပေါ်ခြင်း၊ အရွက်အရောင်ပြောင်းခြင်း၊ ပင်စည်ပျက်စီးခြင်း၊ အပင်ညှိုးနွမ်းခြင်း သို့မဟုတ် ပိုးမွှားများ၏ အရိပ်အယောင်များ တွေ့ရှိပါက အစောပိုင်းတွင် ဖော်ထုတ်ရပါမည်။ ရောဂါကူးစက်နေသော အပင်များ သို့မဟုတ် အပင်အစိတ်အပိုင်းများကို လိုအပ်သလို ဖယ်ရှားပြီး စိုက်ခင်းအတွင်း မလိုအပ်သော အပင်အကြွင်းအကျန်များကို စနစ်တကျ ရှင်းလင်းသင့်ပါသည်။</p>
+        <p>ပိုးမွှားများကို ထိန်းချုပ်ရာတွင် ပိုးမွှားများ၏ အမျိုးအစားနှင့် အရေအတွက်ကို ပုံမှန်စောင့်ကြည့်ပြီး လိုအပ်သည့်အခါမှသာ ထိန်းချုပ်မှုနည်းလမ်းများကို အသုံးပြုသင့်ပါသည်။ သဘာဝရန်သူများဖြစ်သော ပိုးမွှားစားသတ္တဝါများကို ထိန်းသိမ်းခြင်း၊ စိုက်ခင်းသန့်ရှင်းရေးပြုလုပ်ခြင်း၊ သင့်တော်သော ရေစီမံခန့်ခွဲမှုနှင့် အာဟာရစီမံခန့်ခွဲမှုတို့သည် ပိုးမွှားပြဿနာကို လျှော့ချရန် အထောက်အကူပြုနိုင်ပါသည်။</p>
+        <p>ပိုးသတ်ဆေး သို့မဟုတ် ရောဂါကာကွယ်ဆေးများ အသုံးပြုရန် လိုအပ်ပါက သီးနှံအတွက် မှတ်ပုံတင်ခွင့်ပြုထားသော ဆေးများကိုသာ ရွေးချယ်ပြီး ထုတ်ကုန်ပေါ်ရှိ အသုံးပြုရန်ညွှန်ကြားချက်၊ သတ်မှတ်ပမာဏနှင့် စောင့်ဆိုင်းရမည့်ကာလများကို တိကျစွာ လိုက်နာသင့်ပါသည်။ မလိုအပ်ဘဲ ဆေးကို အကြိမ်ကြိမ်အသုံးပြုခြင်းသည် ပိုးမွှားများ ဆေးယဉ်ပါးလာခြင်းနှင့် ပတ်ဝန်းကျင်ထိခိုက်မှုများ ဖြစ်စေနိုင်သောကြောင့် Integrated Pest Management (IPM) ကဲ့သို့သော ပေါင်းစပ်ပိုးမွှားစီမံခန့်ခွဲမှုနည်းလမ်းကို ဦးစားပေးအသုံးပြုသင့်ပါသည်။
+      `
+    },
+    harvest: {
+      title: 'Harvest',
+      subtitle: 'ရိတ်သိမ်းခြင်းဆိုင်ရာ အသေးစိတ် အကြောင်းအရာများ',
+      content: `
+        <p>စပါးရိတ်သိမ်းခြင်းသည် စိုက်ပျိုးထားသော စပါးပင်များမှ စပါးကို အချိန်မီ၊ ထိရောက်စွာ ရယူပြီး နောက်ဆက်တွဲလုပ်ငန်းများအတွက် သင့်တော်သော အခြေအနေသို့ ပြင်ဆင်ပေးရသည့် အရေးကြီးသောအဆင့်ဖြစ်ပါသည်။ ရိတ်သိမ်းချိန် နောက်ကျခြင်း သို့မဟုတ် စောလွန်းခြင်းသည် စပါးစေ့အရည်အသွေး၊ အစိုဓာတ်နှင့် အထွက်နှုန်းတို့ကို ထိခိုက်စေနိုင်ပါသည်။ ထို့အပြင် ရိတ်သိမ်းရာတွင် စက်ဖြင့်ဖြစ်စေ၊ လက်ဖြင့်ဖြစ်စေ နည်းလမ်းမှန်ကန်စွာ အသုံးပြုခြင်း၊ ရိတ်သိမ်းပြီးစပါးကို အချိန်မီခြောက်သွေ့စေခြင်း၊ သင့်တော်သောနေရာတွင် သိုလှောင်ခြင်းနှင့် အထွက်နှုန်း၊ အရည်အသွေးတို့ကို စနစ်တကျ စစ်ဆေးမှတ်တမ်းတင်ခြင်းတို့သည် စပါးတန်ဖိုးကို ထိန်းသိမ်းရန် အရေးကြီးပါသည်။</p>
+
+        <p><strong>၁။ ရိတ်သိမ်းချိန် သတ်မှတ်ခြင်းနှင့် အသင့်ဖြစ်ခြင်း</strong></p>
+        <p>စပါးရိတ်သိမ်းချိန်ကို မှန်ကန်စွာ သတ်မှတ်ခြင်းသည် ရိတ်သိမ်းပြီးနောက် ရရှိမည့် စပါးအရည်အသွေးနှင့် အထွက်နှုန်းအတွက် အရေးကြီးပါသည်။ စပါးမျိုးအလိုက် ရင့်မှည့်ချိန် ကွာခြားနိုင်သော်လည်း ယေဘုယျအားဖြင့် စပါးနှံများ၏ အရောင်ပြောင်းလဲမှု၊ စပါးစေ့များ၏ ရင့်မှည့်မှုနှင့် အစိုဓာတ်အခြေအနေတို့ကို စောင့်ကြည့်၍ ရိတ်သိမ်းချိန်ကို သတ်မှတ်သင့်ပါသည်။ စပါးစေ့များ မရင့်သေးမီ ရိတ်သိမ်းပါက စပါးစေ့မပြည့်ခြင်းနှင့် အရည်အသွေးကျဆင်းခြင်း ဖြစ်နိုင်သကဲ့သို့ ရင့်မှည့်ပြီး အချိန်ကြာမြင့်စွာ ထားရှိပါက စပါးစေ့များ လယ်ကွင်းအတွင်း ကျွတ်ကျခြင်း၊ ငှက်နှင့် ပိုးမွှားများကြောင့် ပျက်စီးခြင်းနှင့် ရာသီဥတုကြောင့် ထိခိုက်ခြင်းများ ဖြစ်နိုင်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>ရိတ်သိမ်းမည့်အချိန်မတိုင်မီ စိုက်ခင်းကို ပုံမှန်စောင့်ကြည့်ပြီး စပါးနှံများ၏ ရင့်မှည့်မှုအခြေအနေကို စစ်ဆေးရပါမည်။ စပါးပင်အများစု ရင့်မှည့်လာပြီး စပါးစေ့များ လုံလောက်စွာ ဖွံ့ဖြိုးလာသည့်အချိန်ကို အခြေခံ၍ ရိတ်သိမ်းရမည့်ရက်ကို သတ်မှတ်နိုင်ပါသည်။ ဖြစ်နိုင်ပါက စပါးအစိုဓာတ်ကို moisture meter ဖြင့် စစ်ဆေးပြီး ရိတ်သိမ်းရန် သင့်တော်သောအခြေအနေကို သတ်မှတ်သင့်ပါသည်။</p>
+        <p>ထို့အပြင် ရိတ်သိမ်းမည့်ရက်များအတွင်း မိုးရွာနိုင်ခြေ၊ လေပြင်းတိုက်ခတ်နိုင်ခြေတို့ကို စောင့်ကြည့်သင့်ပါသည်။ မိုးရာသီတွင် ရိတ်သိမ်းပြီးနောက် စပါးကို အချိန်မီခြောက်သွေ့နိုင်ရန် ခြောက်သွေ့ရာနေရာ၊ သိုလှောင်ရုံနှင့် သယ်ယူပို့ဆောင်ရေးတို့ကို ကြိုတင်စီစဉ်ထားသင့်ပါသည်။ စက်ဖြင့်ရိတ်သိမ်းမည်ဆိုပါက စက်၏အခြေအနေကို ကြိုတင်စစ်ဆေးပြီး လောင်စာ၊ စက်ပစ္စည်းနှင့် အပိုပစ္စည်းများကိုလည်း အသင့်ပြင်ဆင်ထားသင့်ပါသည်။</p>
+
+        <p><strong>၂။ စက်ဖြင့်ရိတ်သိမ်းခြင်းနှင့် လက်ဖြင့်ရိတ်သိမ်းခြင်း</strong></p>
+        <p>စပါးရိတ်သိမ်းရာတွင် စိုက်ခင်း၏ အကျယ်အဝန်း၊ လုပ်သားရရှိနိုင်မှု၊ ကုန်ကျစရိတ်၊ စပါးမျိုးနှင့် ရိတ်သိမ်းရန် အချိန်ကာလတို့အပေါ် မူတည်၍ စက်ဖြင့်ရိတ်သိမ်းခြင်း သို့မဟုတ် လက်ဖြင့်ရိတ်သိမ်းခြင်းကို ရွေးချယ်နိုင်ပါသည်။ စက်ဖြင့်ရိတ်သိမ်းခြင်းသည် စိုက်ခင်းဧရိယာကျယ်ဝန်းသောနေရာများတွင် အချိန်နှင့် လုပ်သားလိုအပ်ချက်ကို လျှော့ချနိုင်သော်လည်း စက်၏ပြုပြင်ထိန်းသိမ်းမှု၊ လောင်စာနှင့် စက်ငှားရမ်းခစသည့် ကုန်ကျစရိတ်များ ရှိနိုင်ပါသည်။ လက်ဖြင့်ရိတ်သိမ်းခြင်းသည် စက်အသုံးပြုရန် ခက်ခဲသော သို့မဟုတ် စိုက်ခင်းဧရိယာသေးငယ်သောနေရာများတွင် သင့်တော်နိုင်သော်လည်း အချိန်နှင့် လုပ်သားပိုမိုလိုအပ်နိုင်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>စက်ဖြင့်ရိတ်သိမ်းရာတွင် combine harvester သို့မဟုတ် သင့်လျော်သော စပါးရိတ်သိမ်းစက်ကို အသုံးပြုနိုင်ပါသည်။ စက်မစတင်မီ ရိတ်သိမ်းဓား၊ conveyor၊ threshing unit နှင့် အခြားအဓိကအစိတ်အပိုင်းများကို စစ်ဆေးပြီး စက်၏လုပ်ဆောင်မှုမှန်ကန်ကြောင်း သေချာစေရပါမည်။ စက်၏အမြန်နှုန်းနှင့် ချိန်ညှိချက်များကို စပါး၏အခြေအနေနှင့် ကိုက်ညီအောင် ပြုလုပ်သင့်ပြီး စပါးစေ့ကျိုးပဲ့မှုနှင့် ဆုံးရှုံးမှုများ မဖြစ်စေရန် ဂရုပြုရပါမည်။ ရိတ်သိမ်းနေစဉ် စက်မှ ထွက်ရှိသော စပါးနှင့် စပါးခွံအကြွင်းအကျန်များကိုလည်း ပုံမှန်စစ်ဆေးသင့်ပါသည်။</p>
+        <p>လက်ဖြင့်ရိတ်သိမ်းရာတွင် ရိတ်သိမ်းဓား သို့မဟုတ် သင့်လျော်သော လက်သုံးကိရိယာများကို အသုံးပြုနိုင်ပါသည်။ စပါးပင်များကို သတ်မှတ်ထားသောအမြင့်တွင် ဖြတ်တောက်ပြီး စပါးနှံများကို စုစည်းထားရပါမည်။ ထို့နောက် စပါးခွံနှင့် စပါးစေ့ကို ခွဲထုတ်ရန် threshing ပြုလုပ်ရပါမည်။ ရိတ်သိမ်းနေစဉ် စပါးစေ့များ မြေကြီးနှင့်ထိတွေ့မှုနည်းစေရန်နှင့် အညစ်အကြေးများ မပါဝင်စေရန် သန့်ရှင်းသောနေရာတွင် စုစည်းသင့်ပါသည်။</p>
+
+        <p><strong>၃။ စပါးခြောက်သွေ့ခြင်းနှင့် သိုလှောင်ခြင်း</strong></p>
+        <p>ရိတ်သိမ်းပြီးသော စပါးတွင် အစိုဓာတ်မြင့်မားနေပါက အပူတက်ခြင်း၊ မှိုတက်ခြင်း၊ အရည်အသွေးကျဆင်းခြင်းနှင့် သိုလှောင်ချိန်အတွင်း ပိုးမွှားများ ကျရောက်ခြင်းတို့ ဖြစ်ပေါ်နိုင်ပါသည်။ ထို့ကြောင့် ရိတ်သိမ်းပြီးနောက် စပါးကို အချိန်မဆွဲဘဲ သင့်တော်သောနည်းလမ်းဖြင့် ခြောက်သွေ့အောင် ပြုလုပ်ရပါမည်။ စပါးကို သိုလှောင်ရာတွင်လည်း အစိုဓာတ်နည်းပြီး သန့်ရှင်းခြောက်သွေ့ကာ လေဝင်လေထွက်ကောင်းသော နေရာကို ရွေးချယ်သင့်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>ရိတ်သိမ်းပြီးသော စပါးကို နေရောင်ခြည်ဖြင့် ခြောက်သွေ့စေမည်ဆိုပါက သန့်ရှင်းသော မျက်နှာပြင်ပေါ်တွင် ပါးပါးဖြန့်၍ အခါအားလျော်စွာ လှန်ပေးရပါမည်။ မိုးရွာနိုင်ခြေရှိပါက စပါးကို အလျင်အမြန် ဖုံးအုပ်နိုင်ရန် သို့မဟုတ် ခြောက်သွေ့ရာနေရာသို့ ရွှေ့ပြောင်းနိုင်ရန် ကြိုတင်စီစဉ်ထားသင့်ပါသည်။ စပါးခြောက်သွေ့မှုကို moisture meter ဖြင့် စစ်ဆေးနိုင်ပြီး သိုလှောင်ရန် သင့်တော်သော အစိုဓာတ်အဆင့်ရောက်ရှိမှသာ သိုလှောင်သင့်ပါသည်။</p>
+        <p>သိုလှောင်ရုံကို မသုံးမီ သန့်ရှင်းရေးပြုလုပ်ပြီး အရင်သိုလှောင်ထားသော စပါးအကြွင်းအကျန်များနှင့် ပိုးမွှားခိုအောင်းနိုင်သောနေရာများကို ရှင်းလင်းသင့်ပါသည်။ စပါးအိတ်များကို မြေပြင်နှင့် တိုက်ရိုက်မထိစေရန် pallet သို့မဟုတ် အခြားသင့်လျော်သော အထောက်အပံ့ပေါ်တွင် ထားရှိပြီး နံရံနှင့် အနည်းငယ်ခွာထားသင့်ပါသည်။ သိုလှောင်ရုံအတွင်း အစိုဓာတ်၊ အပူချိန်နှင့် ပိုးမွှားများကို ပုံမှန်စစ်ဆေးပြီး ပြဿနာတွေ့ရှိပါက အချိန်မီ ဖြေရှင်းရပါမည်။ ရိတ်သိမ်းသည့်နေ့၊ စပါးမျိုး၊ ပမာဏနှင့် သိုလှောင်သည့်နေရာတို့ကိုလည်း မှတ်တမ်းတင်ထားခြင်းဖြင့် နောက်ပိုင်းစီမံခန့်ခွဲမှုကို ပိုမိုလွယ်ကူစေပါသည်။</p>
+
+        <p><strong>၄။ အထွက်နှုန်းတွက်ချက်ခြင်းနှင့် အရည်အသွေးစစ်ဆေးခြင်း</strong></p>
+        <p>အထွက်နှုန်းတွက်ချက်ခြင်းသည် စိုက်ပျိုးရေးလုပ်ငန်း၏ ထုတ်လုပ်မှုအခြေအနေကို သိရှိရန်နှင့် နောက်တစ်ကြိမ် စိုက်ပျိုးရာတွင် ဆုံးဖြတ်ချက်ချရန် အရေးကြီးပါသည်။ စပါးအထွက်နှုန်းကို စိုက်ခင်းဧရိယာနှင့် ရရှိသော စပါးပမာဏကို အခြေခံ၍ တွက်ချက်နိုင်ပါသည်။ အထွက်နှုန်းကို သိရှိခြင်းအားဖြင့် မျိုးစေ့၊ မြေဩဇာ၊ ရေ၊ လုပ်သားနှင့် အခြားသွင်းအားစုများအပေါ် ကုန်ကျစရိတ်နှင့် ရရှိလာသော ထုတ်လုပ်မှုကို နှိုင်းယှဉ်သုံးသပ်နိုင်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>ပထမဦးစွာ ရိတ်သိမ်းပြီးရရှိသော စပါးစုစုပေါင်းအလေးချိန်ကို တိကျသောချိန်ခွင်ဖြင့် တိုင်းတာရပါမည်။ ထို့နောက် စိုက်ခင်း၏ စုစုပေါင်းဧရိယာကို မှတ်တမ်းတင်ပြီး ဧရိယာတစ်ယူနစ်လျှင် ရရှိသော စပါးပမာဏကို တွက်ချက်နိုင်ပါသည်။ ဥပမာအားဖြင့်—</p>
+        <p>အထွက်နှုန်း = ရရှိသော စပါးစုစုပေါင်းပမာဏ ÷ စိုက်ပျိုးထားသော ဧရိယာ</p>
+        <p>ဟူသော အခြေခံနည်းဖြင့် တွက်ချက်နိုင်ပါသည်။ နှိုင်းယှဉ်မှုမှန်ကန်စေရန် စပါး၏ အစိုဓာတ်ကွာခြားမှုကိုလည်း ထည့်သွင်းစဉ်းစားသင့်ပါသည်။</p>
+        <p>အရည်အသွေးစစ်ဆေးရာတွင် စပါးစေ့၏ အစိုဓာတ်၊ အညစ်အကြေးပါဝင်မှု၊ ကျိုးပဲ့စပါးပမာဏ၊ အရောင်နှင့် ပိုးမွှား သို့မဟုတ် မှိုကြောင့် ပျက်စီးမှုများကို စစ်ဆေးနိုင်ပါသည်။ စားသုံးရန် သို့မဟုတ် ရောင်းချရန် ရည်ရွယ်ထားသော စပါးဖြစ်ပါက သက်ဆိုင်ရာ အရည်အသွေးစံနှုန်းများနှင့် ကိုက်ညီမှုရှိ၊ မရှိ စစ်ဆေးသင့်ပါသည်။ အထွက်နှုန်းနှင့် အရည်အသွေးစစ်ဆေးမှုရလဒ်များကို စိုက်ပျိုးရေးမှတ်တမ်းအဖြစ် သိမ်းဆည်းထားခြင်းဖြင့် နောက်ရာသီတွင် မျိုးစေ့ရွေးချယ်ခြင်း၊ မြေဩဇာအသုံးပြုခြင်း၊ ရေစီမံခန့်ခွဲခြင်းနှင့် စိုက်ပျိုးနည်းစနစ်ရွေးချယ်ခြင်းတို့ကို ပိုမိုကောင်းမွန်စွာ ဆုံးဖြတ်နိုင်မည်ဖြစ်ပါသည်။
+      `
+    },
+    organic: {
+      title: 'Organic',
+      subtitle: 'သဘာဝမြေဩဇာဆိုင်ရာ အသေးစိတ် အကြောင်းအရာများ',
+      content: `
+        <p>အော်ဂဲနစ်စိုက်ပျိုးရေးသည် ဓာတုပစ္စည်းများကို မလိုအပ်ဘဲ အလွန်အကျွံအသုံးပြုခြင်းကို လျှော့ချပြီး သဘာဝအရင်းအမြစ်များ၊ အော်ဂဲနစ်ပစ္စည်းများနှင့် ဇီဝဗေဒဆိုင်ရာ လုပ်ငန်းစဉ်များကို အသုံးချ၍ မြေဆီလွှာ၊ အပင်နှင့် ပတ်ဝန်းကျင်အကြား ဟန်ချက်ညီမှုကို ထိန်းသိမ်းပေးသည့် စိုက်ပျိုးရေးနည်းစနစ်တစ်ရပ်ဖြစ်ပါသည်။ စပါးစိုက်ပျိုးရေးတွင် သဘာဝမြေဩဇာများ၊ ဆွေးမြေ့မြေဩဇာများ၊ အပင်အကြွင်းအကျန်များနှင့် အခြားအော်ဂဲနစ်ပစ္စည်းများကို စနစ်တကျ အသုံးပြုခြင်းဖြင့် မြေဆီလွှာ၏ ဖွဲ့စည်းပုံနှင့် အာဟာရအခြေအနေကို တိုးတက်စေနိုင်ပါသည်။ ထို့အပြင် ပိုးမွှားနှင့် ရောဂါများကို ကာကွယ်ရာတွင်လည်း ကြိုတင်ကာကွယ်ခြင်း၊ သဘာဝရန်သူများကို ထိန်းသိမ်းခြင်းနှင့် လိုအပ်သည့်အခါ သင့်တော်သော အော်ဂဲနစ်နည်းလမ်းများ အသုံးပြုခြင်းတို့ကို ပေါင်းစပ်ဆောင်ရွက်နိုင်ပါသည်။</p>
+
+        <p><strong>၁။ သဘာဝမြေဩဇာပြုလုပ်ခြင်းနှင့် အသုံးပြုခြင်း</strong></p>
+        <p>သဘာဝမြေဩဇာသည် အပင်နှင့် တိရစ္ဆာန်များမှ ရရှိသော အော်ဂဲနစ်ပစ္စည်းများကို သင့်တော်သောနည်းလမ်းဖြင့် ဆွေးမြေ့စေပြီး ရရှိလာသော မြေဆီလွှာအာဟာရဖြည့်တင်းပစ္စည်းဖြစ်ပါသည်။ သစ်ရွက်များ၊ စပါးခွံနှင့် အခြားအပင်အကြွင်းအကျန်များ၊ တိရစ္ဆာန်အညစ်အကြေးများ၊ မြက်ခြောက်များနှင့် အခြားဆွေးမြေ့နိုင်သော အော်ဂဲနစ်ပစ္စည်းများကို အသုံးပြု၍ ဆွေးမြေဩဇာ ပြုလုပ်နိုင်ပါသည်။ ထိုမြေဩဇာများသည် မြေဆီလွှာအတွင်း အော်ဂဲနစ်ပစ္စည်းတိုးပွားစေခြင်း၊ မြေသားဖွဲ့စည်းပုံကို ကောင်းမွန်စေခြင်း၊ ရေထိန်းသိမ်းနိုင်စွမ်းနှင့် မြေဆီလွှာဇီဝသက်ရှိများ၏ လုပ်ဆောင်မှုကို အထောက်အကူပြုခြင်းတို့ကြောင့် အရေးပါပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>သဘာဝမြေဩဇာပြုလုပ်ရာတွင် အပင်အကြွင်းအကျန်များနှင့် ဆွေးမြေ့နိုင်သော အော်ဂဲနစ်ပစ္စည်းများကို စုဆောင်းပြီး အလွှာလိုက် သို့မဟုတ် သင့်တော်သော အချိုးအစားဖြင့် စုပုံထားနိုင်ပါသည်။ အစိုဓာတ်ကို သင့်တော်သောအဆင့်တွင် ထိန်းသိမ်းပေးပြီး အောက်ဆီဂျင်ရရှိစေရန် အချိန်အခါအလိုက် လှန်ပေးခြင်းသည် ဆွေးမြေ့မှုကို ကောင်းမွန်စေပါသည်။ ဆွေးမြေဩဇာသည် ကောင်းစွာဆွေးမြေ့ပြီး မူလအကြွင်းအကျန်များကို အလွယ်တကူမခွဲခြားနိုင်တော့ဘဲ မြေသားကဲ့သို့ ဖြစ်လာသည့်အချိန်တွင် အသုံးပြုရန် ပိုမိုသင့်တော်ပါသည်။</p>
+        <p>စပါးမစိုက်မီ မြေပြင်ဆင်ချိန်တွင် ဆွေးမြေဩဇာကို မြေဆီလွှာနှင့် ရောစပ်ပေးနိုင်ပြီး လိုအပ်ပါက စိုက်ပျိုးရာသီအတွင်းလည်း သင့်တော်သော ပမာဏဖြင့် ထပ်မံအသုံးပြုနိုင်ပါသည်။ သို့သော် မြေဩဇာ၏ အာဟာရပါဝင်မှုသည် အမျိုးအစားနှင့် ပြုလုပ်ပုံအလိုက် ကွာခြားနိုင်သောကြောင့် မြေဆီလွှာအခြေအနေကို ထည့်သွင်းစဉ်းစားပြီး အသုံးပြုသင့်ပါသည်။ မဆွေးမြေ့သေးသော တိရစ္ဆာန်အညစ်အကြေးများကို စိုက်ခင်းတွင် တိုက်ရိုက်အလွန်အကျွံ အသုံးပြုခြင်းကို ရှောင်ရှားသင့်ပါသည်။</p>
+
+        <p><strong>၂။ အော်ဂဲနစ်ပိုးသတ်ဆေးများနှင့် ကာကွယ်ခြင်း</strong></p>
+        <p>အော်ဂဲနစ်စိုက်ပျိုးရေးတွင် ပိုးမွှားများနှင့် ရောဂါများကို ထိန်းချုပ်ရာ၌ ဓာတုပိုးသတ်ဆေးများကို အလွန်အကျွံအားထားခြင်းထက် ကြိုတင်ကာကွယ်ခြင်းနှင့် သဘာဝအခြေခံနည်းလမ်းများကို ဦးစားပေးအသုံးပြုပါသည်။ အော်ဂဲနစ်ပိုးမွှားထိန်းချုပ်ရေးတွင် အပင်ကျန်းမာရေးကောင်းမွန်အောင် ထိန်းသိမ်းခြင်း၊ စိုက်ခင်းသန့်ရှင်းရေး၊ သီးနှံလှည့်ပတ်စိုက်ပျိုးခြင်း၊ ပိုးမွှားများ၏ သဘာဝရန်သူများကို ထိန်းသိမ်းခြင်းနှင့် သင့်တော်သော အော်ဂဲနစ်ထုတ်ကုန်များကို အသုံးပြုခြင်းတို့ ပါဝင်နိုင်ပါသည်။ သို့သော် “သဘာဝ” သို့မဟုတ် “အော်ဂဲနစ်” ဖြစ်သည်ဟူသောအချက်တစ်ခုတည်းဖြင့် ပိုးသတ်ဆေးအားလုံးသည် လုံးဝအန္တရာယ်ကင်းသည်ဟု မယူဆသင့်ပါ။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>ပထမဦးစွာ စိုက်ခင်းအတွင်း ပိုးမွှားများနှင့် ရောဂါလက္ခဏာများကို ပုံမှန်စစ်ဆေးပြီး ပြဿနာဖြစ်ပွားသည့် အတိုင်းအတာကို သတ်မှတ်ရပါမည်။ ပိုးမွှားအရေအတွက် နည်းပါးပါက လက်ဖြင့်ဖယ်ရှားခြင်း၊ ရောဂါကူးစက်နေသော အပင်အစိတ်အပိုင်းများကို ဖယ်ရှားခြင်းနှင့် စိုက်ခင်းသန့်ရှင်းရေးပြုလုပ်ခြင်းတို့ဖြင့် စတင်ထိန်းချုပ်နိုင်ပါသည်။ သဘာဝရန်သူများဖြစ်သော ပိုးမွှားစားသတ္တဝါများကို မလိုအပ်ဘဲ ဖျက်ဆီးခြင်းမပြုဘဲ ထိန်းသိမ်းပေးခြင်းသည်လည်း ပိုးမွှားထိန်းချုပ်မှုကို အထောက်အကူပြုနိုင်ပါသည်။</p>
+        <p>လိုအပ်ပါက စိုက်ပျိုးရေးအတွက် ခွင့်ပြုထားသော အော်ဂဲနစ်အခြေခံ ပိုးမွှားထိန်းချုပ်ရေးထုတ်ကုန်များကို အသုံးပြုနိုင်ပါသည်။ ဥပမာအားဖြင့် အချို့သော အပင်အခြေခံထုတ်ကုန်များ၊ ဇီဝဗေဒဆိုင်ရာ ပိုးမွှားထိန်းချုပ်ရေးပစ္စည်းများနှင့် သီးခြားသတ်မှတ်ထားသော သဘာဝအခြေခံထုတ်ကုန်များကို အသုံးပြုနိုင်ပါသည်။ မည်သည့်ထုတ်ကုန်မဆို အသုံးပြုမီ ထုတ်ကုန်၏ မှတ်ပုံတင်အခြေအနေ၊ အသုံးပြုရန်ခွင့်ပြုထားသော သီးနှံ၊ သတ်မှတ်ပမာဏနှင့် အသုံးပြုရန် လမ်းညွှန်ချက်များကို စစ်ဆေးပြီး လိုက်နာသင့်ပါသည်။ အော်ဂဲနစ်ပစ္စည်းဖြစ်သော်လည်း အလွန်အကျွံအသုံးပြုပါက အကျိုးပြုသတ္တဝါများနှင့် ပတ်ဝန်းကျင်ကို ထိခိုက်စေနိုင်ပါသည်။</p>
+
+        <p><strong>၃။ မြေဆီလွှာကျန်းမာရေးအတွက် သဘာဝနည်းလမ်းများ</strong></p>
+        <p>မြေဆီလွှာကျန်းမာရေးဆိုသည်မှာ မြေ၏ အာဟာရပေးနိုင်စွမ်းသာမက မြေသားဖွဲ့စည်းပုံ၊ ရေထိန်းသိမ်းနိုင်စွမ်း၊ လေဝင်လေထွက်ကောင်းမွန်မှုနှင့် မြေဆီလွှာအတွင်းရှိ ဇီဝသက်ရှိများ၏ လုပ်ဆောင်မှုတို့ကိုပါ ဆိုလိုပါသည်။ မြေဆီလွှာကျန်းမာရေးကောင်းမွန်ပါက အပင်၏ အမြစ်များ ပိုမိုကောင်းမွန်စွာ ဖွံ့ဖြိုးနိုင်ပြီး ရေနှင့် အာဟာရဓာတ်များကို ထိရောက်စွာ အသုံးချနိုင်ပါသည်။ ထို့ကြောင့် အော်ဂဲနစ်စိုက်ပျိုးရေးတွင် မြေဆီလွှာကို ရေရှည်ထိန်းသိမ်းနိုင်ရန် သဘာဝနည်းလမ်းများကို အသုံးပြုခြင်းသည် အရေးကြီးပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>မြေဆီလွှာကျန်းမာရေးကောင်းမွန်စေရန် ပထမဦးစွာ သီးနှံအကြွင်းအကျန်များကို စနစ်တကျ စီမံခန့်ခွဲသင့်ပါသည်။ ကျန်းမာသော အပင်အကြွင်းအကျန်များကို သင့်တော်သောနည်းလမ်းဖြင့် မြေဆီလွှာထဲသို့ ပြန်လည်ထည့်သွင်းခြင်း သို့မဟုတ် ဆွေးမြေဩဇာပြုလုပ်၍ ပြန်လည်အသုံးပြုခြင်းဖြင့် မြေဆီလွှာအော်ဂဲနစ်ပစ္စည်းကို တိုးမြှင့်နိုင်ပါသည်။ ထို့အပြင် ဆွေးမြေဩဇာနှင့် အခြားအော်ဂဲနစ်ပစ္စည်းများကို မြေဆီလွှာအခြေအနေအလိုက် သင့်တော်သော ပမာဏဖြင့် အသုံးပြုနိုင်ပါသည်။</p>
+        <p>သီးနှံလှည့်ပတ်စိုက်ပျိုးခြင်းသည် မြေဆီလွှာကျန်းမာရေးကို ထိန်းသိမ်းရန် အရေးကြီးသောနည်းလမ်းတစ်ခုဖြစ်ပါသည်။ စပါးကို တစ်မျိုးတည်း အဆက်မပြတ်စိုက်ပျိုးခြင်းထက် ဒေသနှင့်ကိုက်ညီသော အခြားသီးနှံများနှင့် လှည့်ပတ်စိုက်ပျိုးခြင်းဖြင့် အချို့သော ပိုးမွှား၊ ရောဂါနှင့် မြေဆီလွှာအာဟာရ မညီမျှမှုများကို လျှော့ချနိုင်ပါသည်။ ထို့အပြင် မြေကို မလိုအပ်ဘဲ အလွန်အကျွံ ထွန်ယက်ခြင်းကို လျှော့ချခြင်း၊ မြေဆီလွှာတိုက်စားမှုကို ကာကွယ်ခြင်းနှင့် ရေစီမံခန့်ခွဲမှုကို ကောင်းမွန်စွာ ဆောင်ရွက်ခြင်းတို့သည်လည်း မြေဆီလွှာ၏ ရေရှည်ကျန်းမာရေးကို ထိန်းသိမ်းပေးနိုင်ပါသည်။</p>
+        <p>မြေဆီလွှာ၏ အခြေအနေကို ပုံမှန်စစ်ဆေးပြီး pH၊ အော်ဂဲနစ်ပစ္စည်းနှင့် အာဟာရဓာတ်များကို လိုအပ်သလို စမ်းသပ်သင့်ပါသည်။ စမ်းသပ်မှုရလဒ်အပေါ် မူတည်၍ မြေဆီလွှာပြုပြင်မှုများ ပြုလုပ်ခြင်းသည် ခန့်မှန်း၍ မြေဩဇာများ ထည့်သွင်းခြင်းထက် ပိုမိုထိရောက်ပြီး ရေရှည်တည်တံ့သော မြေစီမံခန့်ခွဲမှုကို ဖြစ်စေပါသည်။</p>
+
+        <p><strong>၄။ အော်ဂဲနစ်စိုက်ပျိုးခြင်း၏ အကျိုးကျေးဇူးများ</strong></p>
+        <p>အော်ဂဲနစ်စိုက်ပျိုးရေးသည် မြေဆီလွှာနှင့် ပတ်ဝန်းကျင်ကို ရေရှည်ထိန်းသိမ်းရန် အထောက်အကူပြုနိုင်သည့် နည်းလမ်းတစ်ရပ်ဖြစ်ပါသည်။ သဘာဝမြေဩဇာနှင့် အော်ဂဲနစ်ပစ္စည်းများကို အသုံးပြုခြင်းသည် မြေဆီလွှာ၏ အော်ဂဲနစ်ပစ္စည်းပမာဏကို တိုးတက်စေပြီး မြေသားဖွဲ့စည်းပုံ၊ ရေထိန်းသိမ်းနိုင်စွမ်းနှင့် ဇီဝဗေဒဆိုင်ရာ လုပ်ဆောင်မှုများကို အထောက်အကူပြုနိုင်ပါသည်။ ထို့အပြင် ဓာတုပိုးသတ်ဆေးများကို မလိုအပ်ဘဲ အလွန်အကျွံအသုံးပြုခြင်းကို လျှော့ချနိုင်ပါက အကျိုးပြုအင်းဆက်များနှင့် မြေဆီလွှာဇီဝသက်ရှိများအပေါ် ထိခိုက်မှုကိုလည်း လျှော့ချနိုင်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>အော်ဂဲနစ်စိုက်ပျိုးရေးကို လက်တွေ့အကောင်အထည်ဖော်ရာတွင် စိုက်ပျိုးမည့်မြေ၏ လက်ရှိအခြေအနေကို ဦးစွာ စစ်ဆေးသင့်ပါသည်။ ထို့နောက် မြေဆီလွှာစမ်းသပ်မှုအပေါ် အခြေခံ၍ ဆွေးမြေဩဇာ၊ အပင်အကြွင်းအကျန်များနှင့် အခြားအော်ဂဲနစ်ပစ္စည်းများကို သင့်တော်စွာ အသုံးပြုရပါမည်။ ပိုးမွှားများကိုလည်း ပုံမှန်စောင့်ကြည့်ပြီး ပိုးမွှားပြဿနာ ဖြစ်ပေါ်လာမှသာ တုံ့ပြန်ခြင်းထက် သီးနှံလှည့်ပတ်စိုက်ပျိုးခြင်း၊ စိုက်ခင်းသန့်ရှင်းရေး၊ ကျန်းမာသောမျိုးစေ့အသုံးပြုခြင်းနှင့် သဘာဝရန်သူများ ထိန်းသိမ်းခြင်းတို့ဖြင့် ကြိုတင်ကာကွယ်သင့်ပါသည်။</p>
+        <p>အော်ဂဲနစ်စိုက်ပျိုးရေး၏ အကျိုးကျေးဇူးများကို အကဲဖြတ်ရာတွင် အထွက်နှုန်းတစ်ခုတည်းကို မကြည့်ဘဲ မြေဆီလွှာကျန်းမာရေး၊ သွင်းအားစုကုန်ကျစရိတ်၊ ရေအသုံးချမှု၊ ပိုးမွှားနှင့် ရောဂါအခြေအနေ၊ ထုတ်ကုန်အရည်အသွေးနှင့် ပတ်ဝန်းကျင်အပေါ် သက်ရောက်မှုတို့ကိုပါ စောင့်ကြည့်သင့်ပါသည်။ ထိုသို့ မှတ်တမ်းတင်စောင့်ကြည့်ခြင်းဖြင့် အော်ဂဲနစ်နည်းလမ်းများသည် မိမိ၏ စိုက်ခင်းအတွက် မည်မျှထိရောက်သည်ကို သိရှိနိုင်ပြီး နောက်ရာသီများတွင် ပိုမိုကောင်းမွန်သော စိုက်ပျိုးရေးဆုံးဖြတ်ချက်များ ချမှတ်နိုင်မည်ဖြစ်ပါသည်။
+      `
+    },
+    general: {
+      title: 'General',
+      subtitle: 'ဗဟုသုတများနှင့် အထွေထွေအသေးစိတ် အချက်အလက်များ',
+      content: `
+        <p>စပါးစိုက်ပျိုးရေးသည် အစားအစာဖူလုံရေး၊ လယ်ယာစီးပွားရေးနှင့် ကျေးလက်ဒေသဖွံ့ဖြိုးတိုးတက်ရေးတို့အတွက် အရေးပါသော စိုက်ပျိုးရေးလုပ်ငန်းတစ်ရပ်ဖြစ်ပါသည်။ စပါးအထွက်နှုန်းနှင့် အရည်အသွေးကောင်းမွန်စေရန် မျိုးစေ့ရွေးချယ်ခြင်း၊ မြေဆီလွှာပြင်ဆင်ခြင်း၊ စိုက်ပျိုးချိန်သတ်မှတ်ခြင်း၊ ရေစီမံခန့်ခွဲခြင်း၊ မြေဩဇာအသုံးပြုခြင်း၊ ပိုးမွှားနှင့် ရောဂါကာကွယ်ခြင်း၊ ရိတ်သိမ်းခြင်းနှင့် သိုလှောင်ခြင်းတို့ကို အဆင့်ဆင့် စနစ်တကျ ဆောင်ရွက်ရန် လိုအပ်ပါသည်။ ထို့အပြင် ရာသီဥတုပြောင်းလဲမှု၊ နည်းပညာတိုးတက်မှုနှင့် စိုက်ပျိုးရေးဈေးကွက်အခြေအနေများသည် စပါးစိုက်ပျိုးရေးအပေါ် သက်ရောက်မှုရှိသောကြောင့် လက်ရှိအခြေအနေများနှင့် ကိုက်ညီသည့် ခေတ်မီနည်းလမ်းများကိုလည်း အသုံးချရန် လိုအပ်ပါသည်။</p>
+
+        <p><strong>၁။ စပါးမျိုးကွဲများနှင့် ၎င်းတို့၏ ထူးခြားချက်များ</strong></p>
+        <p>စပါးမျိုးကွဲများသည် ကြီးထွားချိန်၊ အပင်အမြင့်၊ အထွက်နှုန်း၊ စပါးစေ့ပုံသဏ္ဌာန်၊ အရည်အသွေး၊ ရောဂါနှင့် ပိုးမွှားခံနိုင်ရည်၊ ရေလိုအပ်ချက်နှင့် ရာသီဥတုခံနိုင်ရည်တို့တွင် ကွာခြားမှုရှိပါသည်။ ထို့ကြောင့် စပါးမျိုးရွေးချယ်ရာတွင် မိမိစိုက်ပျိုးမည့်ဒေသ၏ မြေဆီလွှာအမျိုးအစား၊ ရေရရှိနိုင်မှု၊ ရာသီဥတု၊ စိုက်ပျိုးရာသီနှင့် စျေးကွက်လိုအပ်ချက်တို့ကို ထည့်သွင်းစဉ်းစားရန် လိုအပ်ပါသည်။ အချို့မျိုးများသည် အထွက်နှုန်းမြင့်မားနိုင်သော်လည်း အာဟာရနှင့် ရေလိုအပ်ချက်ပိုမိုများနိုင်ပြီး အချို့မျိုးများသည် မိုးခေါင်မှု သို့မဟုတ် ရေကြီးမှုကဲ့သို့သော ရာသီဥတုဖိအားများကို ပိုမိုခံနိုင်ရည်ရှိနိုင်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>မျိုးရွေးချယ်ရာတွင် ဒေသအလိုက် စမ်းသပ်အတည်ပြုထားသော သို့မဟုတ် အသိအမှတ်ပြုထားသော မျိုးစေ့များကို ဦးစားပေးသင့်ပါသည်။ မိမိစိုက်ခင်း၏ မြေဆီလွှာ၊ ရေရရှိမှုနှင့် ရာသီဥတုအခြေအနေတို့နှင့် ကိုက်ညီသော မျိုးကို ရွေးချယ်ပြီး မျိုးစေ့၏ ပေါက်ဖွားနိုင်စွမ်း၊ သန့်ရှင်းမှုနှင့် ရောဂါကင်းစင်မှုတို့ကို စစ်ဆေးသင့်ပါသည်။ ထို့အပြင် စိုက်ပျိုးပြီးနောက် မျိုးတစ်မျိုးချင်းစီ၏ အထွက်နှုန်း၊ ရောဂါခံနိုင်ရည်နှင့် စျေးကွက်တန်ဖိုးတို့ကို မှတ်တမ်းတင်ထားခြင်းဖြင့် နောက်ရာသီတွင် ပိုမိုသင့်တော်သော မျိုးကို ရွေးချယ်နိုင်ပါသည်။</p>
+        <p>မျိုးတူတစ်မျိုးတည်းကိုသာ အမြဲတမ်းအသုံးပြုခြင်းထက် ဒေသနှင့် ကိုက်ညီသော မျိုးများကို စမ်းသပ်စိုက်ပျိုးပြီး ရလဒ်နှိုင်းယှဉ်ခြင်းသည်လည်း အကျိုးရှိနိုင်ပါသည်။ သို့သော် မျိုးရွေးချယ်မှုကို အထွက်နှုန်းတစ်ခုတည်းအပေါ် မူတည်ခြင်းမပြုဘဲ စိုက်ပျိုးစရိတ်၊ ရောဂါခံနိုင်ရည်၊ ရာသီဥတုခံနိုင်ရည်နှင့် စားသုံးသူ သို့မဟုတ် စျေးကွက်၏ လိုအပ်ချက်တို့ကိုပါ ထည့်သွင်းစဉ်းစားသင့်ပါသည်။</p>
+
+        <p><strong>၂။ ရာသီဥတုပြောင်းလဲမှုနှင့် စပါးစိုက်ပျိုးခြင်း</strong></p>
+        <p>ရာသီဥတုပြောင်းလဲမှုသည် စပါးစိုက်ပျိုးရေးအပေါ် တိုက်ရိုက်နှင့် သွယ်ဝိုက်သော သက်ရောက်မှုများ ရှိနိုင်ပါသည်။ အပူချိန်မြင့်တက်ခြင်း၊ မိုးရွာသွန်းမှုပုံစံ မတည်ငြိမ်ခြင်း၊ မိုးခေါင်ကာလရှည်လျားခြင်း၊ ရေကြီးခြင်းနှင့် ရာသီဥတုလွန်ကဲဖြစ်စဉ်များ ပိုမိုဖြစ်ပေါ်လာခြင်းတို့သည် စပါးပင်၏ ကြီးထွားမှု၊ ပန်းပွင့်မှု၊ စပါးစေ့ဖြစ်ထွန်းမှုနှင့် ရိတ်သိမ်းချိန်တို့ကို ထိခိုက်စေနိုင်ပါသည်။ ထို့အပြင် အပူချိန်နှင့် စိုထိုင်းဆပြောင်းလဲမှုများကြောင့် ပိုးမွှားနှင့် ရောဂါများ၏ ပျံ့နှံ့မှုလည်း ပြောင်းလဲနိုင်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>ရာသီဥတုပြောင်းလဲမှု၏ သက်ရောက်မှုကို လျှော့ချရန် ပထမဦးစွာ မိမိဒေသ၏ ရာသီဥတုနှင့် ရာသီအလိုက် မိုးရွာသွန်းမှုပုံစံများကို လေ့လာမှတ်တမ်းတင်သင့်ပါသည်။ ထို့နောက် ရာသီဥတုနှင့် ကိုက်ညီသော စပါးမျိုးများကို ရွေးချယ်ပြီး ရေလိုအပ်ချက်နှင့် စိုက်ပျိုးချိန်ကို သင့်တော်စွာ ပြင်ဆင်သင့်ပါသည်။ ရေရရှိမှု မတည်ငြိမ်သောဒေသများတွင် ရေချွေတာအသုံးပြုနိုင်သော နည်းလမ်းများနှင့် ထိရောက်သော ရေသွင်းရေထုတ်စနစ်များကို အသုံးပြုနိုင်ပါသည်။</p>
+        <p>မိုးသည်းထန်စွာရွာသွန်းခြင်းနှင့် ရေကြီးခြင်းကို ရင်ဆိုင်နိုင်ရန် ရေနုတ်မြောင်းများကို ကြိုတင်ပြင်ဆင်ထားသင့်ပြီး မိုးခေါင်ချိန်အတွက် ရေအရင်းအမြစ်များကို ကြိုတင်စီမံထားသင့်ပါသည်။ ထို့အပြင် ရာသီဥတုခန့်မှန်းချက်များကို ပုံမှန်စောင့်ကြည့်ပြီး စိုက်ပျိုးခြင်း၊ ရေသွင်းခြင်း၊ မြေဩဇာအသုံးပြုခြင်းနှင့် ရိတ်သိမ်းခြင်းတို့၏ အချိန်ကို လိုအပ်သလို ပြင်ဆင်နိုင်ပါသည်။ ထိုသို့ ကြိုတင်ပြင်ဆင်ခြင်းသည် ရာသီဥတုမတည်ငြိမ်မှုကြောင့် ဖြစ်ပေါ်လာနိုင်သော ထုတ်လုပ်မှုဆုံးရှုံးမှုကို လျှော့ချရန် အထောက်အကူပြုနိုင်ပါသည်။</p>
+
+        <p><strong>၃။ စပါးစိုက်ပျိုးရေးတွင် ခေတ်မီနည်းပညာများ</strong></p>
+        <p>ခေတ်မီစိုက်ပျိုးရေးနည်းပညာများသည် စိုက်ပျိုးရေးလုပ်ငန်းများကို ပိုမိုတိကျ၊ ထိရောက်ပြီး ကုန်ကျစရိတ်သက်သာစွာ စီမံခန့်ခွဲနိုင်ရန် အထောက်အကူပြုပါသည်။ စပါးစိုက်ပျိုးရေးတွင် GPS နှင့် မြေတိုင်းတာနည်းပညာများ၊ Remote Sensing နှင့် Satellite Imagery၊ ဒရုန်းများ၊ မြေဆီလွှာနှင့် ရာသီဥတုအာရုံခံကိရိယာများ၊ Automated Irrigation Systems၊ Mobile Applications၊ Data Analytics နှင့် Artificial Intelligence ကဲ့သို့သော နည်းပညာများကို အသုံးချနိုင်ပါသည်။ ထိုနည်းပညာများမှ ရရှိသော အချက်အလက်များကို အသုံးပြု၍ စိုက်ခင်းအခြေအနေကို ပိုမိုတိကျစွာ စောင့်ကြည့်နိုင်ပြီး ဆုံးဖြတ်ချက်များကို အချက်အလက်အခြေပြု ချမှတ်နိုင်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>စိုက်ခင်းအတွင်း မြေဆီလွှာအစိုဓာတ်၊ အပူချိန်နှင့် အခြားပတ်ဝန်းကျင်အချက်အလက်များကို Sensor များဖြင့် တိုင်းတာနိုင်ပါသည်။ ရရှိလာသော အချက်အလက်များကို Mobile Application သို့မဟုတ် Web System မှတစ်ဆင့် ကြည့်ရှုနိုင်အောင် စီမံထားပါက လယ်သမားများအနေဖြင့် ရေသွင်းရန်၊ မြေဩဇာအသုံးပြုရန် သို့မဟုတ် စိုက်ခင်းကို စစ်ဆေးရန် လိုအပ်သည့်အချိန်ကို ပိုမိုလွယ်ကူစွာ ဆုံးဖြတ်နိုင်ပါသည်။ Automated Irrigation System အသုံးပြုပါက မြေဆီလွှာအစိုဓာတ်နှင့် သတ်မှတ်ချက်များအပေါ် မူတည်၍ ရေသွင်းမှုကို အလိုအလျောက် ထိန်းချုပ်နိုင်ပါသည်။</p>
+        <p>Drone သို့မဟုတ် Satellite Imagery များကို အသုံးပြု၍ စိုက်ခင်းအတွင်း အပင်ကြီးထွားမှု မညီမျှသောနေရာများ၊ ရေဝပ်နေသောနေရာများနှင့် ဖြစ်နိုင်ခြေရှိသော ပြဿနာများကို ရှာဖွေနိုင်ပါသည်။ AI နှင့် Data Analytics ကို အသုံးပြုပါက ရာသီဥတု၊ မြေဆီလွှာ၊ ရေ၊ မျိုးစေ့နှင့် ယခင်နှစ်အထွက်နှုန်းဆိုင်ရာ အချက်အလက်များကို ခွဲခြမ်းစိတ်ဖြာပြီး စိုက်ပျိုးရေးဆုံးဖြတ်ချက်များအတွက် အထောက်အကူပြုသော ခန့်မှန်းချက်များ ပြုလုပ်နိုင်ပါသည်။</p>
+        <p>သို့သော် ခေတ်မီနည်းပညာအသုံးပြုရာတွင် နည်းပညာကုန်ကျစရိတ်၊ အင်တာနက်နှင့် လျှပ်စစ်ဓာတ်အားရရှိမှု၊ အသုံးပြုသူ၏ နည်းပညာကျွမ်းကျင်မှုနှင့် ဒေသအခြေအနေတို့ကို ထည့်သွင်းစဉ်းစားရန် လိုအပ်ပါသည်။ နည်းပညာအသစ်တစ်ခုကို တစ်ကြိမ်တည်း စိုက်ခင်းတစ်ခုလုံးတွင် အသုံးချခြင်းထက် စမ်းသပ်ဧရိယာငယ်တစ်ခုတွင် စမ်းသပ်ပြီး ရလဒ်ကောင်းမွန်ပါက တဖြည်းဖြည်း တိုးချဲ့အသုံးပြုခြင်းသည် ပိုမိုသင့်တော်နိုင်ပါသည်။</p>
+
+        <p><strong>၄။ စပါးအထွက်နှုန်း တိုးတက်စေရန် အကြံပြုချက်များ</strong></p>
+        <p>စပါးအထွက်နှုန်း တိုးတက်စေရန်အတွက် လုပ်ငန်းစဉ်တစ်ခုတည်းကိုသာ အာရုံစိုက်ခြင်းထက် စိုက်ပျိုးခြင်းမတိုင်မီ မြေပြင်ဆင်ခြင်းမှစ၍ ရိတ်သိမ်းခြင်းနှင့် သိုလှောင်ခြင်းအထိ အဆင့်တိုင်းကို ပေါင်းစပ်စီမံခန့်ခွဲရန် လိုအပ်ပါသည်။ အရည်အသွေးကောင်းသော မျိုးစေ့ရွေးချယ်ခြင်း၊ မြေဆီလွှာစမ်းသပ်ခြင်း၊ သင့်တော်သော စိုက်ပျိုးချိန်သတ်မှတ်ခြင်း၊ အပင်အကွာအဝေးကို စနစ်တကျ သတ်မှတ်ခြင်း၊ ရေကို ထိရောက်စွာ စီမံခန့်ခွဲခြင်းနှင့် မြေဩဇာကို လိုအပ်ချက်နှင့်အညီ အသုံးပြုခြင်းတို့သည် အထွက်နှုန်းတိုးတက်ရေးအတွက် အခြေခံအချက်များဖြစ်ပါသည်။</p>
+        <p><strong>လုပ်ဆောင်ရန်နည်းလမ်းများ</strong></p>
+        <p>ပထမဦးစွာ ဒေသနှင့် ကိုက်ညီပြီး အရည်အသွေးကောင်းမွန်သော မျိုးစေ့ကို ရွေးချယ်ရပါမည်။ စိုက်ပျိုးမည့်မြေကို မြေဆီလွှာစမ်းသပ်ပြီး pH နှင့် အာဟာရဓာတ်အခြေအနေကို သိရှိကာ လိုအပ်သည့် မြေပြုပြင်မှုနှင့် မြေဩဇာအသုံးပြုမှုကို ဆောင်ရွက်သင့်ပါသည်။ စိုက်ပျိုးချိန်ကို ရာသီဥတုနှင့် ကိုက်ညီအောင် သတ်မှတ်ပြီး အပင်အကွာအဝေးကိုလည်း မျိုးနှင့် စိုက်ပျိုးနည်းစနစ်အလိုက် သင့်တော်စွာ သတ်မှတ်သင့်ပါသည်။</p>
+        <p>စိုက်ပျိုးပြီးနောက် ပေါင်းမြက်များကို အစောပိုင်းတွင် ထိန်းချုပ်ခြင်း၊ မြေဆီလွှာအစိုဓာတ်ကို စောင့်ကြည့်၍ ရေကို လိုအပ်သလိုသာ သွင်းခြင်းနှင့် အာဟာရဓာတ်လိုအပ်ချက်အရ မြေဩဇာအသုံးပြုခြင်းတို့ကို ဆောင်ရွက်ရပါမည်။ ရောဂါနှင့် ပိုးမွှားများကိုလည်း ပုံမှန်စစ်ဆေးပြီး ဖြစ်ပွားမှုကို စောစီးစွာ သိရှိကာ ပေါင်းစပ်ပိုးမွှားစီမံခန့်ခွဲမှုနည်းလမ်းများဖြင့် ထိန်းချုပ်သင့်ပါသည်။</p>
+        <p>ထို့အပြင် ရာသီဥတုခန့်မှန်းချက်နှင့် စိုက်ပျိုးရေးအချက်အလက်များကို အသုံးပြု၍ စိုက်ပျိုးရေးလုပ်ငန်းများကို အချိန်နှင့်တပြေးညီ ဆုံးဖြတ်သင့်ပါသည်။ ရိတ်သိမ်းချိန်တွင်လည်း အချိန်မီ ရိတ်သိမ်းပြီး စပါးဆုံးရှုံးမှုကို လျှော့ချကာ သင့်တော်သော အစိုဓာတ်အဆင့်အထိ ခြောက်သွေ့စေပြီး သန့်ရှင်းခြောက်သွေ့သောနေရာတွင် သိုလှောင်သင့်ပါသည်။ ရာသီတိုင်းတွင် စိုက်ခင်းဧရိယာ၊ အသုံးပြုသောမျိုး၊ မြေဩဇာပမာဏ၊ ရေအသုံးပြုမှု၊ ပိုးမွှားနှင့် ရောဂါအခြေအနေ၊ ရိတ်သိမ်းသည့် စပါးပမာဏနှင့် ကုန်ကျစရိတ်တို့ကို မှတ်တမ်းတင်ထားခြင်းဖြင့် ယခင်ရာသီရလဒ်များကို ပြန်လည်သုံးသပ်ကာ နောက်ရာသီတွင် ပိုမိုထိရောက်သော စိုက်ပျိုးရေးနည်းလမ်းများကို ရွေးချယ်နိုင်ပါသည်။
+      `
+    }
+  };
+
+
+  let currentCategory = 'preparation';
+
+  function openCategoryDetail(category) {
+    const data = categoryData[category];
+    if (!data) return;
+
+    currentCategory = category;
+
+    document.getElementById('modalIcon').innerHTML = `<i class="fas ${data.icon}"></i>`;
+    document.getElementById('modalTitle').textContent = data.title;
+    document.getElementById('modalSubtitle').textContent = data.subtitle;
+    document.getElementById('modalContent').innerHTML = data.content;
+
+    document.getElementById('categoryModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeCategoryDetail() {
+    document.getElementById('categoryModal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function openCategoryFullDetail() {
+    const data = categoryDetailData[currentCategory];
+    if (!data) return;
+
+    closeCategoryDetail();
+
+    const expandedHTML = `
+      <div style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);backdrop-filter:blur(8px);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn 0.3s ease;" id="fullDetailOverlay" onclick="if(event.target===this) closeFullDetail()">
+        <div style="background:#fff;border-radius:24px;max-width:800px;width:100%;max-height:85vh;overflow-y:auto;padding:40px;box-shadow:0 40px 100px rgba(0,0,0,0.3);animation:slideUp 0.4s ease;position:relative;">
+          <button onclick="closeFullDetail()" style="position:absolute;top:16px;right:20px;background:none;border:none;font-size:1.8rem;color:#64748b;cursor:pointer;padding:4px 10px;border-radius:50%;transition:all 0.3s;">&times;</button>
+          <div style="font-size:3.5rem;color:#10b981;margin-bottom:12px;"><i class="fas ${categoryData[currentCategory].icon}"></i></div>
+          <h3 style="font-size:2rem;font-weight:800;margin:0 0 8px;color:#0f172a;">${data.title} - အသေးစိတ်</h3>
+          <p style="font-size:1rem;color:#64748b;margin-bottom:20px;">${data.subtitle}</p>
+          <div style="height:2px;background:linear-gradient(90deg,#10b981,#34d399);border-radius:4px;margin:16px 0 20px;width:60px;"></div>
+          <div style="font-size:1rem;line-height:1.8;color:#0f172a;">
+            ${data.content}
+            <div style="margin-top:20px;padding:16px 20px;background:#f0fdf4;border-radius:16px;border-left:4px solid #10b981;">
+              <p style="font-weight:600;color:#059669;margin:0 0 8px;"><i class="fas fa-lightbulb"></i> အထူးမှတ်ချက်</p>
+              <p style="margin:0;color:#0f172a;">ဤအချက်အလက်များသည် စပါးစိုက်ပျိုးရေးဆိုင်ရာ နောက်ဆုံးပေါ် သုတေသနများမှ ကောက်နုတ်ထားပါသည်။ ဒေသအလိုက် ပြောင်းလဲမှုများရှိနိုင်ပါသည်။</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;">
+            <button onclick="closeFullDetail()" style="padding:12px 32px;background:#10b981;color:#fff;border:none;border-radius:30px;font-weight:600;font-size:1rem;cursor:pointer;transition:all 0.3s;display:inline-flex;align-items:center;gap:10px;"> <i class="fas fa-arrow-left"></i> နောက်သို့</button>
+            <button onclick="downloadCategoryPDF()" style="padding:12px 28px;background:#ffffff;color:#10b981;border:2px solid #10b981;border-radius:30px;font-weight:600;font-size:1rem;cursor:pointer;transition:all 0.3s;display:inline-flex;align-items:center;gap:10px;"><i class="fas fa-download"></i> Download</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const existing = document.getElementById('fullDetailOverlay');
+    if (existing) existing.remove();
+
+    document.body.insertAdjacentHTML('beforeend', expandedHTML);
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeFullDetail() {
+    const overlay = document.getElementById('fullDetailOverlay');
+    if (overlay) overlay.remove();
+    document.body.style.overflow = '';
+  }
+
+  function downloadCategoryPDF() {
+    const data = categoryDetailData[currentCategory];
+    if (!data) {
+      alert('အသေးစိတ်အချက်အလက်များ မတွေ့ပါ။');
+      return;
+    }
+
+    try {
+      let cleanText = data.content;
+      cleanText = cleanText.replace(/<br\s*\/?>/gi, '\n');
+      cleanText = cleanText.replace(/<\/p>/gi, '\n\n');
+      cleanText = cleanText.replace(/<p[^>]*>/gi, '');
+      cleanText = cleanText.replace(/<\/li>/gi, '\n');
+      cleanText = cleanText.replace(/<li[^>]*>/gi, '  • ');
+      cleanText = cleanText.replace(/<\/ul>/gi, '\n');
+      cleanText = cleanText.replace(/<ul[^>]*>/gi, '');
+      cleanText = cleanText.replace(/<\/strong>/gi, '');
+      cleanText = cleanText.replace(/<strong[^>]*>/gi, '');
+      cleanText = cleanText.replace(/<\/b>/gi, '');
+      cleanText = cleanText.replace(/<b[^>]*>/gi, '');
+      cleanText = cleanText.replace(/<[^>]*>/g, '');
+      cleanText = cleanText.replace(/[ \t]+/g, ' ');
+      cleanText = cleanText.replace(/\n{3,}/g, '\n\n');
+      cleanText = cleanText.replace(/[ \t]+\n/g, '\n');
+      cleanText = cleanText.replace(/\n[ \t]+/g, '\n');
+
+      const lines = cleanText.split('\n');
+      const trimmedLines = lines.map(line => line.trim());
+      cleanText = trimmedLines.join('\n');
+      cleanText = cleanText.replace(/^\s+/, '');
+      cleanText = cleanText.replace(/\s+$/, '');
+
+      const separator = '='.repeat(60);
+      const dashLine = '-'.repeat(40);
+
+      const textContent = `
+${separator}
+${data.title}
+${separator}
+
+${data.subtitle}
+${dashLine}
+
+${cleanText}
+
+${separator}
+ဤအချက်အလက်များသည် စပါးစိုက်ပျိုးရေးဆိုင်ရာ နောက်ဆုံးပေါ် သုတေသနများမှ ကောက်နုတ်ထားပါသည်။ဒေသအလိုက် ပြောင်းလဲမှုများရှိနိုင်ပါသည်။
+ထုတ်ယူသည့်ရက်စွဲ - ${new Date().toLocaleDateString('en-GB')}
+${separator}
+`;
+
+      const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${data.title}_အသေးစိတ်.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      setTimeout(() => { URL.revokeObjectURL(url); }, 5000);
+      console.log('Text file downloaded successfully with paragraphs:', data.title);
+    } catch (error) {
+      console.error('Text File Error:', error);
+      alert('ဖိုင် ဒေါင်းလုဒ်လုပ်ရာတွင် အမှားဖြစ်နေပါသည်။');
+    }
+  }
+
+  document.getElementById('categoryModal').addEventListener('click', function (e) {
+    if (e.target === this) {
+      closeCategoryDetail();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      closeCategoryDetail();
+      closeFullDetail();
+    }
+  });
+
+  let currentPdfUrl = '';
+  let currentPdfTitle = '';
+
+  function openPdfViewer(pdfUrl, title) {
+    currentPdfUrl = pdfUrl;
+    currentPdfTitle = title || 'စာရွက်စာတမ်း';
+    document.getElementById('pdfViewerTitle').textContent = currentPdfTitle;
+
+    const viewerBody = document.getElementById('pdfViewerBody');
+    const isMobile = window.innerWidth <= 768;
+
+    if (isMobile) {
+      const fullUrl = window.location.origin + pdfUrl;
+      const googleDocsUrl = 'https://docs.google.com/gview?url=' + encodeURIComponent(fullUrl) + '&embedded=true';
+      viewerBody.innerHTML = `<iframe id="pdfViewerIframe" src="${googleDocsUrl}"></iframe>`;
+    } else {
+      viewerBody.innerHTML = `<iframe id="pdfViewerIframe" src="${pdfUrl}"></iframe>`;
+    }
+
+    document.getElementById('pdfViewerOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePdfViewer() {
+    document.getElementById('pdfViewerOverlay').classList.remove('active');
+    document.getElementById('pdfViewerBody').innerHTML = '';
+    document.body.style.overflow = '';
+  }
+
+  function downloadCurrentPdf() {
+    if (currentPdfUrl) {
+      const parts = currentPdfUrl.split('/');
+      const filename = parts[parts.length - 1] || 'document.pdf';
+      downloadPDF(filename);
+    } else {
+      alert('ဒေါင်းလုဒ်လုပ်ရန် PDF မတွေ့ပါ။');
+    }
+  }
+
+  function downloadPDF(filename) {
+    const basePath = '/static/pdf/';
+    const link = document.createElement('a');
+    link.href = basePath + filename;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    console.log('Downloading: ' + filename);
+  }
+
+  function openChat() {
+    alert('AI Chat ကို ဖွင့်နေပါသည်။ သင့်မေးခွန်းကို မေးမြန်းနိုင်ပါသည်။');
+  }
+
+  function openCalendar() {
+    window.open('/calendar', '_blank');
+  }
+
+  function openPublicChat() {
+    window.open('/public-chat', '_blank');
+  }
+</script>
+
+{% endblock %}

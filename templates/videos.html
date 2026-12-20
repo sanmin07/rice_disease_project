@@ -1,0 +1,1325 @@
+{% extends "base.html" %}
+{% block title %}စိုက်ပျိုးရေးသတင်းများ{% endblock %}
+
+{% block content %}
+
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>🌦️ စိုက်ပျိုးရေးနှင့် ရာသီဥတု ဗီဒီယိုများ</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #f4f6f9;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           HEADER
+        ========================== */
+
+        .video-header {
+            /*background: linear-gradient(135deg, #1b5e20, #2e7d32);*/
+            color: black;
+            padding: 25px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            /*box-shadow: 0 4px 20px rgba(0,0,0,0.2);*/
+            margin-top: 10px;
+        }
+
+        .video-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .video-header p {
+            color: black;
+            margin-top: 5px;
+            font-size: 1rem;
+        }
+
+        /* =========================
+           CONTAINER
+        ========================== */
+
+        .video-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        /* =========================
+           MAIN VIDEO AREA
+        ========================== */
+
+        .video-grid {
+            width: 100%;
+        }
+
+        /* =========================
+           DATE SECTION
+        ========================== */
+
+        .date-section {
+            margin-bottom: 30px;
+        }
+
+        .date-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            margin-bottom: 15px;
+            padding: 13px 16px;
+
+            background: rgba(255,255,255,0.9);
+
+            border: 1px solid rgba(27,94,32,0.10);
+            border-left: 5px solid #2e7d32;
+
+            border-radius: 12px;
+
+            color: #1b5e20;
+
+            font-size: 1.05rem;
+            font-weight: 800;
+
+            box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+        }
+
+        .date-heading span {
+            margin-left: auto;
+
+            font-size: 0.75rem;
+            font-weight: 700;
+
+            color: #6b7280;
+
+            background: #eef7ef;
+
+            padding: 5px 10px;
+
+            border-radius: 999px;
+        }
+
+        /* =========================
+           VIDEO GRID
+        ========================== */
+
+        .video-grid-inner {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        /* =========================
+           VIDEO CARD
+        ========================== */
+
+        .video-card {
+            background: white;
+
+            border-radius: 16px;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 4px 15px rgba(0,0,0,0.08);
+
+            transition:
+                transform 0.25s ease,
+                box-shadow 0.25s ease;
+
+            display: flex;
+            flex-direction: column;
+
+            min-width: 0;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+
+            box-shadow:
+                0 12px 30px rgba(0,0,0,0.13);
+        }
+
+        /* =========================
+           THUMBNAIL
+        ========================== */
+
+        .video-thumbnail {
+            position: relative;
+
+            padding-top: 56.25%;
+
+            background: #e0f2e0;
+
+            overflow: hidden;
+        }
+
+        .video-thumbnail img {
+            position: absolute;
+
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+
+            transition: transform 0.35s ease;
+        }
+
+        .video-card:hover .video-thumbnail img {
+            transform: scale(1.04);
+        }
+
+        /* =========================
+           CONTENT
+        ========================== */
+
+        .video-content {
+            padding: 15px 18px;
+
+            flex: 1;
+
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-content h3 {
+            font-size: 1rem;
+
+            margin-bottom: 8px;
+
+            line-height: 1.4;
+        }
+
+        .video-content h3 a {
+            color: #1b5e20;
+
+            text-decoration: none;
+
+            transition: color 0.2s ease;
+        }
+
+        .video-content h3 a:hover {
+            color: #388e3c;
+            text-decoration: underline;
+        }
+
+        /* =========================
+           META
+        ========================== */
+
+        .video-meta {
+            color: #666;
+
+            font-size: 0.8rem;
+
+            margin-bottom: 8px;
+
+            line-height: 1.8;
+        }
+
+        /* =========================
+           DESCRIPTION
+        ========================== */
+
+        .video-description {
+            color: #444;
+
+            font-size: 0.85rem;
+
+            line-height: 1.55;
+
+            margin-top: 3px;
+
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+
+            overflow: hidden;
+
+            max-height: 2.65em;
+
+            transition:
+                max-height 0.3s ease;
+        }
+
+        .video-description.expanded {
+            display: block;
+
+            max-height: 1000px;
+
+            overflow: visible;
+        }
+
+        /* =========================
+           SEE MORE
+        ========================== */
+
+        .see-more-btn {
+            align-self: flex-start;
+
+            border: none;
+
+            background: transparent;
+
+            color: #2e7d32;
+
+            font-size: 0.8rem;
+
+            font-weight: 800;
+
+            cursor: pointer;
+
+            padding: 6px 0 0;
+
+            transition: color 0.2s ease;
+        }
+
+        .see-more-btn:hover {
+            color: #1b5e20;
+
+            text-decoration: underline;
+        }
+
+        /* =========================
+           BADGES
+        ========================== */
+
+        .badge {
+            display: inline-block;
+
+            padding: 2px 10px;
+
+            border-radius: 12px;
+
+            font-size: 0.7rem;
+
+            font-weight: bold;
+
+            color: white;
+
+            margin-right: 4px;
+        }
+
+        .badge-priority-1 {
+            background: #ff9800;
+        }
+
+        .badge-priority-2 {
+            background: #2196f3;
+        }
+
+        .badge-priority-3 {
+            background: #4caf50;
+        }
+
+        /* =========================
+           STATUS
+        ========================== */
+
+        .status-msg {
+            width: 100%;
+
+            text-align: center;
+
+            padding: 40px;
+
+            color: #888;
+
+            font-size: 1.2rem;
+
+            background: white;
+
+            border-radius: 15px;
+        }
+
+        /* =========================
+           PAGINATION
+        ========================== */
+
+        .pagination {
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            gap: 8px;
+
+            margin-top: 25px;
+
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            min-width: 38px;
+
+            height: 38px;
+
+            padding: 0 12px;
+
+            border: 1px solid #d9e6da;
+
+            border-radius: 10px;
+
+            background: white;
+
+            color: #1b5e20;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition: 0.2s ease;
+        }
+
+        .page-btn:hover:not(:disabled),
+        .page-btn.active {
+            background: #2e7d32;
+
+            color: white;
+
+            border-color: #2e7d32;
+
+            transform: translateY(-1px);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.45;
+
+            cursor: not-allowed;
+        }
+
+        .page-info {
+            color: #667085;
+
+            font-size: 0.82rem;
+
+            font-weight: 600;
+
+            margin: 0 6px;
+        }
+
+        /* =========================
+           TABLET
+        ========================== */
+
+        @media (max-width: 992px) {
+
+            .video-grid-inner {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        /* =========================
+           MOBILE
+        ========================== */
+
+        @media (max-width: 600px) {
+
+            .video-container {
+                padding: 0 12px 30px;
+            }
+
+            .video-header {
+                padding: 20px 12px;
+
+                margin-bottom: 20px;
+            }
+
+            .video-header h1 {
+                font-size: 1.65rem;
+            }
+
+            .video-header p {
+                font-size: 0.85rem;
+            }
+
+            /* ==================================
+               IMPORTANT:
+               ONE DATE = ONE HORIZONTAL ROW
+            =================================== */
+
+            .video-grid-inner {
+
+                display: flex;
+
+                flex-direction: row;
+
+                flex-wrap: nowrap;
+
+                gap: 14px;
+
+                overflow-x: auto;
+
+                overflow-y: hidden;
+
+                padding: 2px 2px 12px;
+
+                scroll-snap-type: x mandatory;
+
+                -webkit-overflow-scrolling: touch;
+
+                scrollbar-width: thin;
+            }
+
+            /* ==================================
+               CARDS STAY IN SAME ROW
+            =================================== */
+
+            .video-grid-inner .video-card {
+
+                flex: 0 0 82%;
+
+                min-width: 82%;
+
+                scroll-snap-align: start;
+            }
+
+            .date-heading {
+
+                font-size: 0.95rem;
+
+                padding: 10px 12px;
+            }
+
+            .video-card:hover {
+
+                transform: none;
+            }
+
+            /* Mobile scrollbar */
+
+            .video-grid-inner::-webkit-scrollbar {
+
+                height: 5px;
+            }
+
+            .video-grid-inner::-webkit-scrollbar-track {
+
+                background: #eef4ef;
+
+                border-radius: 10px;
+            }
+
+            .video-grid-inner::-webkit-scrollbar-thumb {
+
+                background: #b7cdb8;
+
+                border-radius: 10px;
+            }
+
+            /* Pagination */
+
+            .pagination {
+
+                gap: 5px;
+            }
+
+            .page-btn {
+
+                min-width: 35px;
+
+                height: 35px;
+
+                padding: 0 9px;
+
+                font-size: 0.8rem;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- =========================
+         HEADER
+    ========================== -->
+
+    <div class="video-header">
+
+        <h1>
+            🌦️ စိုက်ပျိုးရေးနှင့် ရာသီဥတု ဗီဒီယိုများ
+        </h1>
+
+        <p>
+            YouTube မှ မြန်မာနိုင်ငံ စိုက်ပျိုးရေး၊ ရာသီဥတု၊ သတိပေးချက်များ
+        </p>
+
+    </div>
+
+
+    <!-- =========================
+         VIDEO CONTAINER
+    ========================== -->
+
+    <div class="video-container">
+
+        <div
+            class="video-grid"
+            id="videoGrid"
+        >
+            <!-- Videos rendered by JavaScript -->
+        </div>
+
+    </div>
+
+
+    <script>
+
+        const REFRESH_INTERVAL = 300000;
+
+        let groupedVideos = [];
+
+        let currentPage = 1;
+
+        /*
+         * One page contains 4 dates.
+         * Example:
+         *
+         * Page 1
+         * Today
+         * Yesterday
+         * Previous day
+         * Previous day
+         *
+         * Page 2
+         * Older dates...
+         */
+        const DAYS_PER_PAGE = 4;
+
+
+        /* =========================
+           PRIORITY BADGE
+        ========================== */
+
+        function getPriorityBadge(priority) {
+
+            if (priority === 1) {
+
+                return `
+                    <span class="badge badge-priority-1">
+                        ⭐ DMH
+                    </span>
+                `;
+            }
+
+            if (priority === 2) {
+
+                return `
+                    <span class="badge badge-priority-2">
+                        🔵 Moezala
+                    </span>
+                `;
+            }
+
+            if (priority === 3) {
+
+                return `
+                    <span class="badge badge-priority-3">
+                        🟢 Agricultural
+                    </span>
+                `;
+            }
+
+            return '';
+        }
+
+
+        /* =========================
+           DATE FORMAT
+        ========================== */
+
+        function formatDate(published) {
+
+            if (!published) {
+
+                return 'ရက်စွဲမရှိ';
+            }
+
+            return published.slice(0, 10);
+        }
+
+
+        /* =========================
+           HTML ESCAPE
+        ========================== */
+
+        function escapeHtml(value) {
+
+            return String(value ?? '')
+                .replace(/[&<>"']/g, char => ({
+
+                    '&': '&amp;',
+
+                    '<': '&lt;',
+
+                    '>': '&gt;',
+
+                    '"': '&quot;',
+
+                    "'": '&#039;'
+
+                }[char]));
+        }
+
+
+        /* =========================
+           CREATE VIDEO CARD
+        ========================== */
+
+        function createVideoCard(video, index) {
+
+            const card = document.createElement('div');
+
+            card.className = 'video-card';
+
+
+            const thumbnail =
+                video.thumbnail ||
+                'https://via.placeholder.com/400x225?text=🌾';
+
+
+            const priorityBadge =
+                getPriorityBadge(
+                    video.source_priority || 0
+                );
+
+
+            const rawDescription =
+                video.description || '';
+
+
+            const description =
+                rawDescription
+                    ? `
+                        <p
+                            class="video-description"
+                            id="desc-${index}"
+                        >
+                            ${escapeHtml(rawDescription)}
+                        </p>
+
+                        <button
+                            class="see-more-btn"
+                            type="button"
+                            aria-expanded="false"
+                            onclick="toggleDescription(
+                                'desc-${index}',
+                                this
+                            )"
+                        >
+                            See more...
+                        </button>
+                    `
+                    : '';
+
+
+            card.innerHTML = `
+
+                <div class="video-thumbnail">
+
+                    <img
+                        src="${escapeHtml(thumbnail)}"
+                        alt="${escapeHtml(
+                            video.title || 'Video'
+                        )}"
+                        onerror="
+                            this.src='https://via.placeholder.com/400x225?text=🌾'
+                        "
+                    >
+
+                </div>
+
+
+                <div class="video-content">
+
+                    <h3>
+
+                        <a
+                            href="https://www.youtube.com/watch?v=${encodeURIComponent(
+                                video.video_id || ''
+                            )}"
+                            target="_blank"
+                            rel="noopener"
+                        >
+                            ${escapeHtml(
+                                video.title || 'Untitled'
+                            )}
+                        </a>
+
+                    </h3>
+
+
+                    <div class="video-meta">
+
+                        📺
+                        ${escapeHtml(
+                            video.channel_name || ''
+                        )}
+
+                        ${priorityBadge}
+
+                        <br>
+
+                        🕒
+                        ${formatDate(
+                            video.published_at
+                        )}
+
+                    </div>
+
+
+                    ${description}
+
+                </div>
+            `;
+
+
+            return card;
+        }
+
+
+        /* =========================
+           SEE MORE / LESS
+        ========================== */
+
+        function toggleDescription(id, button) {
+
+            const description =
+                document.getElementById(id);
+
+
+            if (!description) {
+                return;
+            }
+
+
+            const expanded =
+                description.classList.toggle(
+                    'expanded'
+                );
+
+
+            button.setAttribute(
+                'aria-expanded',
+                expanded ? 'true' : 'false'
+            );
+
+
+            button.textContent =
+                expanded
+                    ? 'See less...'
+                    : 'See more...';
+        }
+
+
+        /* =========================
+           GROUP BY DATE
+        ========================== */
+
+        function groupVideosByDate(videos) {
+
+            const groups = {};
+
+
+            videos.forEach(video => {
+
+                const date =
+                    formatDate(
+                        video.published_at
+                    );
+
+
+                if (!groups[date]) {
+
+                    groups[date] = [];
+                }
+
+
+                groups[date].push(video);
+
+            });
+
+
+            /*
+             * Newest date first
+             */
+            return Object.entries(groups)
+                .sort((a, b) =>
+                    b[0].localeCompare(a[0])
+                );
+        }
+
+
+        /* =========================
+           PAGINATION
+        ========================== */
+
+        function renderPagination(totalPages) {
+
+            const old =
+                document.getElementById(
+                    'pagination'
+                );
+
+
+            if (old) {
+
+                old.remove();
+            }
+
+
+            if (totalPages <= 1) {
+
+                return;
+            }
+
+
+            const pagination =
+                document.createElement(
+                    'div'
+                );
+
+
+            pagination.id =
+                'pagination';
+
+
+            pagination.className =
+                'pagination';
+
+
+            /* PREVIOUS */
+
+            const prev =
+                document.createElement(
+                    'button'
+                );
+
+
+            prev.className =
+                'page-btn';
+
+
+            prev.textContent =
+                '‹ Prev';
+
+
+            prev.disabled =
+                currentPage === 1;
+
+
+            prev.onclick = () => {
+
+                if (currentPage > 1) {
+
+                    currentPage--;
+
+                    renderCurrentPage();
+
+                    window.scrollTo({
+
+                        top: 0,
+
+                        behavior: 'smooth'
+                    });
+                }
+            };
+
+
+            pagination.appendChild(prev);
+
+
+            /* PAGE NUMBERS */
+
+            for (
+                let i = 1;
+                i <= totalPages;
+                i++
+            ) {
+
+                const btn =
+                    document.createElement(
+                        'button'
+                    );
+
+
+                btn.className =
+                    `page-btn ${
+                        i === currentPage
+                            ? 'active'
+                            : ''
+                    }`;
+
+
+                btn.textContent = i;
+
+
+                btn.onclick = () => {
+
+                    currentPage = i;
+
+                    renderCurrentPage();
+
+                    window.scrollTo({
+
+                        top: 0,
+
+                        behavior: 'smooth'
+                    });
+                };
+
+
+                pagination.appendChild(btn);
+            }
+
+
+            /* PAGE INFO */
+
+            const info =
+                document.createElement(
+                    'span'
+                );
+
+
+            info.className =
+                'page-info';
+
+
+            info.textContent =
+                `Page ${currentPage} of ${totalPages}`;
+
+
+            pagination.appendChild(info);
+
+
+            /* NEXT */
+
+            const next =
+                document.createElement(
+                    'button'
+                );
+
+
+            next.className =
+                'page-btn';
+
+
+            next.textContent =
+                'Next ›';
+
+
+            next.disabled =
+                currentPage === totalPages;
+
+
+            next.onclick = () => {
+
+                if (
+                    currentPage <
+                    totalPages
+                ) {
+
+                    currentPage++;
+
+                    renderCurrentPage();
+
+                    window.scrollTo({
+
+                        top: 0,
+
+                        behavior: 'smooth'
+                    });
+                }
+            };
+
+
+            pagination.appendChild(next);
+
+
+            document
+                .querySelector(
+                    '.video-container'
+                )
+                .appendChild(
+                    pagination
+                );
+        }
+
+
+        /* =========================
+           RENDER CURRENT PAGE
+        ========================== */
+
+        function renderCurrentPage() {
+
+            const grid =
+                document.getElementById(
+                    'videoGrid'
+                );
+
+
+            grid.innerHTML = '';
+
+
+            const totalPages =
+                Math.ceil(
+                    groupedVideos.length /
+                    DAYS_PER_PAGE
+                );
+
+
+            const start =
+                (currentPage - 1) *
+                DAYS_PER_PAGE;
+
+
+            const pageGroups =
+                groupedVideos.slice(
+                    start,
+                    start + DAYS_PER_PAGE
+                );
+
+
+            let cardIndex = 0;
+
+
+            /* =========================
+               DATE SECTIONS
+            ========================== */
+
+            pageGroups.forEach(
+                ([date, videos]) => {
+
+                    const section =
+                        document.createElement(
+                            'section'
+                        );
+
+
+                    section.className =
+                        'date-section';
+
+
+                    /* DATE TITLE */
+
+                    const heading =
+                        document.createElement(
+                            'div'
+                        );
+
+
+                    heading.className =
+                        'date-heading';
+
+
+                    heading.innerHTML = `
+
+                        📅 ${escapeHtml(date)}
+
+                        <span>
+                            ${videos.length}
+                            video${
+                                videos.length === 1
+                                    ? ''
+                                    : 's'
+                            }
+                        </span>
+
+                    `;
+
+
+                    /* VIDEO ROW */
+
+                    const innerGrid =
+                        document.createElement(
+                            'div'
+                        );
+
+
+                    innerGrid.className =
+                        'video-grid-inner';
+
+
+                    videos.forEach(video => {
+
+                        innerGrid.appendChild(
+
+                            createVideoCard(
+                                video,
+                                cardIndex++
+                            )
+
+                        );
+
+                    });
+
+
+                    section.appendChild(
+                        heading
+                    );
+
+
+                    section.appendChild(
+                        innerGrid
+                    );
+
+
+                    grid.appendChild(
+                        section
+                    );
+
+                }
+            );
+
+
+            renderPagination(
+                totalPages
+            );
+        }
+
+
+        /* =========================
+           FETCH VIDEOS
+        ========================== */
+
+        async function fetchAndRenderVideos() {
+
+            const grid =
+                document.getElementById(
+                    'videoGrid'
+                );
+
+
+            grid.innerHTML = `
+
+                <div class="status-msg">
+
+                    ဗီဒီယိုများ
+                    စတင်ရယူနေသည်...
+
+                </div>
+            `;
+
+
+            try {
+
+                /*
+                 * ORIGINAL API
+                 * DO NOT CHANGE
+                 */
+
+                const response =
+                    await fetch(
+                        '/api/videos'
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                const videos =
+                    data.videos || [];
+
+
+                if (
+                    videos.length === 0
+                ) {
+
+                    grid.innerHTML = `
+
+                        <div class="status-msg">
+
+                            ဗီဒီယိုများ
+                            မရနိုင်သေးပါ။
+
+                        </div>
+                    `;
+
+                    return;
+                }
+
+
+                /*
+                 * Group videos by date
+                 */
+
+                groupedVideos =
+                    groupVideosByDate(
+                        videos
+                    );
+
+
+                currentPage = 1;
+
+
+                renderCurrentPage();
+
+
+            } catch (error) {
+
+                console.error(
+                    'Video fetch error:',
+                    error
+                );
+
+
+                grid.innerHTML = `
+
+                    <div class="status-msg">
+
+                        ဗီဒီယိုရယူရာတွင်
+                        အမှားဖြစ်သွားပါသည်။
+
+                    </div>
+                `;
+            }
+        }
+
+
+        /* =========================
+           INITIAL LOAD
+        ========================== */
+
+        fetchAndRenderVideos();
+
+
+        /* =========================
+           AUTO REFRESH
+           5 MINUTES
+        ========================== */
+
+        setInterval(
+            fetchAndRenderVideos,
+            REFRESH_INTERVAL
+        );
+
+    </script>
+
+</body>
+</html>
+
+{% endblock %}
+```
+
+:::
